@@ -2,7 +2,7 @@
 // Telefon ilk açılışta aşağıdaki dosyaları kendi hafızasına kopyalar,
 // sonraki açılışlarda internete gitmeden bu kopyaları kullanır.
 
-const SURUM = "postur-v1";          // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
+const SURUM = "postur-v2";          // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
 const DOSYALAR = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const DOSYALAR = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./fonts/jakarta-latin.woff2",
+  "./fonts/jakarta-latin-ext.woff2",
   "./lib/vision_bundle.mjs",
   "./lib/wasm/vision_wasm_internal.js",
   "./lib/wasm/vision_wasm_internal.wasm",

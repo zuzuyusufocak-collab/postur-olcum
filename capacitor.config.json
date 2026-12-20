@@ -2,5 +2,13 @@
   "appId": "io.github.zuzuyusufocak.posturolcum",
   "appName": "Postür Ölçüm",
   "webDir": "www",
-  "android": { "backgroundColor": "#0b1f4b" }
+  "android": {
+    "backgroundColor": "#0b1f4b"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DARK"
+    }
+  }
 }

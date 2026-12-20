@@ -172,6 +172,24 @@ details.help[open] summary::after{transform:rotate(-135deg)}
 details.help ol{margin:0;padding:0 20px 16px 40px;font-size:14px;color:var(--soft)}
 details.help li{margin-bottom:6px}
 
+/* ===== Yorum (iyi / sınırda / yüksek) ===== */
+.yr{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:.01em}
+.yr::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.yr.iyi{background:#2f7a5c26;color:#7fdcb4}.yr.orta{background:#e6cf9826;color:#e6cf98}.yr.kotu{background:#e0705a2e;color:#ff9f8a}
+.acik .yr.iyi{background:#e3f1ea;color:#2f7a5c}.acik .yr.orta{background:#f6eedb;color:#8a6a32}.acik .yr.kotu{background:#f9e3de;color:#a4402c}
+.gauge{position:relative;height:8px;border-radius:8px;background:#ffffff1f;margin-top:10px}
+.gauge .n{position:absolute;top:0;bottom:0;border-radius:8px;background:#2f7a5c99}
+.gauge .m{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #0f1d33}
+.acik .gauge{background:#ebe7de}.acik .gauge .n{background:#b9dccb}.acik .gauge .m{background:#0f1d33;box-shadow:0 0 0 2px #fff}
+.aralik{font-size:11.5px;color:#b8c3da;margin-top:5px}.acik .aralik{color:var(--soft)}
+.profil{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.profil .seg2{display:flex;padding:3px;border-radius:999px;background:#ece8df}
+.profil .seg2 button{min-height:38px;padding:6px 16px;border:0;background:transparent;font-size:14px;box-shadow:none}
+.profil .seg2 button[aria-pressed=true]{background:var(--deep);color:#fff}
+.profil select{font:inherit;font-weight:700;font-size:14px;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.kaynak{font-size:12.5px;color:var(--soft);margin:10px 4px 0}
+.kaynak a{color:var(--goldInk);text-decoration:underline}
+
 /* ===== Kaydedildi ekranı ===== */
 .done{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
 .done .chk{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:0 auto;border:2px solid var(--gold);color:var(--goldInk);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
@@ -302,6 +320,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   <div class="wrap desc">
     <h2><span id="dBaslik">Torakal kifoz</span><span class="tag" id="dGorunum">Yan görünüm</span></h2>
     <p id="dAciklama"></p>
+    <div class="card acik" style="margin-top:16px" id="dYorum"></div>
     <div class="card spark"><div class="small">Son ölçümler</div><div id="dGrafik"></div></div>
   </div>
   <div class="actbar">
@@ -342,6 +361,16 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
       <div class="r"><button class="chip" id="pickB" type="button" disabled hidden>Renk seç</button></div>
     </div>
     <p class="msg" id="camMsg"></p>
+
+    <div class="sec card profil" aria-label="Yorum için kişi bilgisi">
+      <span class="small" style="font-weight:700;color:var(--ink)">Yorum için:</span>
+      <div class="seg2" role="group" aria-label="Cinsiyet">
+        <button type="button" id="cK" aria-pressed="false">Kadın</button>
+        <button type="button" id="cE" aria-pressed="false">Erkek</button>
+      </div>
+      <label for="yas" style="margin:0;padding:0" hidden>Yaş grubu</label>
+      <select id="yas" aria-label="Yaş grubu"><option value="21-30">21–30 yaş</option><option value="31-40">31–40 yaş</option><option value="41-50">41–50 yaş</option><option value="51-60">51–60 yaş</option></select>
+    </div>
 
     <div class="sec res" id="res"></div>
 
@@ -385,6 +414,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="chk"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
     <h1>Ölçüm kaydedildi</h1>
     <p id="tamamYazi"></p>
+    <div class="acik" id="tamamYorum" style="display:grid;gap:6px;justify-items:center;margin-top:12px"></div>
     <div class="acts">
       <a href="#olc" class="gold" style="display:inline-flex;justify-content:center;align-items:center;min-height:50px;border-radius:999px;font-weight:700">Yeni ölçüm</a>
       <a href="#kayit" class="fbtn">Kayıtlara git</a>
@@ -418,16 +448,17 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="bar"><a href="#" class="iconbtn" aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a></div>
     <div class="avatar" style="background:var(--deep);box-shadow:0 0 0 2px var(--gold)"><svg width="56" height="70" viewBox="55 8 100 215"><use href="#sInsan"/></svg></div>
     <h1>Postür Ölçüm</h1>
-    <p class="sub">Sürüm 0.3 · deneme</p>
+    <p class="sub">Sürüm 0.4 · deneme</p>
   </div></header>
   <div class="wrap">
     <div class="card menu sec" style="padding:4px 0">
       <a href="#kayit"><span class="mi"><svg width="18" height="18"><use href="#sListe"/></svg></span>Kayıtlarım<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#olc"><span class="mi"><svg width="18" height="18"><use href="#sKamera"/></svg></span>Yeni ölçüm<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <button type="button" id="menuNasil"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Nasıl ölçülür?<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
+      <button type="button" id="menuKaynak"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Normal aralıklar ve kaynaklar<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <button type="button" id="menuGiz"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Gizlilik<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
     </div>
-    <div class="card sec small" id="menuBilgi" hidden></div>
+    <div class="card sec small" id="menuBilgi" style="white-space:pre-line" hidden></div>
     <div class="sec kur" id="kur">
       <span id="kurDurum">Çevrimdışı kullanım hazırlanıyor…</span><br>
       <button type="button" id="kurB" hidden>Telefona kur</button>
@@ -569,6 +600,44 @@ function setMode(m){
 $("mAuto").addEventListener("click",()=>setMode("auto"));
 $("mTag").addEventListener("click",()=>setMode("tag"));
 
+/* ===== 3c. Yorum: ölçülen açı iyi mi? ===== */
+// Kifoz ve lordoz: sağlıklı yetişkinlerde yüzey (cilt üstü) ölçümü, 2,5.–97,5. yüzdelik = normal aralık
+// Ohlendorf ve ark. 2023, Scientific Reports 13:873 (rasterstereografi, 21–60 yaş). [alt sınır, ortanca, üst sınır]
+const NORM={
+  kifoz:{E:{"21-30":[27.6,45.2,67.4],"31-40":[35.7,52.9,71.5],"41-50":[32.5,52.4,70.3],"51-60":[38.3,53.6,72.0]},
+         K:{"21-30":[29.2,52.3,75.2],"31-40":[33.1,59.5,92.0],"41-50":[30.6,58.7,96.0],"51-60":[32.8,59.7,99.4]}},
+  lordoz:{E:{"21-30":[10.1,30.7,46.5],"31-40":[19.3,31.7,47.5],"41-50":[16.8,32.7,49.3],"51-60":[14.6,33.4,49.6]},
+          K:{"21-30":[21.3,46.1,71.6],"31-40":[21.7,47.5,77.7],"41-50":[18.2,50.5,94.1],"51-60":[26.1,51.2,88.9]}}
+};
+// Baş-boyun açısı (CVA): ≥53° normal, 45–53° sınırda, <45° belirgin ileri baş postürü (Titcomb ve ark. 2024 derlemesi)
+const CVA_IYI=53,CVA_KOTU=45;
+let cins=localStorage.getItem("cins")||"",yasG=localStorage.getItem("yas")||"21-30";
+function yorum(k,v,c=cins,y=yasG){ // {s: iyi|orta|kotu, t: kısa yazı, lo, hi}
+  if(v==null)return null;
+  if(k==="cva"){
+    if(v>=CVA_IYI)return{s:"iyi",t:"İyi",lo:CVA_IYI,hi:70,a:`Normal: ${CVA_IYI}° ve üstü`};
+    if(v>=CVA_KOTU)return{s:"orta",t:"Sınırda: hafif ileri baş",lo:CVA_IYI,hi:70,a:`Normal: ${CVA_IYI}° ve üstü`};
+    return{s:"kotu",t:"İleri baş postürü",lo:CVA_IYI,hi:70,a:`Normal: ${CVA_IYI}° ve üstü`};
+  }
+  if(!c)return{s:"",t:"Yorum için cinsiyet seçin",lo:null,hi:null,a:""};
+  const [lo,md,hi]=NORM[k][c][y],a=`Normal: ${f1(lo)}–${f1(hi)}° (${c==="K"?"kadın":"erkek"}, ${y} yaş)`;
+  if(v<lo)return{s:"orta",t:k==="kifoz"?"Normalin altında (düz sırt)":"Normalin altında (düz bel)",lo,hi,a};
+  if(v>hi)return{s:"kotu",t:k==="kifoz"?"Normalin üstünde (artmış kifoz)":"Normalin üstünde (artmış lordoz)",lo,hi,a};
+  return{s:"iyi",t:"Normal aralıkta",lo,hi,a};
+}
+function yorumHTML(k,v,olcek){ // renkli etiket + aralık çubuğu
+  const y=yorum(k,v);if(!y)return"";
+  let g="";
+  if(y.lo!=null){const a=Math.min(y.lo,v)-12,b=Math.max(y.hi,v)+12,p=x=>((x-a)/(b-a)*100).toFixed(1);
+    g=`<div class="gauge"><span class="n" style="left:${p(y.lo)}%;width:${(p(y.hi)-p(y.lo)).toFixed(1)}%"></span><span class="m" style="left:${p(v)}%"></span></div><div class="aralik">${y.a}</div>`}
+  return`<span class="yr ${y.s}">${y.t}</span>${olcek===false?"":g}`;
+}
+function profilGoster(){$("cK").setAttribute("aria-pressed",cins==="K");$("cE").setAttribute("aria-pressed",cins==="E");$("yas").value=yasG}
+$("cK").addEventListener("click",()=>{cins="K";localStorage.setItem("cins",cins);profilGoster();show(frozen?frozen.r:ema)});
+$("cE").addEventListener("click",()=>{cins="E";localStorage.setItem("cins",cins);profilGoster();show(frozen?frozen.r:ema)});
+$("yas").addEventListener("change",()=>{yasG=$("yas").value;localStorage.setItem("yas",yasG);show(frozen?frozen.r:ema)});
+profilGoster();
+
 /* ===== 4. Her karede çizim ===== */
 const f1=x=>x.toFixed(1).replace(".",",");
 function fit(){
@@ -588,8 +657,10 @@ function overlay(P,r){
 function show(r){
   $("hud").hidden=!r;
   if(r)$("hud").innerHTML=`<div class="k"><small>Kifoz</small>${f1(r.kifoz)}°</div><div><small>Lordoz</small>${f1(r.lordoz)}°</div>${r.cva!=null?`<div><small>Baş-boyun</small>${f1(r.cva)}°</div>`:""}`;
-  $("res").innerHTML=r?`<div class="big"><div><div class="k">Torakal kifoz</div><div class="v" style="color:#e6cf98">${f1(r.kifoz)}°</div></div><div><div class="k">Lomber lordoz</div><div class="v">${f1(r.lordoz)}°</div></div></div>
-    <dl><dt>Kifoz indeksi</dt><dd>${f1(r.indeks)}</dd><dt>Kifoz, eğri açısı</dt><dd>${f1(r.kifozEgri)}°</dd><dt>Lordoz, eğri açısı</dt><dd>${f1(r.lordozEgri)}°</dd>${r.cva!=null?`<dt>Baş-boyun açısı (CVA)</dt><dd>${f1(r.cva)}°</dd>`:""}</dl>
+  $("res").innerHTML=r?`<div class="big"><div><div class="k">Torakal kifoz</div><div class="v" style="color:#e6cf98">${f1(r.kifoz)}°</div>${yorumHTML("kifoz",r.kifoz)}</div><div><div class="k">Lomber lordoz</div><div class="v">${f1(r.lordoz)}°</div>${yorumHTML("lordoz",r.lordoz)}</div></div>
+    ${r.cva!=null?`<div style="margin-top:16px;padding-top:14px;border-top:1px solid #ffffff1f"><div class="k">Baş-boyun açısı (CVA)</div><div class="v" style="font-size:34px">${f1(r.cva)}°</div>${yorumHTML("cva",r.cva)}</div>`:""}
+    <dl><dt>Kifoz indeksi</dt><dd>${f1(r.indeks)}</dd><dt>Kifoz, eğri açısı</dt><dd>${f1(r.kifozEgri)}°</dd><dt>Lordoz, eğri açısı</dt><dd>${f1(r.lordozEgri)}°</dd></dl>
+    <p class="note">Yorumlar sağlıklı yetişkinlerin yüzey ölçümü değerlerine göredir; tanı koymaz. Röntgendeki Cobb açısıyla karşılaştırılamaz. Kaynaklar: Menü › Normal aralıklar.</p>
     ${mode==="auto"?`<p class="note w">Otomatik mod: noktalar sırt hattından tahmin edildi, etiketli ölçüm kadar kesin değildir.</p>`:""}
     <p class="note">${frozen?"Dondurulmuş ölçüm.":"Canlı; son karelerin ortalaması."}</p>`
     :`<div class="k">Sonuç</div><p class="note" style="font-size:15px">${mode==="auto"?"Kişi kadraja yandan girince açılar burada yazacak.":ref?"11 etiketin hepsi görününce açılar burada yazacak.":"Önce etiket rengini seçin."}</p>`;
@@ -675,6 +746,9 @@ function detay(){ // seçilen ölçümün sayfasını doldur
   $("dAd").textContent=o.ad;$("dBaslik").textContent=o.baslik;$("dAciklama").textContent=o.aciklama;
   $("dDeger").textContent=son?f1(son[olcu])+"°":"—";
   $("dDegerAlt").textContent=son?`Son ölçüm · ${son.kod}`:"Henüz ölçüm yok";
+  const kc=cins,ky=yasG;if(son&&son.cins){cins=son.cins;yasG=son.yas||yasG} // kayıttaki kişi bilgisine göre yorumla
+  $("dYorum").innerHTML=son?`<div class="small" style="font-weight:700;color:var(--ink)">Son ölçümün yorumu</div>${yorumHTML(olcu,son[olcu])}`:`<div class="small">${olcu==="cva"?`Normal: ${CVA_IYI}° ve üstü; ${CVA_KOTU}–${CVA_IYI}° sınırda; ${CVA_KOTU}° altı ileri baş postürü.`:"Ölçüm yapınca normal aralığa göre yorum burada çıkar."}</div>`;
+  cins=kc;yasG=ky;
   const v=all.slice(-8).map(r=>r[olcu]);
   if(v.length<2){$("dGrafik").innerHTML=`<p class="small" style="margin:8px 0 0">Grafik için en az iki ölçüm gerekir.</p>`;return}
   const mn=Math.min(...v)-3,mx=Math.max(...v)+3,X=i=>10+i*(280/(v.length-1)),Y=x=>80-(x-mn)/(mx-mn)*66;
@@ -692,6 +766,7 @@ $("nasil").addEventListener("click",()=>{hosKapat("olc");$("helpAuto").open=true
 $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$("araAna").value;render();location.hash="kayit"}});
 // Menü
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
+  menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
   menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez."};
 for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]});
 
@@ -707,7 +782,7 @@ function recCard(r,del){ // bir ölçümün kartı
     <div class="kod">${esc(r.kod)} <span class="tag ${r.kaynak==="etiketli"?"etk":"auto"}">${esc(r.kaynak||"")}</span></div>
     ${del?`<button type="button" data-del="${esc(r.id)}" class="${armed===r.id?"armed":""}">${armed===r.id?"Eminim, sil":"Sil"}</button>`:""}
     <div class="meta">${esc(r.tarih)}${r.not?" · "+esc(r.not):""}</div>
-    <div class="vals"><span>Lordoz <b>${f1(r.lordoz)}°</b></span><span>İndeks <b>${f1(r.indeks)}</b></span>${r.cva!=null?`<span>CVA <b>${f1(r.cva)}°</b></span>`:""}</div></div>`;
+    <div class="vals">${(()=>{const kc=cins,ky=yasG;if(r.cins){cins=r.cins;yasG=r.yas||yasG}const y=yorum("kifoz",r.kifoz);cins=kc;yasG=ky;return y&&y.s?`<span class="acik"><span class="yr ${y.s}" style="margin:0;padding:2px 8px;font-size:11px">${y.t}</span></span>`:""})()}<span>Lordoz <b>${f1(r.lordoz)}°</b></span><span>İndeks <b>${f1(r.indeks)}</b></span>${r.cva!=null?`<span>CVA <b>${f1(r.cva)}°</b></span>`:""}</div></div>`;
 }
 const bos=t=>`<div class="card none"><svg width="40" height="40" style="color:#d9d2c2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>${t}</div>`;
 function render(){
@@ -725,11 +800,12 @@ $("saveB").addEventListener("click",()=>{
   const kod=$("kod").value.trim(),r=frozen&&frozen.r;if(!r)return;
   if(!kod){msg("saveMsg","Önce kişi kodunu yazın.","warn");return}
   if(/^[a-zçğıöşü]{3,}\s+[a-zçğıöşü]{3,}$/i.test(kod)){msg("saveMsg","Bu bir isim gibi görünüyor. İsim yerine kod kullanın.","warn");return}
-  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kod,tarih:stamp(),kaynak:mode==="auto"?"otomatik":"etiketli",
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kod,tarih:stamp(),kaynak:mode==="auto"?"otomatik":"etiketli",cins,yas:yasG,
     ...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,+v.toFixed(2)])),not:$("not").value.trim(),noktalar:frozen.pts.map(p=>p.map(x=>+x.toFixed(4)))};
   const all=readAll();all.push(rec);if(!writeAll(all)){msg("saveMsg","Kaydedilemedi: tarayıcı kayıt tutmaya izin vermiyor.","warn");return}
   msg("saveMsg","");$("not").value="";render();
-  $("tamamYazi").textContent=`${kod} · kifoz ${f1(rec.kifoz)}°, lordoz ${f1(rec.lordoz)}°${rec.cva!=null?", CVA "+f1(rec.cva)+"°":""}`;location.hash="tamam";
+  $("tamamYazi").textContent=`${kod} · kifoz ${f1(rec.kifoz)}°, lordoz ${f1(rec.lordoz)}°${rec.cva!=null?", CVA "+f1(rec.cva)+"°":""}`;$("tamamYorum").innerHTML=[["Kifoz","kifoz"],["Lordoz","lordoz"],["CVA","cva"]].filter(([,k])=>rec[k]!=null).map(([ad,k])=>`<div><b style="font-size:14px">${ad} ${f1(rec[k])}°</b> ${yorumHTML(k,rec[k],false)}</div>`).join("");
+  location.hash="tamam";
 });
 function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];
   const c=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};

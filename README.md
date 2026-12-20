@@ -9,3 +9,11 @@ Görüntü cihazdan çıkmaz; ölçümler kişi koduyla yalnızca tarayıcıda (
 Yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.
 
 `lib/` klasöründeki MediaPipe dosyaları Apache 2.0 lisanslıdır (`lib/LICENSE-mediapipe.txt`).
+
+## Telefona kurma
+
+- **Android (Chrome):** sayfadaki "Telefona kur" düğmesine ya da menüdeki "Ana ekrana ekle"ye dokunun.
+- **iPhone (Safari):** Paylaş → "Ana Ekrana Ekle".
+
+İlk açılışta tüm dosyalar (~21 MB) telefona kaydedilir; sonra internet olmadan da çalışır (`sw.js`).
+Dosyalar değiştiğinde `sw.js` içindeki `SURUM` adı artırılır.

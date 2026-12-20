@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Canlı kifoz ölçümü</title>
+<title>Postür Ölçüm</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Postür">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -60,12 +67,21 @@ td button{min-height:38px;padding:6px 12px;font-size:14px}
 .none{padding:20px;text-align:center;color:var(--soft);background:var(--bg);border-radius:12px}
 ol{padding-left:1.2em;max-width:70ch}li{margin-bottom:6px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
+.kur{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:#c7d0ea}
+.kur button{min-height:38px;padding:6px 14px;background:#fff;color:var(--band);border-color:#fff}
+.kurIos{margin:6px 0 0;font-size:14px;color:#c7d0ea}
+@media(display-mode:standalone){header.band{padding-top:max(14px,env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>Canlı kifoz ölçümü</h1>
-<p>Kamerayı kişiye yandan çevirin; sırt hattı bulunur, açılar ekranda anlık görünür.</p>
+<h1>Postür Ölçüm</h1>
+<p>Yan görünüm: kifoz, lordoz ve baş-boyun açısı. Kamerayı kişiye yandan çevirin; açılar ekranda anlık görünür.</p>
+<div class="kur" id="kur">
+  <span id="kurDurum">Çevrimdışı kullanım hazırlanıyor…</span>
+  <button type="button" id="kurB" hidden>Telefona kur</button>
+</div>
+<p class="kurIos" id="kurIos" hidden>iPhone'a kurmak için: Safari'de alttaki Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokunun.</p>
 </div></header>
 
 <main class="band"><div class="wrap grid">
@@ -366,6 +382,28 @@ $("csvB").addEventListener("click",()=>{if(!readAll().length){msg("listMsg","İn
 $("copyB").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(table());msg("listMsg","Tablo kopyalandı.","ok")}catch(e){msg("listMsg","Kopyalanamadı.","warn")}});
 render();show(null);
 window.__t={analyze,calc,FR,setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},get mode(){return mode},calibrate,get pts(){return pts},get ema(){return ema}};
+}
+</script>
+<script>
+/* ===== Uygulama kurulumu ve internetsiz çalışma ===== */
+{
+const durum=document.getElementById("kurDurum"),kurB=document.getElementById("kurB");
+const kurulu=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+// 1) Service worker'ı kaydet: dosyalar telefona kopyalanır
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready)
+    .then(()=>{durum.textContent="✓ İnternetsiz de çalışır";})
+    .catch(()=>{durum.textContent="İnternetsiz çalışma bu tarayıcıda açılamadı";});
+}else durum.textContent="Bu tarayıcı internetsiz çalışmayı desteklemiyor";
+// 2) Kayıtların tarayıcı tarafından silinmemesini iste
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+// 3) Android/Chrome: "Telefona kur" düğmesi
+let istek=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;kurB.hidden=false;});
+kurB.addEventListener("click",async()=>{if(!istek)return;istek.prompt();await istek.userChoice;istek=null;kurB.hidden=true;});
+addEventListener("appinstalled",()=>{kurB.hidden=true;durum.textContent="✓ Uygulama ana ekrana eklendi";});
+// 4) iPhone: kurulum talimatı
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!kurulu)document.getElementById("kurIos").hidden=false;
 }
 </script>
 </body>

@@ -91,6 +91,11 @@ label{display:block;font-weight:700;font-size:13.5px;margin:0 0 6px;padding-left
 .hello h2{font-size:24px;font-weight:800}
 .hello p{margin:4px 0 0;color:#b8c3da;font-size:14px}
 .pills{display:grid;gap:14px;margin-top:-4px}
+/* Panelden gelen duyuru kutusu */
+.duyuru{margin-top:18px;padding:14px 16px;border-radius:18px;background:var(--goldSoft);border:1px solid #c8a46a66;color:var(--ink);font-size:14px;line-height:1.45}
+.duyuru b{display:block;font-size:15px;margin-bottom:2px}
+.duyuru.uyari{background:#fbeee0;border-color:#a2601a55}
+.duyuru.uyari b{color:var(--warn)}
 .pill{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);position:relative}
 .pill .pic{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,var(--goldSoft));box-shadow:inset 0 0 0 1px #c8a46a40;flex:none}
 .pill h3{font-size:17px;font-weight:700;color:var(--ink)}
@@ -287,6 +292,8 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   </div></header>
 
   <div class="wrap">
+    <div class="duyuru" id="duyuru" role="status" hidden><b id="duyuruB"></b><span id="duyuruM"></span></div>
+    <div class="duyuru uyari" id="guncelle" role="status" hidden><b>Yeni sürüm var</b><span id="guncelleM"></span></div>
     <div class="sec"><h2>Yan görünüm</h2>
       <div class="pills">
         <a class="pill" href="#m/kifoz"><span class="pic"><svg width="46" height="46"><use href="#sKifoz"/></svg></span><span><h3>Kifoz</h3><span>Torakal eğrilik</span></span><span class="val" data-son="kifoz"></span></a>
@@ -452,7 +459,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="bar"><a href="#" class="iconbtn" aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a></div>
     <div class="avatar" style="background:var(--deep);box-shadow:0 0 0 2px var(--gold)"><svg width="56" height="70" viewBox="55 8 100 215"><use href="#sInsan"/></svg></div>
     <h1>Postür Ölçüm</h1>
-    <p class="sub">Sürüm 0.5 · deneme · Ocak Labs</p>
+    <p class="sub">Sürüm <span id="surumYazi">0.5</span> · deneme · Ocak Labs</p>
   </div></header>
   <div class="wrap">
     <div class="card menu sec" style="padding:4px 0">
@@ -614,7 +621,7 @@ const NORM={
           K:{"21-30":[21.3,46.1,71.6],"31-40":[21.7,47.5,77.7],"41-50":[18.2,50.5,94.1],"51-60":[26.1,51.2,88.9]}}
 };
 // Baş-boyun açısı (CVA): ≥53° normal, 45–53° sınırda, <45° belirgin ileri baş postürü (Titcomb ve ark. 2024 derlemesi)
-const CVA_IYI=53,CVA_KOTU=45;
+let CVA_IYI=53,CVA_KOTU=45; // panelden değiştirilebilir (bkz. 7. Uzaktan ayarlar)
 let cins=localStorage.getItem("cins")||"",yasG=localStorage.getItem("yas")||"21-30";
 function yorum(k,v,c=cins,y=yasG){ // {s: iyi|orta|kotu, t: kısa yazı, lo, hi}
   if(v==null)return null;
@@ -772,7 +779,55 @@ $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
   menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
   menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez."};
-for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]});
+for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]+(id==="menuKaynak"&&kaynakNotu?"\n\nGÜNCELLEME: "+kaynakNotu:"")});
+
+/* ===== 7. Uzaktan ayarlar (yönetim paneli) ===== */
+// Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
+// Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
+// Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
+const APP_SURUM="0.5";
+const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
+let kaynakNotu="";
+const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
+const yazi=(x,n)=>typeof x==="string"?x.slice(0,n):"";                      // güvenli yazı (en çok n harf)
+const surumKucuk=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number); // "0.5" < "0.6" mı?
+  for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0}return false};
+function ayarUygula(A){
+  if(!A||typeof A!=="object")return;
+  // a) Duyuru: ana sayfanın üstünde kutu
+  const d=A.duyuru||{},dk=$("duyuru");
+  dk.hidden=!(d.acik&&(d.baslik||d.metin));
+  dk.className="duyuru"+(d.tur==="uyari"?" uyari":"");
+  $("duyuruB").textContent=yazi(d.baslik,80);$("duyuruM").textContent=yazi(d.metin,400); // textContent: yazı HTML olarak çalışmaz
+  // b) Ana sayfadaki ölçüm kartlarını aç/kapa
+  const o=A.ozellikler||{};
+  for(const k of ["kifoz","lordoz","cva"]){const a=document.querySelector(`#ekranAna a[href="#m/${k}"]`);if(a)a.hidden=o[k]===false}
+  // c) Etiketli modu aç/kapa
+  $("mTag").hidden=o.etiketliMod===false;if(o.etiketliMod===false&&mode==="tag")setMode("auto");
+  // d) Normal aralıklar: sadece mantıklı sayılar kabul edilir (alt < ortanca < üst)
+  const n=A.normal||{};
+  for(const k of ["kifoz","lordoz"])for(const c of ["E","K"])for(const y in NORM[k][c]){
+    const v=n[k]&&n[k][c]&&n[k][c][y];
+    if(Array.isArray(v)&&v.length===3&&v.every(x=>sayi(x,0,150))&&v[0]<v[1]&&v[1]<v[2])NORM[k][c][y]=v;
+  }
+  if(n.cva&&sayi(n.cva.iyi,20,90)&&sayi(n.cva.kotu,20,90)&&n.cva.kotu<n.cva.iyi){CVA_IYI=n.cva.iyi;CVA_KOTU=n.cva.kotu}
+  kaynakNotu=yazi(n.not,600);
+  // e) Eski sürüm uyarısı
+  const g=yazi(A.enAzSurum,10);
+  $("guncelle").hidden=!(g&&surumKucuk(APP_SURUM,g));
+  $("guncelleM").textContent=yazi(A.guncellemeMesaji,300)||"Lütfen uygulamanın yeni sürümünü kurun.";
+  show(frozen?frozen.r:ema);if(location.hash.startsWith("#m/"))detay();
+}
+$("surumYazi").textContent=APP_SURUM;
+try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){}   // önce telefondaki son kopya
+(async()=>{                                                                          // sonra internetteki güncel hâli
+  try{
+    const c=new AbortController();setTimeout(()=>c.abort(),6000);
+    const r=await fetch(AYAR_ADRESI+"?t="+Date.now(),{cache:"no-store",signal:c.signal});
+    if(!r.ok)return;
+    const A=await r.json();localStorage.setItem("uzakAyar",JSON.stringify(A));ayarUygula(A);
+  }catch(e){} // internet yoksa sessizce geç
+})();
 
 /* ===== 7. Kayıtlar ===== */
 function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}

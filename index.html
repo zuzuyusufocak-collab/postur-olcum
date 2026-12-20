@@ -197,6 +197,40 @@ details.help li{margin-bottom:6px}
 .kaynak{font-size:12.5px;color:var(--soft);margin:10px 4px 0}
 .kaynak a{color:var(--goldInk);text-decoration:underline}
 
+/* ===== Açılış animasyonu ===== */
+#splash .title i{animation:cizgi .9s .1s cubic-bezier(.5,0,.2,1) both}
+#splash .title h1{animation:harf 1s .25s cubic-bezier(.2,.8,.2,1) both}
+#splash .title small{animation:fade .7s .7s ease both}
+@keyframes cizgi{from{width:0;opacity:0}}
+@keyframes harf{from{letter-spacing:.7em;opacity:0;filter:blur(6px)}}
+.anim .ciz{stroke-dasharray:1;stroke-dashoffset:1;animation:ciz 1.4s .3s cubic-bezier(.6,0,.2,1) forwards}
+.anim .omur{stroke-dasharray:1;stroke-dashoffset:1;animation:ciz 1s .8s ease-out forwards}
+.anim .bas{transform-origin:112px 38px;transform:scale(0);animation:buyu .6s .35s cubic-bezier(.2,1.5,.4,1) forwards}
+.anim .d{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:buyu .4s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes ciz{to{stroke-dashoffset:0}}@keyframes buyu{to{transform:scale(1)}}
+.anim .parla{animation:parla 1.2s 2s ease-in-out both}
+@keyframes parla{50%{filter:drop-shadow(0 0 10px #e6cf98)}}
+#splash .art{animation:none}
+
+/* ===== Profil ===== */
+.avatar img,.foto img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avatar .harf{font-weight:800;font-size:18px}
+.foto{width:120px;height:120px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,var(--goldSoft));box-shadow:0 0 0 3px var(--gold),var(--shadow);color:var(--goldInk);font-size:40px;font-weight:800;overflow:hidden}
+.fotobtn{margin:14px auto 0;display:flex;width:max-content}
+
+/* ===== Egzersiz planı ===== */
+.ozet{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ozet span{background:#ffffff14;border:1px solid #ffffff22;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.egz{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:16px}
+.egz .no{grid-row:span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--deep);font-weight:800}
+.egz h3{font-size:16px}
+.egz p{margin:0;font-size:14px;color:var(--soft)}
+.egz .doz{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.egz .doz b{font-size:12px;background:var(--goldSoft);color:var(--goldInk);padding:3px 10px;border-radius:20px}
+.planbtn{width:100%;margin-top:14px}
+.telif{text-align:center;font-size:12.5px;color:var(--soft);margin:26px 0 0;letter-spacing:.02em}
+.telif b{color:var(--goldInk)}
+
 /* ===== Kaydedildi ekranı ===== */
 .done{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
 .done .chk{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:0 auto;border:2px solid var(--gold);color:var(--goldInk);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
@@ -259,7 +293,13 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <!-- ===== Açılış ekranı ===== -->
 <div class="full" id="splash" role="presentation">
   <div class="title"><i></i><h1>Postür</h1><small>Ölçüm</small><i></i></div>
-  <svg class="art" viewBox="0 0 200 330" aria-hidden="true"><use href="#sInsan"/></svg>
+  <svg class="art anim" viewBox="0 0 200 330" aria-hidden="true">
+    <circle class="bas" cx="112" cy="38" r="23" fill="#ffffff10" stroke="#e6cf98" stroke-width="1.6"/>
+    <path class="ciz" pathLength="1" d="M100 62c-4 12-14 22-20 40s-6 40-2 58 14 30 12 48-12 22-12 40 6 40 8 70" fill="none" stroke="#e6cf98" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+    <path class="ciz" pathLength="1" d="M124 64c8 10 12 24 12 40s-6 30-8 46-2 40-6 60-6 30-6 50 0 34-2 60" fill="none" stroke="#e6cf98" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+    <g class="parla"><path class="omur" pathLength="1" d="M102 70c-6 14-12 26-13 44s3 34 7 48 2 30-3 44" fill="none" stroke="url(#gAltin)" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#0f1d33" stroke="url(#gAltin)" stroke-width="2.2"><circle class="d" style="animation-delay:.9s" cx="102" cy="70" r="4.4"/><circle class="d" style="animation-delay:1s" cx="96" cy="86" r="4.4"/><circle class="d" style="animation-delay:1.1s" cx="91" cy="102" r="4.4"/><circle class="d" style="animation-delay:1.2s" cx="89" cy="118" r="4.4"/><circle class="d" style="animation-delay:1.3s" cx="90" cy="134" r="4.4"/><circle class="d" style="animation-delay:1.4s" cx="93" cy="150" r="4.4"/><circle class="d" style="animation-delay:1.5s" cx="96" cy="166" r="4.4"/><circle class="d" style="animation-delay:1.6s" cx="97" cy="182" r="4.4"/><circle class="d" style="animation-delay:1.7s" cx="96" cy="196" r="4.4"/><circle class="d" style="animation-delay:1.8s" cx="93" cy="208" r="4.4"/></g></g>
+  </svg>
   <div class="imza">Bir <b>Ocak Labs</b> ürünü</div>
 </div>
 
@@ -281,10 +321,10 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="bar">
       <a href="#menu" class="iconbtn" aria-label="Menü"><svg width="22" height="22"><use href="#sMenu"/></svg></a>
       <span class="grow"></span>
-      <a href="#kayit" class="avatar" aria-label="Kayıtlar"><svg width="22" height="22"><use href="#sKisi"/></svg></a>
+      <a href="#profil" class="avatar" id="anaAvatar" aria-label="Profil"><svg width="22" height="22"><use href="#sKisi"/></svg></a>
     </div>
     <div class="hello">
-      <h2>Ölçümler</h2>
+      <h2 id="selam">Ölçümler</h2>
       <p>Bugün ne ölçmek istersiniz?</p>
     </div>
     <label for="araAna" hidden>Kişi koduyla ara</label>
@@ -321,7 +361,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <svg class="ill" viewBox="0 0 200 330" aria-hidden="true"><use href="#sInsan"/></svg>
     <div class="wrap">
       <div class="navs">
-        <a href="#" class="iconbtn" aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+        <a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
         <a href="#" class="iconbtn" aria-label="Ana sayfa"><svg width="20" height="20"><use href="#sEv"/></svg></a>
       </div>
       <h1 id="dAd">Kifoz</h1><i></i>
@@ -345,7 +385,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <section class="screen" id="ekranOlc" hidden>
   <header class="band mtop"><div class="wrap">
     <div class="bar">
-      <a href="#" class="iconbtn" aria-label="Ana sayfaya dön"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <a href="#" class="iconbtn" data-geri aria-label="Ana sayfaya dön"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
       <div class="grow"><h1>Yan görünüm</h1><p class="sub">Kifoz · lordoz · baş-boyun açısı</p></div>
     </div>
     <div class="seg" role="group" aria-label="Ölçüm modu">
@@ -429,7 +469,48 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="acts">
       <a href="#olc" class="gold" style="display:inline-flex;justify-content:center;align-items:center;min-height:50px;border-radius:999px;font-weight:700">Yeni ölçüm</a>
       <a href="#kayit" class="fbtn">Kayıtlara git</a>
+      <a href="#egzersiz" class="fbtn" id="tamamPlan" hidden style="border-color:var(--gold);color:var(--goldInk)">Egzersiz planını gör</a>
     </div>
+  </div>
+</section>
+
+<!-- ===== Profil ===== -->
+<section class="screen" id="ekranProfil" hidden>
+  <header class="band"><div class="wrap">
+    <div class="bar">
+      <a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <div class="grow"><h1 id="profilBaslik">Profil</h1><p class="sub">Bu bilgiler sadece bu telefonda durur</p></div>
+    </div>
+  </div></header>
+  <div class="wrap">
+    <div class="sec card" style="text-align:center">
+      <div class="foto" id="profilFoto"><svg width="48" height="48"><use href="#sKisi"/></svg></div>
+      <label class="fbtn fotobtn" for="fotoIn">Fotoğraf ekle<input id="fotoIn" type="file" accept="image/*"></label>
+      <button type="button" id="fotoSil" class="fotobtn" style="min-height:40px;font-size:13.5px" hidden>Fotoğrafı kaldır</button>
+      <div style="text-align:start;margin-top:18px">
+        <label for="kAdi">Kullanıcı adı</label>
+        <input id="kAdi" type="text" maxlength="30" placeholder="Örn. Yusuf" autocomplete="nickname">
+      </div>
+      <button type="button" class="gold" id="profilKaydet" style="width:100%;margin-top:16px">Kaydet</button>
+      <button type="button" id="profilAtla" style="width:100%;margin-top:10px" hidden>Şimdilik atla</button>
+      <p class="msg" id="profilMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Egzersiz planı ===== -->
+<section class="screen" id="ekranEgzersiz" hidden>
+  <header class="band"><div class="wrap">
+    <div class="bar">
+      <a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <div class="grow"><h1>Egzersiz planı</h1><p class="sub" id="planAlt"></p></div>
+    </div>
+    <div class="ozet" id="planOzet"></div>
+  </div></header>
+  <div class="wrap">
+    <p class="small sec" id="planGiris" style="margin-bottom:0"></p>
+    <div class="recs sec" id="planListe"></div>
+    <div class="card sec small" id="planNot"></div>
   </div>
 </section>
 
@@ -437,7 +518,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <section class="screen" id="ekranKayit" hidden>
   <header class="band"><div class="wrap">
     <div class="bar">
-      <a href="#" class="iconbtn" aria-label="Ana sayfaya dön"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <a href="#" class="iconbtn" data-geri aria-label="Ana sayfaya dön"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
       <div class="grow"><h1>Kayıtlar</h1><p class="sub" id="kayitSay">Bu telefonda saklanan ölçümler</p></div>
     </div>
     <label for="filt" hidden>Kişi koduna göre ara</label>
@@ -456,13 +537,14 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <!-- ===== 6. Menü ===== -->
 <section class="screen" id="ekranMenu" hidden>
   <header class="band prof"><div class="wrap">
-    <div class="bar"><a href="#" class="iconbtn" aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a></div>
-    <div class="avatar" style="background:var(--deep);box-shadow:0 0 0 2px var(--gold)"><svg width="56" height="70" viewBox="55 8 100 215"><use href="#sInsan"/></svg></div>
-    <h1>Postür Ölçüm</h1>
+    <div class="bar"><a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a></div>
+    <a href="#profil" class="avatar" id="menuAvatar" aria-label="Profili düzenle" style="background:var(--deep);box-shadow:0 0 0 2px var(--gold)"><svg width="56" height="70" viewBox="55 8 100 215"><use href="#sInsan"/></svg></a>
+    <h1 id="menuAd">Postür Ölçüm</h1>
     <p class="sub">Sürüm <span id="surumYazi">0.5</span> · deneme · Ocak Labs</p>
   </div></header>
   <div class="wrap">
     <div class="card menu sec" style="padding:4px 0">
+      <a href="#profil"><span class="mi"><svg width="18" height="18"><use href="#sKisi"/></svg></span>Profil: kullanıcı adı ve fotoğraf<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#kayit"><span class="mi"><svg width="18" height="18"><use href="#sListe"/></svg></span>Kayıtlarım<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#olc"><span class="mi"><svg width="18" height="18"><use href="#sKamera"/></svg></span>Yeni ölçüm<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <button type="button" id="menuNasil"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Nasıl ölçülür?<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
@@ -476,6 +558,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
       <button type="button" id="kurB" hidden>Telefona kur</button>
       <p class="kurIos" id="kurIos" hidden>iPhone'a kurmak için: Safari'de Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokunun.</p>
     </div>
+    <p class="telif">© 2026 <b>Ocak Labs</b>. Tüm hakları saklıdır.</p>
   </div>
 </section>
 
@@ -485,7 +568,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   <a href="#kayit" data-tab="kayit"><svg width="22" height="22"><use href="#sListe"/></svg>Kayıtlar</a>
   <a href="#olc" data-tab="olc" class="mid" aria-label="Ölç"><svg width="28" height="28"><use href="#sKamera"/></svg></a>
   <a href="#m/kifoz" data-tab="detay"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Analiz</a>
-  <a href="#menu" data-tab="menu"><svg width="22" height="22"><use href="#sMenu"/></svg>Menü</a>
+  <a href="#menu" data-tab="menu"><svg width="22" height="22"><use href="#sMenu"/></svg>Ayarlar</a>
 </nav>
 
 <script>
@@ -645,6 +728,8 @@ function yorumHTML(k,v,olcek){ // renkli etiket + aralık çubuğu
   return`<span class="yr ${y.s}">${y.t}</span>${olcek===false?"":g}`;
 }
 function profilGoster(){$("cK").setAttribute("aria-pressed",cins==="K");$("cE").setAttribute("aria-pressed",cins==="E");$("yas").value=yasG}
+$("res").addEventListener("click",e=>{if(!e.target.closest("[data-plan]"))return;const r=sonR;if(!r)return;
+  planVeri={kod:$("kod").value.trim(),kifoz:r.kifoz,cva:r.cva,cins,yas:yasG};location.hash="egzersiz"});
 $("cK").addEventListener("click",()=>{cins="K";localStorage.setItem("cins",cins);profilGoster();show(frozen?frozen.r:ema)});
 $("cE").addEventListener("click",()=>{cins="E";localStorage.setItem("cins",cins);profilGoster();show(frozen?frozen.r:ema)});
 $("yas").addEventListener("change",()=>{yasG=$("yas").value;localStorage.setItem("yas",yasG);show(frozen?frozen.r:ema)});
@@ -666,12 +751,15 @@ function overlay(P,r){
   Q.forEach((p,i)=>{cx.beginPath();cx.arc(p[0],p[1],7*k,0,7);cx.fillStyle="#c8a46a";cx.fill();cx.lineWidth=2*k;cx.strokeStyle="#fff";cx.stroke();
     if(Q.length===N){const t=LM[i],tw=cx.measureText(t).width,x=p[0]+12*k;cx.fillStyle="#000000b0";cx.fillRect(x-3*k,p[1]-9*k,tw+6*k,18*k);cx.fillStyle="#fff";cx.fillText(t,x,p[1])}});
 }
+let sonR=null; // sonuç kartında en son gösterilen ölçüm
 function show(r){
+  sonR=r;
   $("hud").hidden=!r;
   if(r)$("hud").innerHTML=`<div class="k"><small>Kifoz</small>${f1(r.kifoz)}°</div><div><small>Lordoz</small>${f1(r.lordoz)}°</div>${r.cva!=null?`<div><small>Baş-boyun</small>${f1(r.cva)}°</div>`:""}`;
   $("res").innerHTML=r?`<div class="big"><div><div class="k">Torakal kifoz</div><div class="v" style="color:#e6cf98">${f1(r.kifoz)}°</div>${yorumHTML("kifoz",r.kifoz)}</div><div><div class="k">Lomber lordoz</div><div class="v">${f1(r.lordoz)}°</div>${yorumHTML("lordoz",r.lordoz)}</div></div>
     ${r.cva!=null?`<div style="margin-top:16px;padding-top:14px;border-top:1px solid #ffffff1f"><div class="k">Baş-boyun açısı (CVA)</div><div class="v" style="font-size:34px">${f1(r.cva)}°</div>${yorumHTML("cva",r.cva)}</div>`:""}
     <dl><dt>Kifoz indeksi</dt><dd>${f1(r.indeks)}</dd><dt>Kifoz, eğri açısı</dt><dd>${f1(r.kifozEgri)}°</dd><dt>Lordoz, eğri açısı</dt><dd>${f1(r.lordozEgri)}°</dd></dl>
+    ${(()=>{const g=planGerekli(r);return g.kifoz||g.cva?`<button type="button" class="gold planbtn" data-plan>Egzersiz planı oluştur</button>`:""})()}
     <p class="note">Yorumlar sağlıklı yetişkinlerin yüzey ölçümü değerlerine göredir; tanı koymaz. Röntgendeki Cobb açısıyla karşılaştırılamaz. Kaynaklar: Menü › Normal aralıklar.</p>
     ${mode==="auto"?`<p class="note w">Otomatik mod: noktalar sırt hattından tahmin edildi, etiketli ölçüm kadar kesin değildir.</p>`:""}
     <p class="note">${frozen?"Dondurulmuş ölçüm.":"Canlı; son karelerin ortalaması."}</p>`
@@ -738,7 +826,7 @@ addEventListener("resize",fit);
 
 /* ===== 6. Ekranlar arası geçiş ===== */
 // Adresin sonundaki # kısmına göre ilgili ekranı gösterir (#olc, #kayit, #m/kifoz…); telefonun geri tuşu da böylece çalışır.
-const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu"};
+const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz"};
 const OLCU={ // ölçüm detay sayfalarının bilgileri
   kifoz:{ad:"Kifoz",baslik:"Torakal kifoz",aciklama:"C7 ve T12 seviyelerindeki sırt teğetleri arasındaki açı. Sırtın üst bölümündeki öne doğru eğriliği gösterir; yuvarlak sırt duruşunda artar."},
   lordoz:{ad:"Lordoz",baslik:"Lomber lordoz",aciklama:"T12 ve S2 seviyelerindeki teğetler arasındaki açı. Bel bölgesindeki içe doğru eğriliği gösterir."},
@@ -749,7 +837,9 @@ function git(){
   const h=location.hash.slice(1);let ad=EKRAN[h]?h:"ana";
   if(h.startsWith("m/")&&OLCU[h.slice(2)]){ad="detay";olcu=h.slice(2);detay()}
   for(const k in EKRAN)$(EKRAN[k]).hidden=k!==ad;
-  $("tabs").hidden=ad==="detay"||ad==="tamam";
+  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz";
+  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();
+  simdiki=ad;
   document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===ad?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   scrollTo(0,0);if(ad==="olc")requestAnimationFrame(fit);
 }
@@ -771,9 +861,100 @@ addEventListener("hashchange",git);
 // Açılış ekranı, ilk kullanımda karşılama ekranı
 const spl=$("splash"),hos=$("hosgeldin");
 function acilisBitti(){spl.classList.add("gone");if(!localStorage.getItem("hosgeldinGoruldu"))hos.hidden=false}
-spl.addEventListener("click",acilisBitti);setTimeout(acilisBitti,sessionStorage.getItem("acildi")?0:1500);sessionStorage.setItem("acildi","1");
+spl.addEventListener("click",acilisBitti);setTimeout(acilisBitti,sessionStorage.getItem("acildi")?0:2800);sessionStorage.setItem("acildi","1");
 function hosKapat(hedef){localStorage.setItem("hosgeldinGoruldu","1");hos.classList.add("gone");setTimeout(()=>hos.hidden=true,500);location.hash=hedef}
-$("basla").addEventListener("click",()=>hosKapat(""));
+$("basla").addEventListener("click",()=>{ilkProfil=!profil().ad;hosKapat(ilkProfil?"profil":"")}); // ilk açılışta profil oluştur
+
+/* ===== Geri tuşu ===== */
+// Uygulamadaki ← düğmeleri ve telefonun geri tuşu bir önceki sayfaya döner.
+let simdiki="ana";
+function geri(){
+  if(!hos.hidden){return false}                               // karşılama ekranındayken geri = uygulamadan çık
+  if(history.length>1&&simdiki!=="ana"){history.back();return true}
+  if(simdiki!=="ana"){location.hash="";return true}          // geçmiş yoksa ana sayfaya
+  return false;                                                // ana sayfadayız: çıkılabilir
+}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-geri]");if(!a)return;e.preventDefault();geri()});
+const AppP=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.App;
+if(AppP)AppP.addListener("backButton",()=>{if(!geri())AppP.exitApp()});   // Android'in kendi geri tuşu
+
+/* ===== Profil: kullanıcı adı ve fotoğraf ===== */
+let ilkProfil=false,yeniFoto=null;
+const profil=()=>{try{return JSON.parse(localStorage.getItem("profil")||"{}")}catch(e){return{}}};
+function avatarHTML(p,boyut){ // fotoğraf varsa fotoğraf, yoksa adın baş harfi, o da yoksa simge
+  const esc2=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  if(p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))return`<img src="${p.foto}" alt="">`;
+  if(p.ad)return`<span class="harf" style="font-size:${boyut}px">${esc2(p.ad.trim()[0].toLocaleUpperCase("tr"))}</span>`;
+  return`<svg width="${boyut}" height="${boyut}"><use href="#sKisi"/></svg>`;
+}
+function profilGuncelle(){
+  const p=profil();
+  $("anaAvatar").innerHTML=avatarHTML(p,22);
+  $("selam").textContent=p.ad?`Merhaba, ${p.ad}`:"Ölçümler";
+  if(p.ad||p.foto){$("menuAvatar").innerHTML=avatarHTML(p,32);$("menuAvatar").style.background="";$("menuAd").textContent=p.ad||"Postür Ölçüm"}
+}
+function profilAc(){
+  const p=profil();yeniFoto=p.foto||null;
+  $("kAdi").value=p.ad||"";$("profilFoto").innerHTML=avatarHTML(p,40);$("fotoSil").hidden=!p.foto;
+  $("profilBaslik").textContent=ilkProfil?"Profilini oluştur":"Profil";$("profilAtla").hidden=!ilkProfil;msg("profilMsg","");
+}
+$("fotoIn").addEventListener("change",e=>{ // fotoğrafı 256 piksele küçült, telefonda sakla
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement("canvas");c.width=c.height=256;
+    c.getContext("2d").drawImage(im,(im.naturalWidth-k)/2,(im.naturalHeight-k)/2,k,k,0,0,256,256);URL.revokeObjectURL(u);
+    yeniFoto=c.toDataURL("image/jpeg",.85);$("profilFoto").innerHTML=`<img src="${yeniFoto}" alt="">`;$("fotoSil").hidden=false};
+  im.onerror=()=>msg("profilMsg","Bu fotoğraf açılamadı.","warn");im.src=u;
+});
+$("fotoSil").addEventListener("click",()=>{yeniFoto=null;$("profilFoto").innerHTML=avatarHTML({ad:$("kAdi").value},40);$("fotoSil").hidden=true});
+$("profilKaydet").addEventListener("click",()=>{
+  const ad=$("kAdi").value.trim().slice(0,30);
+  if(!ad){msg("profilMsg","Bir kullanıcı adı yazın.","warn");return}
+  try{localStorage.setItem("profil",JSON.stringify({ad,foto:yeniFoto}))}catch(e){msg("profilMsg","Kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return}
+  profilGuncelle();const ilk=ilkProfil;ilkProfil=false;if(ilk)location.hash="";else geri();
+});
+$("profilAtla").addEventListener("click",()=>{ilkProfil=false;location.hash=""});
+profilGuncelle();
+
+/* ===== Egzersiz planı ===== */
+// Kifoz normalin üstündeyse ve/veya baş-boyun açısı düşükse ölçüme göre bir ev programı önerir.
+// Kaynak: Bansal S. ve ark., Arch Phys Med Rehabil 2014;95(1):129-140 (hiperkifozda egzersiz, sistematik derleme)
+//         Sheikhhoseini R. ve ark., J Manipulative Physiol Ther 2018;41(6):530-539 (ileri baş postüründe egzersiz)
+const EGZ={
+  kifoz:[
+    {ad:"Göğüs germe (kapı kenarında)",n:"Kollar omuz hizasında kapı kasasına dayanır, gövde öne doğru yavaşça ilerletilir; göğüs önünde gerilme hissedilir.",d:["30 sn tut","3 tekrar"]},
+    {ad:"Torakal ekstansiyon (sandalyede)",n:"Sırt sandalye arkalığının üst kenarına yaslanır, eller ense arkasında; üst sırt arkaya doğru açılır, bel sabit kalır.",d:["10 tekrar","%S set"]},
+    {ad:"Yüzüstü sırt kaldırma",n:"Yüzüstü yatılır, alın havluya konur; baş ve göğüs birkaç santim kaldırılıp 3 sn tutulur. Bel çukurlaştırılmaz, bakış yere.",d:["8–10 tekrar","%S set"]},
+    {ad:"Kürek kemiklerini sıkıştırma",n:"Dik oturulur; omuzlar kulaklardan uzak, kürek kemikleri geriye ve aşağıya doğru birbirine yaklaştırılır. Elastik bantla kürek çekme olarak da yapılabilir.",d:["5 sn tut","10 tekrar","%S set"]},
+    {ad:"Duvar melekleri",n:"Sırt, baş ve kalça duvara dayalı; kollar 'W' şeklinde duvarda yukarı kaydırılıp 'Y' yapılır, temas kaybedilmeden geri indirilir.",d:["10 tekrar","%S set"]},
+    {ad:"Duruş farkındalığı",n:"Gün içinde saatte bir: göğüs kemiği hafifçe yukarı, omuzlar geri-aşağı, baş gövdenin üzerinde. Ekran göz hizasına alınır.",d:["Saatte 1 kez","Her gün"]}
+  ],
+  cva:[
+    {ad:"Çene içe çekme (chin tuck)",n:"Dik oturulur ya da duvara yaslanılır; baş öne eğilmeden çene geriye doğru kaydırılır ('çift çene' yapılır).",d:["5 sn tut","10 tekrar","%S set"]},
+    {ad:"Derin boyun fleksör güçlendirme",n:"Sırtüstü yatılır; çene hafifçe içe çekilip baş yerden 1–2 cm kaldırılır ve tutulur. Boynun önündeki yüzeysel kaslar sertleşmemeli.",d:["10 sn tut","8 tekrar","%S set"]},
+    {ad:"Üst trapez ve levator germe",n:"Bir el oturağı tutar; baş karşı tarafa yana eğilip hafifçe öne döndürülür, diğer el baskıyı hafifçe artırır.",d:["30 sn tut","Her iki taraf","3 tekrar"]}
+  ]
+};
+let planVeri=null; // {kod,kifoz,cva,cins,yas}
+function planGerekli(r,c=cins,y=yasG){
+  const kc=cins,ky=yasG;cins=c||cins;yasG=y||yasG;
+  const k=yorum("kifoz",r.kifoz),v=r.cva!=null?yorum("cva",r.cva):null;cins=kc;yasG=ky;
+  return{kifoz:k&&k.s==="kotu",cva:v&&v.s!=="iyi",fark:k&&k.hi!=null?r.kifoz-k.hi:0};
+}
+function planGoster(){
+  if(!planVeri){const all=readAll(),son=all[all.length-1];if(son)planVeri={kod:son.kod,kifoz:son.kifoz,cva:son.cva,cins:son.cins,yas:son.yas}}
+  const P=planVeri;
+  if(!P){$("planAlt").textContent="";$("planOzet").innerHTML="";$("planGiris").textContent="Plan için önce bir ölçüm yapın.";$("planListe").innerHTML="";$("planNot").hidden=true;return}
+  const g=planGerekli(P,P.cins,P.yas),set=g.fark>10?3:2;
+  $("planAlt").textContent=(P.kod?P.kod+" · ":"")+"haftada 3–5 gün, 8–12 hafta";
+  $("planOzet").innerHTML=`<span>Kifoz ${f1(P.kifoz)}°</span>${P.cva!=null?`<span>CVA ${f1(P.cva)}°</span>`:""}`;
+  let liste=[];if(g.kifoz)liste=liste.concat(EGZ.kifoz);if(g.cva)liste=EGZ.cva.concat(liste);
+  if(!liste.length){$("planGiris").textContent="Bu ölçümde kifoz ve baş-boyun açısı normal aralıkta; özel bir düzeltici program gerekmiyor. Genel duruş farkındalığı egzersizi yeterli.";liste=[EGZ.kifoz[5]]}
+  else $("planGiris").textContent=(g.kifoz?`Kifoz normal aralığın ${f1(g.fark)}° üstünde. `:"")+(g.cva?"Baş-boyun açısı düşük (ileri baş). ":"")+"Aşağıdaki egzersizleri sırayla, ağrısız aralıkta yapın. 8–12 hafta sonra uygulamayla tekrar ölçün.";
+  $("planListe").innerHTML=liste.map((e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x.replace("%S",set)}</b>`).join("")}</div></div>`).join("");
+  $("planNot").hidden=false;
+  $("planNot").textContent="Bu plan genel bir öneridir, tanı ve tedavi yerine geçmez. Ağrı, uyuşma veya baş dönmesi olursa egzersizi bırakın. Osteoporoz, omurga ameliyatı ya da ciddi ağrı varsa programa fizyoterapist kontrolünde başlayın. Kaynaklar: Bansal ve ark. 2014 (Arch Phys Med Rehabil), Sheikhhoseini ve ark. 2018 (J Manipulative Physiol Ther).";
+}
 $("nasil").addEventListener("click",()=>{hosKapat("olc");$("helpAuto").open=true});
 $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$("araAna").value;render();location.hash="kayit"}});
 // Menü
@@ -786,7 +967,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.5";
+const APP_SURUM="0.6";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
@@ -901,6 +1082,8 @@ $("saveB").addEventListener("click",()=>{
   const all=readAll();all.push(rec);if(!writeAll(all)){msg("saveMsg","Kaydedilemedi: tarayıcı kayıt tutmaya izin vermiyor.","warn");return}
   msg("saveMsg","");$("not").value="";render();
   $("tamamYazi").textContent=`${kod} · kifoz ${f1(rec.kifoz)}°, lordoz ${f1(rec.lordoz)}°${rec.cva!=null?", CVA "+f1(rec.cva)+"°":""}`;$("tamamYorum").innerHTML=[["Kifoz","kifoz"],["Lordoz","lordoz"],["CVA","cva"]].filter(([,k])=>rec[k]!=null).map(([ad,k])=>`<div><b style="font-size:14px">${ad} ${f1(rec[k])}°</b> ${yorumHTML(k,rec[k],false)}</div>`).join("");
+  planVeri={kod:rec.kod,kifoz:rec.kifoz,cva:rec.cva,cins:rec.cins,yas:rec.yas};
+  {const g=planGerekli(rec,rec.cins,rec.yas);$("tamamPlan").hidden=!(g.kifoz||g.cva)}
   location.hash="tamam";
 });
 function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];

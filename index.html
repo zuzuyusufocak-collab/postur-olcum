@@ -377,8 +377,15 @@ $("saveB").addEventListener("click",()=>{
 function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];
   const c=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
   return[h.join(";"),...readAll().map(r=>[r.kod,r.tarih,r.kaynak||"",f1(r.kifoz),f1(r.lordoz),f1(r.indeks),f1(r.kifozEgri),f1(r.lordozEgri),r.cva!=null?f1(r.cva):"",r.not||"",r.noktalar.map(p=>p.join(" ")).join(" | ")].map(c).join(";"))].join("\r\n")}
-$("csvB").addEventListener("click",()=>{if(!readAll().length){msg("listMsg","İndirilecek kayıt yok.","warn");return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+table()],{type:"text/csv"}));a.download=`postur-olcumleri-${stamp().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$("csvB").addEventListener("click",async()=>{if(!readAll().length){msg("listMsg","İndirilecek kayıt yok.","warn");return}
+  const ad=`postur-olcumleri-${stamp().slice(0,10)}.csv`;
+  // Telefon uygulamasında: dosyayı kaydet ve paylaşım menüsünü aç (e-posta, Drive, WhatsApp…)
+  const P=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
+  if(P&&P.Filesystem&&P.Share){try{
+    const f=await P.Filesystem.writeFile({path:ad,data:"\ufeff"+table(),directory:"CACHE",encoding:"utf8"});
+    await P.Share.share({title:"Postür ölçümleri",files:[f.uri]});
+  }catch(e){if(!/cancel/i.test(e&&e.message))msg("listMsg","Dosya paylaşılamadı.","warn")}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+table()],{type:"text/csv"}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
 $("copyB").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(table());msg("listMsg","Tablo kopyalandı.","ok")}catch(e){msg("listMsg","Kopyalanamadı.","warn")}});
 render();show(null);
 window.__t={analyze,calc,FR,setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},get mode(){return mode},calibrate,get pts(){return pts},get ema(){return ema}};
@@ -388,7 +395,9 @@ window.__t={analyze,calc,FR,setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},g
 /* ===== Uygulama kurulumu ve internetsiz çalışma ===== */
 {
 const durum=document.getElementById("kurDurum"),kurB=document.getElementById("kurB");
-const kurulu=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+const yerel=window.Capacitor&&Capacitor.isNativePlatform();   // mağaza uygulamasının içinde mi?
+const kurulu=yerel||matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(yerel){document.getElementById("kur").hidden=true;}else{
 // 1) Service worker'ı kaydet: dosyalar telefona kopyalanır
 if("serviceWorker" in navigator){
   navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready)
@@ -404,6 +413,7 @@ kurB.addEventListener("click",async()=>{if(!istek)return;istek.prompt();await is
 addEventListener("appinstalled",()=>{kurB.hidden=true;durum.textContent="✓ Uygulama ana ekrana eklendi";});
 // 4) iPhone: kurulum talimatı
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!kurulu)document.getElementById("kurIos").hidden=false;
+}
 }
 </script>
 </body>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canlı kifoz ölçümü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0f1a33,#e8ecf6);--soft:light-dark(#55607a,#a3adc4);
+--band:#0b1f4b;--panel:light-dark(#f2f4f9,#0f1c3d);--line:light-dark(#d5dae6,#24345e);
+--acc:#e0115f;--ok:light-dark(#0b6b4f,#5fd3a8);--warn:light-dark(#8a4b00,#ffc37a)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding:clamp(16px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+header.band{background:var(--band);color:#fff;padding-block:14px 16px}
+header h1{font-size:clamp(26px,5vw,40px);font-weight:800}
+header p{margin:4px 0 0;color:#c7d0ea}
+button,.fbtn{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;position:relative}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.fbtn input{position:absolute;width:1px;height:1px;opacity:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.fbtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text],input[type=search],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+label{display:block;font-weight:700;margin:0 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:14px;color:var(--soft)}
+.msg{font-size:14px;margin:8px 0 0;min-height:1.4em}.msg.ok{color:var(--ok)}.msg.warn{color:var(--warn)}
+.stage{position:relative;background:#111a33;border-radius:14px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:320px}
+.stage.pick{outline:3px solid var(--acc);outline-offset:3px}
+#cv{display:block;touch-action:manipulation}
+#idle{color:#c7d0ea;text-align:center;padding:24px;max-width:36ch}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+#hud div{background:#000000b8;color:#fff;border-radius:12px;padding:6px 12px;font-family:"Red Hat Display";font-weight:800;font-size:clamp(20px,5vw,30px);line-height:1.1}
+#hud small{display:block;font:500 12px "Red Hat Text";color:#c7d0ea}
+#hud .k{color:#ff6fa3}
+#status{position:absolute;left:10px;bottom:10px;background:#000000b8;color:#fff;font-size:14px;padding:5px 12px;border-radius:20px}
+.seg{display:flex;gap:0;margin-bottom:12px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.seg button{border:0;border-radius:0;background:transparent;flex:1 1 auto}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.side>*+*{margin-top:14px}
+.res{background:var(--band);color:#fff;border-radius:16px;padding:16px}
+.res .k{font-size:14px;color:#c7d0ea}
+.res .big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.res .v{font-family:"Red Hat Display";font-weight:800;font-size:clamp(36px,8vw,52px);line-height:1}
+.res dl{display:grid;grid-template-columns:auto auto;gap:4px 14px;margin:12px 0 0;font-size:15px}
+.res dt{color:#c7d0ea}.res dd{margin:0;font-weight:700;text-align:end}
+section.recs{background:var(--panel)}
+section h2{font-size:clamp(24px,4vw,32px);margin-bottom:10px}
+table{width:100%;border-collapse:collapse;background:var(--bg)}
+th,td{padding:9px 12px;text-align:start;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft)}
+td button{min-height:38px;padding:6px 12px;font-size:14px}
+.none{padding:20px;text-align:center;color:var(--soft);background:var(--bg);border-radius:12px}
+ol{padding-left:1.2em;max-width:70ch}li{margin-bottom:6px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 12px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Canlı kifoz ölçümü</h1>
+<p>Kamerayı kişiye yandan çevirin; sırt hattı bulunur, açılar ekranda anlık görünür.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<div>
+  <div class="seg" role="group" aria-label="Ölçüm modu">
+    <button type="button" id="mAuto" aria-pressed="true">Otomatik (etiketsiz)</button>
+    <button type="button" id="mTag" aria-pressed="false">Etiketli (daha doğru)</button>
+  </div>
+  <div class="row" style="margin-bottom:12px">
+    <button class="pri" id="camB" type="button">Kamerayı aç</button>
+    <button id="pickB" type="button" disabled hidden>Etiket rengini seç</button>
+    <button id="freezeB" type="button" disabled>Dondur</button>
+    <label class="fbtn" for="photoIn">Fotoğraf yükle<input id="photoIn" type="file" accept="image/*"></label>
+  </div>
+  <div class="stage" id="stage">
+    <p id="idle">"Kamerayı aç"a basın. Tarayıcı kamera izni isteyecek, izin verin.</p>
+    <canvas id="cv" hidden></canvas>
+    <div id="hud" hidden></div>
+    <span id="status" hidden></span>
+  </div>
+  <p class="msg" id="camMsg"></p>
+  <ol class="small" id="helpAuto">
+    <li>Kişi yandan dursun, sırtı açık ya da dar bir tişörtle olsun; saçı toplansın.</li>
+    <li>Kollarını göğsünün önünde çaprazlasın, böylece kollar sırt hattını kapatmaz.</li>
+    <li>Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve düz tutun. Baş-boyun açısı için telefon yere tam dik olmalı.</li>
+    <li>Baştan kalçaya tüm vücut kadrajda olsun; arka plan sade olursa sırt hattı daha iyi bulunur.</li>
+    <li>İlk açılışta yaklaşık 20 MB'lık model iner; sonra hızlı açılır.</li>
+  </ol>
+  <ol class="small" id="helpTag" hidden>
+    <li>C7, T2, T4, T6, T8, T10, T12, L1, L3, L5 ve S2'ye aynı renkte yuvarlak etiket yapıştırın (yeşil, mavi ya da pembe; beyaz olmaz).</li>
+    <li>Kişi yandan dursun; telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun.</li>
+    <li>"Etiket rengini seç"e basın ve ekranda bir etikete dokunun. Bundan sonra etiketler kendiliğinden izlenir.</li>
+    <li>11 etiketin hepsi görününce açılar üstte yazar. "Dondur"a basıp kişi koduyla kaydedin.</li>
+  </ol>
+</div>
+<div class="side">
+  <div class="res" id="res"><div class="k">Sonuç</div><p style="color:#c7d0ea;margin:6px 0 0">Kamera açılıp 11 etiket görününce açılar burada da yazacak.</p></div>
+  <div>
+    <label for="kod">Kişi kodu</label>
+    <input id="kod" type="text" placeholder="Örn. FTR-012" autocomplete="off" autocapitalize="characters">
+    <p class="small" style="margin:4px 0 0">İsim yazmayın.</p>
+  </div>
+  <div><label for="not">Not (isteğe bağlı)</label><input id="not" type="text" placeholder="Örn. 2. ölçüm"></div>
+  <button class="pri" id="saveB" type="button" style="width:100%" disabled>Dondurulan ölçümü kaydet</button>
+  <p class="msg" id="saveMsg"></p>
+</div>
+</div></main>
+
+<section class="band recs"><div class="wrap">
+  <h2>Kayıtlı ölçümler</h2>
+  <div class="row" style="margin-bottom:10px">
+    <input id="filt" type="search" placeholder="Koda göre ara" style="max-width:240px">
+    <button id="csvB" type="button">CSV indir</button>
+    <button id="copyB" type="button">Tabloyu kopyala</button>
+  </div>
+  <p class="msg" id="listMsg"></p>
+  <div id="list"></div>
+  <p class="small">Kayıtlar sadece bu telefonun tarayıcısında durur. Görüntü hiçbir yere gönderilmez ve saklanmaz; sadece nokta konumları ve sonuçlar kaydedilir.</p>
+</div></section>
+
+<script>
+{
+/* ===== 1. Sabitler ===== */
+const LM=["C7","T2","T4","T6","T8","T10","T12","L1","L3","L5","S2"],N=11,KEY="posturKayitlari_v1";
+const $=i=>document.getElementById(i);
+const cv=$("cv"),cx=cv.getContext("2d"),stage=$("stage");
+const proc=document.createElement("canvas"),px=proc.getContext("2d",{willReadFrequently:true});
+let src=null,SW=0,SH=0,frame=null,ref=null,picking=false,frozen=null,pts=[],ema=null,lastProc=0;
+
+/* ===== 2. Açı hesabı (ilk prototiple aynı) ===== */
+const sub=(a,b)=>[b[0]-a[0],b[1]-a[1]];
+const ang=(u,v)=>Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1])*180/Math.PI;
+const D=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+const lin=(c,ps)=>[0,1].map(j=>c.reduce((s,k,i)=>s+k*ps[i][j],0));
+function tMid(a,b,c){const h1=D(a,b),h2=D(b,c);return lin([-h2/(h1*(h1+h2)),(h2-h1)/(h1*h2),h1/(h2*(h1+h2))],[a,b,c])}
+function tEnd(a,b,c){const h1=D(a,b),h2=D(b,c);return lin([-(2*h1+h2)/(h1*(h1+h2)),(h1+h2)/(h1*h2),-h1/(h2*(h1+h2))],[a,b,c])}
+function depth(p,a,b){const d=sub(a,b),L=Math.hypot(d[0],d[1]);let h=0;for(const q of p){const e=sub(a,q),c=(d[0]*e[1]-d[1]*e[0])/L;if(Math.abs(c)>Math.abs(h))h=c}return{H:Math.abs(h),L}}
+function calc(P){
+  const tTop=tEnd(P[0],P[1],P[2]),tJ=tMid(P[5],P[6],P[7]),tBot=tEnd(P[10],P[9],P[8]).map(x=>-x);
+  const dk=depth(P.slice(1,6),P[0],P[6]),dl=depth(P.slice(7,10),P[6],P[10]);
+  return{kifoz:Math.abs(ang(tTop,tJ)),lordoz:Math.abs(ang(tJ,tBot)),indeks:dk.H/dk.L*100,
+    kifozEgri:4*Math.atan(2*dk.H/dk.L)*180/Math.PI,lordozEgri:4*Math.atan(2*dl.H/dl.L)*180/Math.PI};
+}
+
+/* ===== 3. Renkli etiket bulma ===== */
+function hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx/255]}
+function blobsOf(im,r){ // r: etiketin rengi {h,s,v}
+  const {data,width:w,height:h}=im,m=new Uint8Array(w*h);
+  for(let i=0,j=0;i<data.length;i+=4,j++){const [hh,ss,vv]=hsv(data[i],data[i+1],data[i+2]);
+    const dh=Math.min(Math.abs(hh-r.h),360-Math.abs(hh-r.h));if(dh<20&&ss>Math.max(.22,r.s*.45)&&vv>r.v*.35)m[j]=1}
+  const lab=new Int32Array(w*h),bl=[],st=[];
+  for(let j=0;j<w*h;j++){if(!m[j]||lab[j])continue;const b={a:0,x:0,y:0,x0:w,x1:0,y0:h,y1:0};bl.push(b);lab[j]=bl.length;st.push(j);
+    while(st.length){const q=st.pop(),x=q%w,y=(q-x)/w;b.a++;b.x+=x;b.y+=y;
+      if(x<b.x0)b.x0=x;if(x>b.x1)b.x1=x;if(y<b.y0)b.y0=y;if(y>b.y1)b.y1=y;
+      for(const n of[q-1,q+1,q-w,q+w]){if(n<0||n>=w*h||!m[n]||lab[n])continue;if((n===q-1&&x===0)||(n===q+1&&x===w-1))continue;lab[n]=bl.length;st.push(n)}}}
+  return{bl,lab,w,h};
+}
+function calibrate(u,v){ // dokunulan etiketten rengi ve büyüklüğü öğren
+  if(!frame)return"Görüntü henüz hazır değil.";
+  const {data,width:w,height:h}=frame,tx=Math.round(u*w),ty=Math.round(v*h);let R=0,G=0,B=0,k=0;
+  for(let y=ty-2;y<=ty+2;y++)for(let x=tx-2;x<=tx+2;x++){if(x<0||y<0||x>=w||y>=h)continue;const i=(y*w+x)*4;R+=data[i];G+=data[i+1];B+=data[i+2];k++}
+  const [hh,ss,vv]=hsv(R/k,G/k,B/k);
+  if(ss<.25)return"Dokunduğunuz yer renkli görünmüyor. Yeşil, mavi ya da pembe etiketin tam üstüne dokunun.";
+  const r={h:hh,s:ss,v:vv,a:0},{bl,lab}=blobsOf(frame,r);let b=null;
+  for(let d=0;d<8&&!b;d++)for(let y=ty-d;y<=ty+d&&!b;y++)for(let x=tx-d;x<=tx+d&&!b;x++){if(x>=0&&y>=0&&x<w&&y<h&&lab[y*w+x])b=bl[lab[y*w+x]-1]}
+  if(!b)return"Dokunulan yerde etiket bulunamadı. Etiketin ortasına dokunun.";
+  r.a=b.a;ref=r;return"";
+}
+function track(){ // her karede: etiketleri bul, yukarıdan aşağı sırala
+  const {bl,w,h}=blobsOf(frame,ref),A=ref.a;
+  let ok=bl.filter(b=>{const bw=b.x1-b.x0+1,bh=b.y1-b.y0+1;return b.a>=Math.max(3,A*.25)&&b.a<=A*4&&bw/bh<3&&bh/bw<3});
+  if(ok.length>N)ok=ok.sort((a,b)=>Math.abs(Math.log(a.a/A))-Math.abs(Math.log(b.a/A))).slice(0,N);
+  if(ok.length>=5){const s=ok.map(b=>b.a).sort((a,b)=>a-b),med=s[s.length>>1];ref.a=ref.a*.8+med*.2} // kişi yaklaşıp uzaklaştıkça boyutu güncelle
+  return ok.map(b=>[b.x/b.a/w,b.y/b.a/h]).sort((a,b)=>a[1]-b[1]);
+}
+
+/* ===== 3b. Otomatik (etiketsiz) mod ===== */
+// Omurganın 11 seviyesinin C7–S2 arasındaki yaklaşık konumu (0 = C7, 1 = S2).
+// Torakal bölge bu mesafenin yaklaşık %58'i kabul edildi.
+const FR=[0,2,4,6,8,10,12].map(i=>i/12*.58).concat([.58+.37/5,.58+.37*3/5,.95,1]);
+let mode="auto",pose=null,loading=null,lastPose=0,auto=null;
+async function fetchBar(url){ // modeli indirirken ilerlemeyi göster
+  const r=await fetch(url);if(!r.ok)throw new Error("model indirilemedi");
+  const tot=+r.headers.get("content-length")||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    status(`Model indiriliyor: ${(got/1e6).toFixed(1)}${tot?" / "+(tot/1e6).toFixed(1):""} MB`)}
+  const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
+}
+function loadPose(){
+  if(loading)return loading;
+  loading=(async()=>{
+    status("Yapay zekâ modeli yükleniyor…");
+    const {FilesetResolver,PoseLandmarker}=await import("./lib/vision_bundle.mjs");
+    const fs=await FilesetResolver.forVisionTasks(new URL("./lib/wasm",location.href).href);
+    const buf=await fetchBar("./lib/pose_landmarker_lite.task");
+    const make=d=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf.slice(),delegate:d},
+      runningMode:"VIDEO",numPoses:1,outputSegmentationMasks:true});
+    try{pose=await make("GPU")}catch(e){pose=await make("CPU")}
+    status("Kişi aranıyor…");return pose;
+  })();
+  loading.catch(e=>{loading=null;msg("camMsg","Model yüklenemedi: "+e.message+". İnternet bağlantısını kontrol edip tekrar deneyin.","warn")});
+  return loading;
+}
+function analyze(res){
+  const L=res.landmarks&&res.landmarks[0],M=res.segmentationMasks&&res.segmentationMasks[0];
+  if(!L||!M)return{err:"Kişi bulunamadı"};
+  // 1) Kameraya dönük taraf: görünürlüğü yüksek olan omuz-kalça-kulak
+  const vis=i=>L[i].visibility??1,left=vis(11)+vis(23)+vis(7),right=vis(12)+vis(24)+vis(8);
+  const [iS,iH,iE]=left>=right?[11,23,7]:[12,24,8],sh=L[iS],hip=L[iH],ear=L[iE];
+  const trunk=hip.y-sh.y;
+  if(trunk<.12)return{err:"Kişi çok uzakta ya da tam görünmüyor"};
+  if(Math.abs(L[11].x-L[12].x)*SW>.45*trunk*SH)return{err:"Kişi tam yandan durmuyor"};
+  // 2) Yüzün baktığı yön: burun omzun önündeyse sırt diğer tarafta
+  const back=L[0].x>sh.x?-1:1;
+  // 3) Silüet maskesinde her satırda sırtın en dış noktası
+  const mw=M.width,mh=M.height,m=M.getAsFloat32Array();
+  const y0=sh.y-.08*trunk,y1=hip.y-.04*trunk,r0=Math.max(0,Math.round(y0*mh)),r1=Math.min(mh-1,Math.round(y1*mh));
+  const k=Math.max(2,Math.round((r1-r0)*.015)),edge=[]; // k: yumuşatma penceresi; uçlarda da ortalı olsun diye k satır fazla taranır
+  for(let y=r0-k;y<=r1+k;y++){if(y<0||y>=mh){edge.push(null);continue}const t=(y/mh-sh.y)/trunk,c=Math.round((sh.x+(hip.x-sh.x)*Math.max(0,Math.min(1,t)))*mw);
+    if(m[y*mw+c]<.5){edge.push(null);continue}
+    let x=c;while(x+back>=0&&x+back<mw&&m[y*mw+x+back]>=.5)x+=back;edge.push(x)}
+  if(edge.filter(x=>x!=null).length<edge.length*.8)return{err:"Sırt hattı net görünmüyor"};
+  // 4) Hattı yumuşat (kumaş kırışıklığı, gürültü)
+  const sm=edge.map((_,i)=>{let s=0,n=0;for(let j=i-k;j<=i+k;j++)if(edge[j]!=null){s+=edge[j];n++}return n?s/n:null}).slice(k,edge.length-k);
+  if(sm.some(x=>x==null))return{err:"Sırt hattı net görünmüyor"};
+  const at=f=>{const i=Math.round(f*(sm.length-1));return[sm[i]/mw,(r0+i)/mh]};
+  const pts=FR.map(at),contour=sm.map((x,i)=>[x/mw,(r0+i)/mh]);
+  // 5) Açılar: kifoz/lordoz aynı formüllerle, baş-boyun açısı = C7–kulak çizgisinin yatayla açısı
+  const r=calc(pts.map(p=>[p[0]*SW,p[1]*SH]));
+  const c7=[pts[0][0]*SW,pts[0][1]*SH],e=[ear.x*SW,ear.y*SH];
+  r.cva=Math.atan2(c7[1]-e[1],Math.abs(e[0]-c7[0]))*180/Math.PI;
+  return{pts,contour,ear:[ear.x,ear.y],r};
+}
+function setMode(m){
+  mode=m;$("mAuto").setAttribute("aria-pressed",m==="auto");$("mTag").setAttribute("aria-pressed",m==="tag");
+  $("pickB").hidden=m==="auto";$("helpAuto").hidden=m!=="auto";$("helpTag").hidden=m==="auto";
+  ema=null;pts=[];auto=null;setPick(false);show(null);
+  if(src)status(m==="auto"?"Kişi aranıyor…":ref?"":"Etiket rengini seçin");
+  if(m==="auto"&&src)loadPose();
+}
+$("mAuto").addEventListener("click",()=>setMode("auto"));
+$("mTag").addEventListener("click",()=>setMode("tag"));
+
+/* ===== 4. Her karede çizim ===== */
+const f1=x=>x.toFixed(1).replace(".",",");
+function fit(){
+  if(!SW)return;const cw=stage.clientWidth,mh=Math.max(300,innerHeight*.68),s=Math.min(cw/SW,mh/SH),dpr=devicePixelRatio||1;
+  cv.style.width=SW*s+"px";cv.style.height=SH*s+"px";cv.width=Math.round(SW*s*dpr);cv.height=Math.round(SH*s*dpr);
+}
+function overlay(P,r){
+  const w=cv.width,h=cv.height,k=w/700+.6,Q=P.map(p=>[p[0]*w,p[1]*h]);
+  if(r){const ray=(p,t,c)=>{const L=Math.hypot(t[0],t[1])||1,e=110*k;cx.beginPath();cx.setLineDash([8*k,6*k]);cx.strokeStyle=c;cx.lineWidth=2.5*k;
+      cx.moveTo(p[0]-t[0]/L*e,p[1]-t[1]/L*e);cx.lineTo(p[0]+t[0]/L*e,p[1]+t[1]/L*e);cx.stroke();cx.setLineDash([])};
+    ray(Q[0],tEnd(Q[0],Q[1],Q[2]),"#ffd24a");ray(Q[6],tMid(Q[5],Q[6],Q[7]),"#ffd24a");ray(Q[10],tEnd(Q[10],Q[9],Q[8]),"#4fe0ff");}
+  if(Q.length>1){cx.beginPath();cx.strokeStyle="#ffffffcc";cx.lineWidth=2*k;Q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke()}
+  cx.font=`700 ${13*k}px "Red Hat Text",sans-serif`;cx.textBaseline="middle";
+  Q.forEach((p,i)=>{cx.beginPath();cx.arc(p[0],p[1],7*k,0,7);cx.fillStyle="#ff2d78";cx.fill();cx.lineWidth=2*k;cx.strokeStyle="#fff";cx.stroke();
+    if(Q.length===N){const t=LM[i],tw=cx.measureText(t).width,x=p[0]+12*k;cx.fillStyle="#000000b0";cx.fillRect(x-3*k,p[1]-9*k,tw+6*k,18*k);cx.fillStyle="#fff";cx.fillText(t,x,p[1])}});
+}
+function show(r){
+  $("hud").hidden=!r;
+  if(r)$("hud").innerHTML=`<div class="k"><small>Kifoz</small>${f1(r.kifoz)}°</div><div><small>Lordoz</small>${f1(r.lordoz)}°</div>${r.cva!=null?`<div><small>Baş-boyun</small>${f1(r.cva)}°</div>`:""}`;
+  $("res").innerHTML=r?`<div class="big"><div><div class="k">Torakal kifoz</div><div class="v" style="color:#ff6fa3">${f1(r.kifoz)}°</div></div><div><div class="k">Lomber lordoz</div><div class="v">${f1(r.lordoz)}°</div></div></div>
+    <dl><dt>Kifoz indeksi</dt><dd>${f1(r.indeks)}</dd><dt>Kifoz, eğri açısı</dt><dd>${f1(r.kifozEgri)}°</dd><dt>Lordoz, eğri açısı</dt><dd>${f1(r.lordozEgri)}°</dd>${r.cva!=null?`<dt>Baş-boyun açısı (CVA)</dt><dd>${f1(r.cva)}°</dd>`:""}</dl>
+    ${mode==="auto"?`<p style="color:#ffc37a;margin:8px 0 0;font-size:14px">Otomatik mod: noktalar sırt hattından tahmin edildi, etiketli ölçüm kadar kesin değildir.</p>`:""}
+    <p style="color:#c7d0ea;margin:8px 0 0;font-size:14px">${frozen?"Dondurulmuş ölçüm.":"Canlı; son karelerin ortalaması."}</p>`
+    :`<div class="k">Sonuç</div><p style="color:#c7d0ea;margin:6px 0 0">${mode==="auto"?"Kişi kadraja yandan girince açılar burada yazacak.":ref?"11 etiketin hepsi görününce açılar burada yazacak.":"Önce etiket rengini seçin."}</p>`;
+}
+function status(t){$("status").hidden=!t;$("status").textContent=t}
+function tick(t){
+  requestAnimationFrame(tick);
+  if(!src)return;
+  if(frozen){return}
+  cx.drawImage(src,0,0,cv.width,cv.height);
+  if(mode==="auto"){
+    if(pose&&t-lastPose>66){lastPose=t; // saniyede ~15 kez
+      const res=pose.detectForVideo(src,performance.now());auto=analyze(res);(res.segmentationMasks||[]).forEach(x=>x.close());
+      if(auto.r){pts=auto.pts;ema=ema?Object.fromEntries(Object.keys(auto.r).map(k=>[k,ema[k]*.7+auto.r[k]*.3])):auto.r;status("Sırt hattı izleniyor")}
+      else{pts=[];ema=null;status(auto.err)}
+      show(ema);}
+    if(auto&&auto.r){const w=cv.width,h=cv.height;cx.beginPath();cx.strokeStyle="#4fe0ff";cx.lineWidth=3;
+      auto.contour.forEach((p,i)=>i?cx.lineTo(p[0]*w,p[1]*h):cx.moveTo(p[0]*w,p[1]*h));cx.stroke();
+      overlay(pts,ema);
+      const e=[auto.ear[0]*w,auto.ear[1]*h],c=[pts[0][0]*w,pts[0][1]*h];cx.beginPath();cx.setLineDash([6,5]);cx.strokeStyle="#9dff6a";cx.lineWidth=2.5;
+      cx.moveTo(c[0],c[1]);cx.lineTo(e[0],e[1]);cx.moveTo(c[0],c[1]);cx.lineTo(c[0]+(e[0]-c[0])*1.3,c[1]);cx.stroke();cx.setLineDash([]);
+      cx.beginPath();cx.arc(e[0],e[1],7,0,7);cx.fillStyle="#9dff6a";cx.fill();}
+    return;
+  }
+  if(t-lastProc>80){lastProc=t; // saniyede ~12 kez etiket ara
+    const s=Math.min(1,360/Math.max(SW,SH));proc.width=Math.round(SW*s);proc.height=Math.round(SH*s);
+    px.drawImage(src,0,0,proc.width,proc.height);frame=px.getImageData(0,0,proc.width,proc.height);
+    if(ref){pts=track();
+      if(pts.length===N){const r=calc(pts.map(p=>[p[0]*SW,p[1]*SH]));
+        ema=ema?Object.fromEntries(Object.keys(r).map(k=>[k,ema[k]*.7+r[k]*.3])):r; // titremeyi azaltmak için ortalama
+      }else ema=null;
+      show(ema);status(pts.length===N?"11/11 etiket izleniyor":`${pts.length}/11 etiket görünüyor`);}
+  }
+  if(ref)overlay(pts,pts.length===N?ema:null);
+}
+requestAnimationFrame(tick);
+
+/* ===== 5. Kamera, fotoğraf, düğmeler ===== */
+function useSource(s,w,h){src=s;SW=w;SH=h;$("idle").hidden=true;cv.hidden=false;$("pickB").disabled=false;$("freezeB").disabled=false;
+  frozen=null;$("freezeB").textContent="Dondur";$("saveB").disabled=true;fit();
+  if(mode==="auto")loadPose();else if(!ref)status("Etiket rengini seçin")}
+$("camB").addEventListener("click",async()=>{
+  if(!navigator.mediaDevices?.getUserMedia){msg("camMsg","Bu tarayıcı kameraya erişemiyor. Sayfayı Safari veya Chrome'da açın.","warn");return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+    const v=document.createElement("video");v.playsInline=true;v.muted=true;v.srcObject=st;await v.play();
+    useSource(v,v.videoWidth,v.videoHeight);msg("camMsg","");$("camB").disabled=true;
+  }catch(e){msg("camMsg",e.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni verip sayfayı yenileyin.":"Kamera açılamadı: "+e.message,"warn")}
+});
+$("photoIn").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);useSource(c,c.width,c.height)};im.src=u});
+function setPick(on){picking=on;stage.classList.toggle("pick",on);$("pickB").textContent=on?"İptal":"Etiket rengini seç";if(on)status("Bir etikete dokunun")}
+$("pickB").addEventListener("click",()=>setPick(!picking));
+cv.addEventListener("click",e=>{if(!picking)return;const b=cv.getBoundingClientRect(),err=calibrate((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);
+  setPick(false);if(err){msg("camMsg",err,"warn");status("Etiket rengini seçin")}else{msg("camMsg","Etiket rengi kaydedildi; izleniyor.","ok");ema=null}});
+$("freezeB").addEventListener("click",()=>{
+  if(frozen){frozen=null;$("freezeB").textContent="Dondur";$("saveB").disabled=true;show(ema);return}
+  frozen={pts:pts.slice(),r:pts.length===N&&ema?{...ema}:null};$("freezeB").textContent="Devam et";$("saveB").disabled=!frozen.r;show(frozen.r);
+  if(!frozen.r)msg("saveMsg","Dondurulan karede 11 etiketin hepsi görünmüyor; kaydedilemez.","warn");else msg("saveMsg","");
+});
+addEventListener("resize",fit);
+
+/* ===== 6. Kayıtlar ===== */
+function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function writeAll(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function stamp(){const d=new Date(),z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
+function msg(id,t,c){const m=$(id);m.textContent=t;m.className="msg "+(c||"")}
+let armed=null;
+function render(){
+  const all=readAll(),q=$("filt").value.trim().toLowerCase(),rows=all.filter(r=>!q||r.kod.toLowerCase().includes(q)).reverse();
+  $("list").innerHTML=!all.length?`<div class="none">Henüz kayıt yok.</div>`:!rows.length?`<div class="none">Bu koda uyan kayıt yok.</div>`:
+  `<table class="stack"><thead><tr><th>Kod</th><th>Tarih</th><th>Kifoz</th><th>Lordoz</th><th>İndeks</th><th>Baş açısı</th><th>Mod</th><th>Not</th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Kod"><b>${esc(r.kod)}</b></td><td data-l="Tarih">${esc(r.tarih)}</td><td data-l="Kifoz">${f1(r.kifoz)}°</td><td data-l="Lordoz">${f1(r.lordoz)}°</td><td data-l="İndeks">${f1(r.indeks)}</td><td data-l="Baş açısı">${r.cva!=null?f1(r.cva)+"°":""}</td><td data-l="Mod">${esc(r.kaynak||"")}</td><td data-l="Not">${esc(r.not||"")}</td><td><button type="button" data-del="${esc(r.id)}">${armed===r.id?"Eminim, sil":"Sil"}</button></td></tr>`).join("")}</tbody></table>`;
+}
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
+  if(armed!==id){armed=id;render();return}armed=null;writeAll(readAll().filter(r=>r.id!==id));render()});
+$("filt").addEventListener("input",render);
+$("saveB").addEventListener("click",()=>{
+  const kod=$("kod").value.trim(),r=frozen&&frozen.r;if(!r)return;
+  if(!kod){msg("saveMsg","Önce kişi kodunu yazın.","warn");return}
+  if(/^[a-zçğıöşü]{3,}\s+[a-zçğıöşü]{3,}$/i.test(kod)){msg("saveMsg","Bu bir isim gibi görünüyor. İsim yerine kod kullanın.","warn");return}
+  const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kod,tarih:stamp(),kaynak:mode==="auto"?"otomatik":"etiketli",
+    ...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,+v.toFixed(2)])),not:$("not").value.trim(),noktalar:frozen.pts.map(p=>p.map(x=>+x.toFixed(4)))};
+  const all=readAll();all.push(rec);if(!writeAll(all)){msg("saveMsg","Kaydedilemedi: tarayıcı kayıt tutmaya izin vermiyor.","warn");return}
+  msg("saveMsg",`${kod} kaydedildi (kifoz ${f1(rec.kifoz)}°).`,"ok");$("not").value="";render();
+});
+function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];
+  const c=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+  return[h.join(";"),...readAll().map(r=>[r.kod,r.tarih,r.kaynak||"",f1(r.kifoz),f1(r.lordoz),f1(r.indeks),f1(r.kifozEgri),f1(r.lordozEgri),r.cva!=null?f1(r.cva):"",r.not||"",r.noktalar.map(p=>p.join(" ")).join(" | ")].map(c).join(";"))].join("\r\n")}
+$("csvB").addEventListener("click",()=>{if(!readAll().length){msg("listMsg","İndirilecek kayıt yok.","warn");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+table()],{type:"text/csv"}));a.download=`postur-olcumleri-${stamp().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$("copyB").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(table());msg("listMsg","Tablo kopyalandı.","ok")}catch(e){msg("listMsg","Kopyalanamadı.","warn")}});
+render();show(null);
+window.__t={analyze,calc,FR,setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},get mode(){return mode},calibrate,get pts(){return pts},get ema(){return ema}};
+}
+</script>
+</body>
+</html>

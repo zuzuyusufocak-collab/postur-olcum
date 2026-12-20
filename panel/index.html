@@ -52,6 +52,22 @@ td input.hata{border-color:var(--bad);background:#fbecec}
 .duyuru{margin-top:10px;padding:14px 16px;border-radius:18px;background:var(--goldSoft);border:1px solid #c8a46a66;font-size:14px}
 .duyuru b{display:block;font-size:15px}
 .duyuru.uyari{background:#fbeee0;border-color:#a2601a55}.duyuru.uyari b{color:var(--warn)}
+/* İstatistik */
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:6px}
+.sayi{background:var(--bg);border-radius:16px;padding:12px 14px}
+.sayi b{display:block;font-size:28px;line-height:1.1;color:var(--deep);font-variant-numeric:tabular-nums}
+.sayi span{color:var(--soft);font-size:13px;font-weight:600}
+.grafik{position:relative;margin-top:16px}
+.grafik svg{width:100%;height:150px;display:block}
+.grafik .cubuk{fill:var(--gold)}.grafik .cubuk:hover,.grafik .cubuk.aktif{fill:var(--deep)}
+.grafik .eksen{font-size:11px;fill:var(--soft)}
+.ipucu{position:absolute;pointer-events:none;background:var(--deep);color:#fff;font-size:12.5px;padding:5px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%)}
+.listeler{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px;margin-top:18px}
+.listeler h3{font-size:14px;margin:0 0 6px}
+.bar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;margin:6px 0}
+.bar i{grid-column:1/-1;height:6px;border-radius:4px;background:var(--goldSoft);overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--gold);border-radius:4px}
+.bar b{font-variant-numeric:tabular-nums}
 ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px}
 </style>
@@ -89,6 +105,27 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
 
 <!-- ===== 2. Ayarlar formu (giriş yapınca görünür) ===== -->
 <div id="form" hidden>
+
+<section class="card" id="istatKart">
+  <h2>Kullanım</h2>
+  <p class="aciklama" id="istatAcik">Uygulamayı kaç cihazın kullandığı ve hangi telefonlar olduğu. Kişiler ve ölçümler burada yoktur.</p>
+  <div id="istatKurulu" hidden>
+    <div id="sbGiris">
+      <div class="satir">
+        <div><label for="sbEposta">Supabase e-postan</label><input id="sbEposta" type="text" autocomplete="username"></div>
+        <div><label for="sbSifre">Şifre</label><input id="sbSifre" type="password" autocomplete="current-password"></div>
+      </div>
+      <div style="margin-top:12px"><button class="ana" id="sbGirB" type="button">Sayıları göster</button></div>
+    </div>
+    <div id="istatIcerik" hidden>
+      <div class="sayilar" id="sayilar"></div>
+      <div class="grafik" id="grafik"></div>
+      <div class="listeler" id="listeler"></div>
+      <div style="margin-top:14px;display:flex;gap:10px"><button class="ikincil" id="istatYenileB" type="button">Yenile</button><button class="ikincil" id="sbCikisB" type="button">Supabase'den çıkış</button></div>
+    </div>
+  </div>
+  <div id="istatMesaj"></div>
+</section>
 
 <section class="card">
   <h2>Duyuru</h2>
@@ -131,6 +168,14 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
 </section>
 
 <section class="card">
+  <h2>Kullanım sayacı bağlantısı</h2>
+  <p class="aciklama">Supabase projenin bilgileri. Supabase'de <b>Project Settings → API Keys</b> sayfasından alırsın. Açıkken uygulama günde bir kez isimsiz sayım gönderir; kullanıcı menüden kapatabilir.</p>
+  <label class="anahtar"><input type="checkbox" id="iAcik"><span>Sayacı aç</span></label>
+  <label for="iAdres">Project URL</label><input id="iAdres" type="text" placeholder="https://abcdefgh.supabase.co">
+  <label for="iAnahtar">Publishable key (ya da "anon public" key)</label><input id="iAnahtar" type="text" placeholder="sb_publishable_…">
+</section>
+
+<section class="card">
   <h2>Sürüm uyarısı</h2>
   <p class="aciklama">Telefonundaki uygulama bu sürümden eskiyse ana sayfada "Yeni sürüm var" kutusu çıkar. Boş bırakırsan uyarı çıkmaz. Şu anki sürüm: <b>0.5</b>.</p>
   <div class="satir">
@@ -164,7 +209,8 @@ const VARSAYILAN={
     lordoz:{E:{"21-30":[10.1,30.7,46.5],"31-40":[19.3,31.7,47.5],"41-50":[16.8,32.7,49.3],"51-60":[14.6,33.4,49.6]},
             K:{"21-30":[21.3,46.1,71.6],"31-40":[21.7,47.5,77.7],"41-50":[18.2,50.5,94.1],"51-60":[26.1,51.2,88.9]}},
     cva:{iyi:53,kotu:45},not:""},
-  enAzSurum:"",guncellemeMesaji:""
+  enAzSurum:"",guncellemeMesaji:"",
+  istatistik:{acik:false,adres:"",anahtar:""}
 };
 const $=i=>document.getElementById(i);
 const kopya=o=>JSON.parse(JSON.stringify(o));
@@ -198,7 +244,7 @@ function birlestir(x){const s=kopya(VARSAYILAN);
   Object.assign(s.duyuru,x.duyuru);Object.assign(s.ozellikler,x.ozellikler);
   if(x.normal){for(const k of ["kifoz","lordoz"])for(const c of ["E","K"])Object.assign(s.normal[k][c],x.normal[k]&&x.normal[k][c]);
     Object.assign(s.normal.cva,x.normal.cva);s.normal.not=x.normal.not||""}
-  s.enAzSurum=x.enAzSurum||"";s.guncellemeMesaji=x.guncellemeMesaji||"";return s}
+  s.enAzSurum=x.enAzSurum||"";s.guncellemeMesaji=x.guncellemeMesaji||"";Object.assign(s.istatistik,x.istatistik);return s}
 
 /* ===== Formu doldur / formdan oku ===== */
 function doldur(){
@@ -206,13 +252,15 @@ function doldur(){
   $("oKifoz").checked=A.ozellikler.kifoz;$("oLordoz").checked=A.ozellikler.lordoz;$("oCva").checked=A.ozellikler.cva;$("oEtiket").checked=A.ozellikler.etiketliMod;
   $("cIyi").value=A.normal.cva.iyi;$("cKotu").value=A.normal.cva.kotu;$("nNot").value=A.normal.not;
   $("sEnAz").value=A.enAzSurum;$("sMesaj").value=A.guncellemeMesaji;
-  tablo();onizle();
+  $("iAcik").checked=A.istatistik.acik;$("iAdres").value=A.istatistik.adres;$("iAnahtar").value=A.istatistik.anahtar;
+  tablo();onizle();istatHazirla();
 }
 function oku(){
   A.duyuru={acik:$("dAcik").checked,tur:$("dTur").value,baslik:$("dBaslik").value.trim(),metin:$("dMetin").value.trim()};
   A.ozellikler={kifoz:$("oKifoz").checked,lordoz:$("oLordoz").checked,cva:$("oCva").checked,etiketliMod:$("oEtiket").checked};
   A.normal.cva={iyi:+$("cIyi").value,kotu:+$("cKotu").value};A.normal.not=$("nNot").value.trim();
   A.enAzSurum=$("sEnAz").value.trim();A.guncellemeMesaji=$("sMesaj").value.trim();
+  A.istatistik={acik:$("iAcik").checked,adres:$("iAdres").value.trim().replace(/\/+$/,""),anahtar:$("iAnahtar").value.trim()};
 }
 // Normal aralık tablosu: seçili sekmenin 4 yaş grubu × 3 değer
 function tablo(){
@@ -231,11 +279,14 @@ function hatalar(){const h=[];
     if(!(v.every(x=>isFinite(x)&&x>=0&&x<=150)&&v[0]<v[1]&&v[1]<v[2]))h.push(`${k==="kifoz"?"Kifoz":"Lordoz"} ${c==="E"?"erkek":"kadın"} ${y} yaş satırı`)}
   const{iyi,kotu}=A.normal.cva;if(!(iyi>=20&&iyi<=90&&kotu>=20&&kotu<=90&&kotu<iyi))h.push("CVA sınırları (ikisi 20–90 arası, ileri baş sınırı normal sınırından küçük)");
   if(A.enAzSurum&&!/^\d+(\.\d+){0,2}$/.test(A.enAzSurum))h.push("En düşük sürüm (ör. 0.6 biçiminde)");
+  if(A.istatistik.acik&&!SB_ADRES.test(A.istatistik.adres))h.push("Project URL (https://….supabase.co biçiminde)");
+  if(A.istatistik.acik&&!A.istatistik.anahtar)h.push("Publishable key");
+  if(/^sb_secret_|service_role/.test(A.istatistik.anahtar))h.push("Gizli (secret / service_role) anahtar buraya yazılmaz; publishable key'i kullan");
   return h}
 function onizle(){const t=$("dTur").value,b=$("dBaslik").value,m=$("dMetin").value;
   $("onizle").className="duyuru"+(t==="uyari"?" uyari":"");$("oB").textContent=b||"(başlık)";$("oM").textContent=m||"(metin)";
   $("onizle").style.opacity=$("dAcik").checked?1:.45}
-$("form").addEventListener("input",()=>{kirli=true;onizle();mesaj("kayitMesaj","")});
+$("form").addEventListener("input",e=>{if(e.target.closest("#istatKart"))return;kirli=true;onizle();mesaj("kayitMesaj","")});
 
 /* ===== Düğmeler ===== */
 $("girB").addEventListener("click",()=>{anahtar=$("anahtar").value.trim();if(!anahtar){mesaj("girisMesaj","Önce anahtarı yapıştır.","hata");return}yukle()});
@@ -245,7 +296,7 @@ $("kaydetB").addEventListener("click",async()=>{
   $("kaydetB").disabled=true;mesaj("kayitMesaj","Kaydediliyor…","bilgi");
   try{
     const r=await gh("PUT",{message:"Panel: ayarlar güncellendi",branch:DAL,content:b64yaz(JSON.stringify(A,null,2)+"\n"),...(sha?{sha}:{})});
-    if(r.ok){sha=(await r.json()).content.sha;kirli=false;mesaj("kayitMesaj","✓ Kaydedildi. Telefonlar uygulamayı bir sonraki açışta (en geç ~5 dakika içinde) yeni ayarları görür.","ok")}
+    if(r.ok){sha=(await r.json()).content.sha;kirli=false;istatHazirla();mesaj("kayitMesaj","✓ Kaydedildi. Telefonlar uygulamayı bir sonraki açışta (en geç ~5 dakika içinde) yeni ayarları görür.","ok")}
     else if(r.status===409||r.status===422)mesaj("kayitMesaj","Dosya bu arada başka yerden değişmiş. Sayfayı yenileyip tekrar dene.","hata");
     else if(r.status===401||r.status===403)mesaj("kayitMesaj","Anahtarın yazma izni yok ya da süresi dolmuş (Contents: Read and write olmalı).","hata");
     else mesaj("kayitMesaj","Kaydedilemedi, hata: "+r.status,"hata");
@@ -256,6 +307,63 @@ $("varsayilanB").addEventListener("click",()=>{A=kopya(VARSAYILAN);doldur();kirl
   mesaj("kayitMesaj","Başlangıç değerleri forma geri yüklendi. Uygulamaya göndermek için \"Kaydet ve yayınla\"ya bas.","bilgi")});
 $("cikisB").addEventListener("click",()=>{localStorage.removeItem("panelAnahtar");location.reload()});
 addEventListener("beforeunload",e=>{if(kirli){e.preventDefault();e.returnValue=""}});
+/* ===== Kullanım istatistiği (Supabase) ===== */
+// Panel Supabase'e senin e-posta/şifrenle girer ve sadece özet sayıları (istatistik fonksiyonu) okur.
+const SB_ADRES=/^https:\/\/[a-z0-9-]+\.supabase\.co$/;
+let oturum=JSON.parse(localStorage.getItem("sbOturum")||"null");   // {access_token, refresh_token, bitis}
+const ia=()=>A.istatistik;
+function istatHazirla(){
+  const kurulu=SB_ADRES.test(ia().adres)&&!!ia().anahtar;
+  $("istatKurulu").hidden=!kurulu;
+  $("istatAcik").textContent=kurulu?"Uygulamayı kaç cihazın kullandığı ve hangi telefonlar olduğu. Kişiler ve ölçümler burada yoktur."
+    :"Sayaç henüz bağlanmadı. Aşağıdaki \"Kullanım sayacı bağlantısı\" bölümünü doldurup kaydet.";
+  if(kurulu&&oturum)istatGetir();else{$("sbGiris").hidden=false;$("istatIcerik").hidden=true}
+}
+async function sbGiris(govde,tur){
+  const r=await fetch(`${ia().adres}/auth/v1/token?grant_type=${tur}`,{method:"POST",headers:{apikey:ia().anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)});
+  if(!r.ok)return false;const j=await r.json();
+  oturum={access_token:j.access_token,refresh_token:j.refresh_token,bitis:Date.now()+(j.expires_in||3600)*1000-60000};
+  localStorage.setItem("sbOturum",JSON.stringify(oturum));return true;
+}
+function sbCikis(){oturum=null;localStorage.removeItem("sbOturum");$("sbGiris").hidden=false;$("istatIcerik").hidden=true}
+async function istatGetir(){
+  mesaj("istatMesaj","Sayılar getiriliyor…","bilgi");
+  try{
+    if(oturum.bitis<Date.now()&&!(await sbGiris({refresh_token:oturum.refresh_token},"refresh_token"))){sbCikis();mesaj("istatMesaj","Oturum süresi doldu, tekrar giriş yap.","bilgi");return}
+    const r=await fetch(`${ia().adres}/rest/v1/rpc/istatistik`,{method:"POST",headers:{apikey:ia().anahtar,Authorization:"Bearer "+oturum.access_token,"Content-Type":"application/json"},body:"{}"});
+    if(r.status===401||r.status===403){sbCikis();mesaj("istatMesaj","Giriş geçersiz. Tekrar dene.","hata");return}
+    if(r.status===404){mesaj("istatMesaj","Supabase'de istatistik fonksiyonu bulunamadı. kurulum.sql dosyasını SQL Editor'da çalıştırdın mı?","hata");return}
+    if(!r.ok){mesaj("istatMesaj","Sayılar okunamadı, hata: "+r.status+". Supabase projesi uykuya geçmiş olabilir; Supabase sitesinden \"Restore\" de.","hata");return}
+    ciz(await r.json());mesaj("istatMesaj","");$("sbGiris").hidden=true;$("istatIcerik").hidden=false;
+  }catch(e){mesaj("istatMesaj","Supabase'e ulaşılamadı. Adres doğru mu, internet var mı?","hata")}
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));  // telefondan gelen yazılar HTML olarak çalışmasın
+const tarihTR=g=>new Date(g+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+function ciz(S){
+  $("sayilar").innerHTML=[["toplam","Toplam cihaz"],["bugun","Bugün"],["hafta","Son 7 gün"],["ay","Son 30 gün"],["yeni30","Yeni (30 gün)"]]
+    .map(([k,ad])=>`<div class="sayi"><b>${Number(S[k])||0}</b><span>${ad}</span></div>`).join("");
+  // Günlük kullanan cihaz sayısı, son 30 gün (tek seri: tek renk, üzerine gelince değer)
+  const g=S.gunluk||[],W=600,H=150,alt=20,ust=8,mx=Math.max(1,...g.map(x=>x.n)),bw=W/Math.max(1,g.length);
+  $("grafik").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 30 gün, günlük kullanan cihaz sayısı">
+    <line x1="0" x2="${W}" y1="${H-alt}" y2="${H-alt}" stroke="var(--line)"/>
+    ${g.map((x,i)=>{const h=x.n/mx*(H-alt-ust),y=H-alt-h;return`<rect class="cubuk" data-i="${i}" x="${(i*bw+1.5).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(h,x.n?2:0).toFixed(1)}" rx="3"/><rect data-i="${i}" x="${(i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-alt}" fill="transparent"/>`}).join("")}
+    ${g.length?`<text class="eksen" x="0" y="${H-5}">${tarihTR(g[0].gun)}</text><text class="eksen" x="${W}" y="${H-5}" text-anchor="end">Bugün</text>`:""}
+  </svg><div class="ipucu" id="ipucu" hidden></div><div class="aciklama" style="margin:4px 0 0;font-size:12.5px">Günlük kullanan cihaz sayısı (en yüksek gün: ${mx})</div>`;
+  const svg=$("grafik").querySelector("svg"),ip=$("ipucu");
+  svg.addEventListener("mousemove",e=>{const t=e.target.closest("[data-i]");if(!t){ip.hidden=true;return}const x=g[+t.dataset.i];
+    svg.querySelectorAll(".cubuk").forEach(c=>c.classList.toggle("aktif",c.dataset.i===t.dataset.i));
+    const b=$("grafik").getBoundingClientRect();ip.hidden=false;ip.textContent=`${tarihTR(x.gun)}: ${x.n} cihaz`;ip.style.left=(e.clientX-b.left)+"px";ip.style.top=(e.clientY-b.top)+"px"});
+  svg.addEventListener("mouseleave",()=>{ip.hidden=true;svg.querySelectorAll(".cubuk").forEach(c=>c.classList.remove("aktif"))});
+  const liste=(baslik,a)=>{a=a||[];const m=Math.max(1,...a.map(x=>x.n));
+    return`<div><h3>${baslik}</h3>${a.length?a.map(x=>`<div class="bar"><span>${esc(x.ad)}</span><b>${x.n}</b><i style="--w:${(x.n/m*100).toFixed(1)}%"></i></div>`).join(""):`<p class="aciklama">Henüz veri yok</p>`}</div>`};
+  $("listeler").innerHTML=liste("Telefon modelleri",S.modeller)+liste("İşletim sistemi",S.sistemler)+liste("Uygulama sürümü (30 gün)",S.surumler)+liste("Nereden açılıyor",(S.platformlar||[]).map(x=>({ad:{android:"Android uygulaması",ios:"iPhone uygulaması",web:"Tarayıcı"}[x.ad]||x.ad,n:x.n})));
+}
+$("sbGirB").addEventListener("click",async()=>{const e=$("sbEposta").value.trim(),p=$("sbSifre").value;if(!e||!p){mesaj("istatMesaj","E-posta ve şifreyi yaz.","hata");return}
+  try{if(await sbGiris({email:e,password:p},"password")){$("sbSifre").value="";istatGetir()}else mesaj("istatMesaj","E-posta ya da şifre yanlış (Supabase → Authentication → Users'ta eklediğin kullanıcı).","hata")}
+  catch(err){mesaj("istatMesaj","Supabase'e ulaşılamadı. Adres doğru mu?","hata")}});
+$("sbSifre").addEventListener("keydown",e=>{if(e.key==="Enter")$("sbGirB").click()});
+$("istatYenileB").addEventListener("click",istatGetir);
+$("sbCikisB").addEventListener("click",()=>{sbCikis();mesaj("istatMesaj","")});
 // Daha önce giriş yapıldıysa doğrudan aç
 if(anahtar){$("anahtar").value=anahtar;yukle()}
 }

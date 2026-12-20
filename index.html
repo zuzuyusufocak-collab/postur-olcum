@@ -468,6 +468,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
       <button type="button" id="menuNasil"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Nasıl ölçülür?<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <button type="button" id="menuKaynak"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Normal aralıklar ve kaynaklar<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <button type="button" id="menuGiz"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Gizlilik<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
+      <button type="button" id="menuIstat" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>İsimsiz kullanım sayımı<span class="ar" id="istatDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
     </div>
     <div class="card sec small" id="menuBilgi" style="white-space:pre-line" hidden></div>
     <div class="sec kur" id="kur">
@@ -778,7 +779,7 @@ $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$
 // Menü
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
   menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
-  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez."};
+  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak kapatabilirsiniz."};
 for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]+(id==="menuKaynak"&&kaynakNotu?"\n\nGÜNCELLEME: "+kaynakNotu:"")});
 
 /* ===== 7. Uzaktan ayarlar (yönetim paneli) ===== */
@@ -827,7 +828,43 @@ try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){} 
     if(!r.ok)return;
     const A=await r.json();localStorage.setItem("uzakAyar",JSON.stringify(A));ayarUygula(A);
   }catch(e){} // internet yoksa sessizce geç
-})();
+})().then(()=>sayimGonder());                                                         // ardından günlük sayım (bkz. 8)
+
+/* ===== 8. İsimsiz kullanım sayımı ===== */
+// Günde en fazla bir kez: rastgele cihaz kodu + sürüm + model + işletim sistemi + dil.
+// Ölçümler, kişi kodları, kamera görüntüsü GÖNDERİLMEZ. Kullanıcı menüden kapatabilir.
+// Sunucu adresi ve anahtarı panelden gelir (ayarlar.json → istatistik); yoksa hiçbir şey gönderilmez.
+const sayimAcik=()=>localStorage.getItem("sayimKapali")!=="1";
+function sayimDugme(){const a=sayimAcik();$("menuIstat").setAttribute("aria-pressed",a);$("istatDurum").textContent=a?"Açık":"Kapalı"}
+$("menuIstat").addEventListener("click",()=>{localStorage.setItem("sayimKapali",sayimAcik()?"1":"0");sayimDugme()});
+sayimDugme();
+async function cihazBilgisi(){ // telefon modeli ve sistem sürümü
+  const P=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
+  if(P&&P.Device){try{const d=await P.Device.getInfo();
+    return{platform:d.platform,os:`${d.operatingSystem==="ios"?"iOS":"Android"} ${d.osVersion}`,model:`${d.manufacturer||""} ${d.model||""}`.trim()}}catch(e){}}
+  let os="",model="",ua=navigator.userAgent;                       // tarayıcıda: elden geldiğince
+  try{const h=await navigator.userAgentData.getHighEntropyValues(["model","platformVersion"]);
+    os=`${navigator.userAgentData.platform} ${h.platformVersion||""}`.trim();model=h.model||""}catch(e){}
+  if(!os){const m=ua.match(/Android [\d.]+|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/);os=m?m[0].replace(/_/g,".").replace("iPhone OS","iOS"):""}
+  if(!model)model=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":"";
+  return{platform:"web",os,model};
+}
+async function sayimGonder(){
+  try{
+    const A=JSON.parse(localStorage.getItem("uzakAyar")||"null"),I=A&&A.istatistik;
+    if(!I||!I.acik||!sayimAcik())return;
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(I.adres||"")||!yazi(I.anahtar,300))return; // sadece Supabase adresine
+    const bugun=new Date().toISOString().slice(0,10);
+    if(localStorage.getItem("sayimGunu")===bugun)return;                // bugün zaten sayıldı
+    let kod=localStorage.getItem("cihazKodu");
+    if(!kod){kod=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();localStorage.setItem("cihazKodu",kod)}
+    const d=await cihazBilgisi();
+    const r=await fetch(I.adres+"/rest/v1/acilislar",{method:"POST",
+      headers:{apikey:I.anahtar,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({cihaz:kod,gun:bugun,surum:APP_SURUM,platform:d.platform.slice(0,20),os:d.os.slice(0,40),model:d.model.slice(0,60),dil:(navigator.language||"").slice(0,10)})});
+    if(r.ok||r.status===409)localStorage.setItem("sayimGunu",bugun);   // 409 = bugün zaten kayıtlı
+  }catch(e){}
+}
 
 /* ===== 7. Kayıtlar ===== */
 function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}

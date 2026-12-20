@@ -228,6 +228,34 @@ details.help li{margin-bottom:6px}
 .egz .doz{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .egz .doz b{font-size:12px;background:var(--goldSoft);color:var(--goldInk);padding:3px 10px;border-radius:20px}
 .planbtn{width:100%;margin-top:14px}
+button.armed{background:#9b2c2c;border-color:#9b2c2c;color:#fff;box-shadow:none}
+
+/* ===== Egzersiz takibi ===== */
+.ilerle{height:6px;border-radius:6px;background:#ebe7de;margin-top:10px;overflow:hidden}
+.ilerle i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.tik{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;flex:none}
+.egz.tk{cursor:pointer}
+.egz button.no{min-height:0;padding:0;border:0;font-size:16px}
+.egz.bitti .no{background:var(--ok);color:#fff;box-shadow:none}
+.egz.bitti h3{color:var(--soft)}
+.egz.tk p{margin-top:6px}
+.kucuk{min-height:36px;padding:6px 14px;font-size:13px}
+.agri{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.agri button{min-height:44px;padding:0;font-size:15px}
+.agri button[aria-pressed=true]{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;color:var(--deep)}
+.takvim{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 2px;text-align:center}
+.takvim .gb{font-size:11.5px;font-weight:700;color:var(--soft)}
+.takvim button{width:36px;height:36px;min-height:0;padding:0;margin:0 auto;border-radius:50%;border:2px solid #e3dfd5;background:#f0eee9;color:var(--soft);font-size:12.5px}
+.takvim button.tam{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;color:var(--deep)}
+.takvim button.yarim{background:linear-gradient(90deg,var(--gold2) 50%,#fff 50%);border-color:var(--gold);color:var(--deep)}
+.takvim button.gelecek{opacity:.4}
+.takvim button.once{background:none;border-color:transparent;color:#c4bfb3}
+.takvim button.bugun{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--deep)}
+.takvim button.secili{outline:3px solid var(--gold);outline-offset:2px}
+.lejant{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--soft)}
+.lejant i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:#f0eee9;border:2px solid #e3dfd5}
+.lejant i.tam{background:var(--gold);border-color:var(--gold)}
+.lejant i.yarim{background:linear-gradient(90deg,var(--gold2) 50%,#fff 50%);border-color:var(--gold)}
 .telif{text-align:center;font-size:12.5px;color:var(--soft);margin:26px 0 0;letter-spacing:.02em}
 .telif b{color:var(--goldInk)}
 
@@ -334,6 +362,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   <div class="wrap">
     <div class="duyuru" id="duyuru" role="status" hidden><b id="duyuruB"></b><span id="duyuruM"></span></div>
     <div class="duyuru uyari" id="guncelle" role="status" hidden><b>Yeni sürüm var</b><span id="guncelleM"></span></div>
+    <div class="sec" id="anaTakip" hidden><h2>Bugünün egzersizleri</h2><div id="anaTakipKart"></div></div>
     <div class="sec"><h2>Yan görünüm</h2>
       <div class="pills">
         <a class="pill" href="#m/kifoz"><span class="pic"><svg width="46" height="46"><use href="#sKifoz"/></svg></span><span><h3>Kifoz</h3><span>Torakal eğrilik</span></span><span class="val" data-son="kifoz"></span></a>
@@ -510,7 +539,57 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   <div class="wrap">
     <p class="small sec" id="planGiris" style="margin-bottom:0"></p>
     <div class="recs sec" id="planListe"></div>
+    <div id="planBaslatAlan"></div>
     <div class="card sec small" id="planNot"></div>
+  </div>
+</section>
+
+<!-- ===== Egzersiz takibi ===== -->
+<section class="screen" id="ekranTakip" hidden>
+  <header class="band"><div class="wrap">
+    <div class="bar">
+      <a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <div class="grow"><h1>Egzersiz takibi</h1><p class="sub" id="tkAlt"></p></div>
+    </div>
+    <div class="ozet" id="tkOzet"></div>
+  </div></header>
+  <div class="wrap">
+    <div id="tkBos" hidden></div>
+    <div id="tkAna" hidden>
+      <div class="duyuru uyari" id="tkTekrar" hidden><b>Tekrar ölçüm zamanı</b>Planın 8. haftasına geldiniz. Gelişmeyi görmek için yeniden ölçün. <a href="#olc" style="text-decoration:underline;font-weight:800">Ölç</a></div>
+      <div class="sec">
+        <h2><span id="tkGunAd"></span><a href="#" id="tkBugune" hidden>Bugüne dön</a></h2>
+        <div class="row" style="justify-content:space-between;margin-bottom:12px">
+          <span class="small" id="tkSay" style="font-weight:700;color:var(--ink)"></span>
+          <button type="button" class="kucuk" id="tkTumu">Tümünü tamamla</button>
+        </div>
+        <div class="recs" id="tkListe"></div>
+      </div>
+      <div class="sec card">
+        <h3 style="font-size:16px">Bugün ağrınız (0–10)</h3>
+        <div class="agri" id="tkAgri" role="group" aria-label="Ağrı düzeyi"></div>
+        <p class="small" style="margin:8px 0 0">0 = ağrı yok, 10 = dayanılmaz. Seçmek zorunlu değil.</p>
+        <div class="duyuru uyari" id="tkUyari" role="alert" hidden><b>Ağrı yüksek.</b>Egzersize ara verin; geçmezse bir fizyoterapiste ya da hekime başvurun.</div>
+        <label for="tkNot" style="margin-top:16px">Not</label>
+        <input id="tkNot" type="text" maxlength="140" placeholder="Örn. sağ omuzda gerginlik" autocomplete="off">
+        <p class="msg" id="tkMsg"></p>
+      </div>
+      <div class="sec">
+        <h2>Son 4 hafta</h2>
+        <div class="card">
+          <div class="takvim" id="tkTakvim"></div>
+          <div class="lejant"><span><i class="tam"></i>Hepsi yapıldı</span><span><i class="yarim"></i>Bir kısmı</span><span><i></i>Yapılmadı</span></div>
+          <p class="msg" id="tkTakvimMsg"></p>
+        </div>
+      </div>
+    </div>
+    <div class="sec" style="display:grid;gap:10px" id="tkAlt2">
+      <button type="button" id="tkPlanGor">Planı gör</button>
+      <button type="button" id="tkCsv">Takibi CSV indir</button>
+      <button type="button" id="tkBirak">Planı bırak</button>
+      <button type="button" id="tkVazgec" hidden>Vazgeç</button>
+      <p class="msg" id="tkAltMsg"></p>
+    </div>
   </div>
 </section>
 
@@ -546,6 +625,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="card menu sec" style="padding:4px 0">
       <a href="#profil"><span class="mi"><svg width="18" height="18"><use href="#sKisi"/></svg></span>Profil: kullanıcı adı ve fotoğraf<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#kayit"><span class="mi"><svg width="18" height="18"><use href="#sListe"/></svg></span>Kayıtlarım<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
+      <a href="#takip" id="menuTakip"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 12.5 8.5 17 20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Egzersiz takibi<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#olc"><span class="mi"><svg width="18" height="18"><use href="#sKamera"/></svg></span>Yeni ölçüm<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <button type="button" id="menuNasil"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Nasıl ölçülür?<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <button type="button" id="menuKaynak"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Normal aralıklar ve kaynaklar<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
@@ -729,7 +809,7 @@ function yorumHTML(k,v,olcek){ // renkli etiket + aralık çubuğu
 }
 function profilGoster(){$("cK").setAttribute("aria-pressed",cins==="K");$("cE").setAttribute("aria-pressed",cins==="E");$("yas").value=yasG}
 $("res").addEventListener("click",e=>{if(!e.target.closest("[data-plan]"))return;const r=sonR;if(!r)return;
-  planVeri={kod:$("kod").value.trim(),kifoz:r.kifoz,cva:r.cva,cins,yas:yasG};location.hash="egzersiz"});
+  planVeri={kod:$("kod").value.trim(),kayitId:null,kifoz:r.kifoz,cva:r.cva,cins,yas:yasG};location.hash="egzersiz"});
 $("cK").addEventListener("click",()=>{cins="K";localStorage.setItem("cins",cins);profilGoster();show(frozen?frozen.r:ema)});
 $("cE").addEventListener("click",()=>{cins="E";localStorage.setItem("cins",cins);profilGoster();show(frozen?frozen.r:ema)});
 $("yas").addEventListener("change",()=>{yasG=$("yas").value;localStorage.setItem("yas",yasG);show(frozen?frozen.r:ema)});
@@ -826,7 +906,7 @@ addEventListener("resize",fit);
 
 /* ===== 6. Ekranlar arası geçiş ===== */
 // Adresin sonundaki # kısmına göre ilgili ekranı gösterir (#olc, #kayit, #m/kifoz…); telefonun geri tuşu da böylece çalışır.
-const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz"};
+const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip"};
 const OLCU={ // ölçüm detay sayfalarının bilgileri
   kifoz:{ad:"Kifoz",baslik:"Torakal kifoz",aciklama:"C7 ve T12 seviyelerindeki sırt teğetleri arasındaki açı. Sırtın üst bölümündeki öne doğru eğriliği gösterir; yuvarlak sırt duruşunda artar."},
   lordoz:{ad:"Lordoz",baslik:"Lomber lordoz",aciklama:"T12 ve S2 seviyelerindeki teğetler arasındaki açı. Bel bölgesindeki içe doğru eğriliği gösterir."},
@@ -837,8 +917,9 @@ function git(){
   const h=location.hash.slice(1);let ad=EKRAN[h]?h:"ana";
   if(h.startsWith("m/")&&OLCU[h.slice(2)]){ad="detay";olcu=h.slice(2);detay()}
   for(const k in EKRAN)$(EKRAN[k]).hidden=k!==ad;
-  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz";
-  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();
+  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip";
+  notBekleyeniKaydet();                                   // yazılmakta olan egzersiz notu varsa kaydet
+  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="ana")anaTakipGoster();
   simdiki=ad;
   document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===ad?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   scrollTo(0,0);if(ad==="olc")requestAnimationFrame(fit);
@@ -941,33 +1022,211 @@ function planGerekli(r,c=cins,y=yasG){
   const k=yorum("kifoz",r.kifoz),v=r.cva!=null?yorum("cva",r.cva):null;cins=kc;yasG=ky;
   return{kifoz:k&&k.s==="kotu",cva:v&&v.s!=="iyi",fark:k&&k.hi!=null?r.kifoz-k.hi:0};
 }
-function planGoster(){
-  if(!planVeri){const all=readAll(),son=all[all.length-1];if(son)planVeri={kod:son.kod,kifoz:son.kifoz,cva:son.cva,cins:son.cins,yas:son.yas}}
-  const P=planVeri;
-  if(!P){$("planAlt").textContent="";$("planOzet").innerHTML="";$("planGiris").textContent="Plan için önce bir ölçüm yapın.";$("planListe").innerHTML="";$("planNot").hidden=true;return}
+function planListesi(P){ // ölçüme göre egzersiz listesi ve set sayısı
   const g=planGerekli(P,P.cins,P.yas),set=g.fark>10?3:2;
+  let liste=[];if(g.kifoz)liste=liste.concat(EGZ.kifoz);if(g.cva)liste=EGZ.cva.concat(liste);
+  const normal=!liste.length;if(normal)liste=[EGZ.kifoz[5]];
+  return{g,set,normal,liste:liste.map(e=>({ad:e.ad,n:e.n,d:e.d.map(x=>x.replace("%S",set))}))};
+}
+function planGoster(){
+  if(!planVeri){const all=readAll(),son=all[all.length-1];if(son)planVeri={kod:son.kod,kayitId:son.id,kifoz:son.kifoz,cva:son.cva,cins:son.cins,yas:son.yas}}
+  const P=planVeri;
+  if(!P){$("planAlt").textContent="";$("planOzet").innerHTML="";$("planGiris").textContent="Plan için önce bir ölçüm yapın.";$("planListe").innerHTML="";$("planNot").hidden=true;planDugme();return}
+  const L=planListesi(P),g=L.g;let liste=L.liste;
+  const kayitli=P.planId&&planlar().find(p=>p.id===P.planId);   // takipten "Planı gör": başlatılmış planın kendi listesi
+  if(kayitli)liste=kayitli.egzersizler.map(e=>({ad:e.ad,n:e.n,d:e.doz}));
   $("planAlt").textContent=(P.kod?P.kod+" · ":"")+"haftada 3–5 gün, 8–12 hafta";
   $("planOzet").innerHTML=`<span>Kifoz ${f1(P.kifoz)}°</span>${P.cva!=null?`<span>CVA ${f1(P.cva)}°</span>`:""}`;
-  let liste=[];if(g.kifoz)liste=liste.concat(EGZ.kifoz);if(g.cva)liste=EGZ.cva.concat(liste);
-  if(!liste.length){$("planGiris").textContent="Bu ölçümde kifoz ve baş-boyun açısı normal aralıkta; özel bir düzeltici program gerekmiyor. Genel duruş farkındalığı egzersizi yeterli.";liste=[EGZ.kifoz[5]]}
+  if(L.normal)$("planGiris").textContent="Bu ölçümde kifoz ve baş-boyun açısı normal aralıkta; özel bir düzeltici program gerekmiyor. Genel duruş farkındalığı egzersizi yeterli.";
   else $("planGiris").textContent=(g.kifoz?`Kifoz normal aralığın ${f1(g.fark)}° üstünde. `:"")+(g.cva?"Baş-boyun açısı düşük (ileri baş). ":"")+"Aşağıdaki egzersizleri sırayla, ağrısız aralıkta yapın. 8–12 hafta sonra uygulamayla tekrar ölçün.";
-  $("planListe").innerHTML=liste.map((e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x.replace("%S",set)}</b>`).join("")}</div></div>`).join("");
+  $("planListe").innerHTML=liste.map((e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x}</b>`).join("")}</div></div>`).join("");
   $("planNot").hidden=false;
   $("planNot").textContent="Bu plan genel bir öneridir, tanı ve tedavi yerine geçmez. Ağrı, uyuşma veya baş dönmesi olursa egzersizi bırakın. Osteoporoz, omurga ameliyatı ya da ciddi ağrı varsa programa fizyoterapist kontrolünde başlayın. Kaynaklar: Bansal ve ark. 2014 (Arch Phys Med Rehabil), Sheikhhoseini ve ark. 2018 (J Manipulative Physiol Ther).";
+  degistirOnay=false;planDugme();
 }
+
+/* ===== Egzersiz takibi ===== */
+// Kişi önerilen planı "başlatır"; her gün yaptığı egzersizleri işaretler, ağrısını (0–10) ve kısa bir not girer.
+// Hepsi bu telefonda iki anahtarda durur, hiçbir yere gönderilmez:
+//   egzersizPlanlari_v1 → başlatılan planlar (en fazla biri "aktif")
+//   egzersizGunlugu_v1  → { planId: { "2026-12-21": {yapilan:[0,2], agri:3, not:"...", guncel:"..."} } }
+const PLAN_KEY="egzersizPlanlari_v1",GUN_KEY="egzersizGunlugu_v1",TEKRAR_GUN=56;
+let takipAcik=true;           // panelden kapatılabilir (ayarlar.json → ozellikler.egzersizTakibi)
+// Tarihler: telefonun YEREL günü. (toISOString UTC verir; Türkiye'de gece 00–03 arası bir önceki güne yazardı.)
+function gunStr(d=new Date()){const z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function gunTarih(s){const[y,m,g]=s.split("-").map(Number);return new Date(y,m-1,g,12)}     // o günün öğlen 12:00'si
+function gunFarki(a,b){return Math.round((gunTarih(b)-gunTarih(a))/864e5)}                  // a'dan b'ye kaç gün (yaz saatinden etkilenmez)
+function gunEkle(s,n){const d=gunTarih(s);d.setDate(d.getDate()+n);return gunStr(d)}
+const gunAdi=s=>gunTarih(s).toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"});
+function planlar(){try{const a=JSON.parse(localStorage.getItem(PLAN_KEY)||"[]");return Array.isArray(a)?a.filter(p=>p&&p.id&&Array.isArray(p.egzersizler)&&/^\d{4}-\d\d-\d\d$/.test(p.baslangic)):[]}catch(e){return[]}}
+function gunluk(){try{const o=JSON.parse(localStorage.getItem(GUN_KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function kaydet(anahtar,veri,msgId){ // yazamazsa (telefonda yer yoksa) uyarı gösterir
+  try{localStorage.setItem(anahtar,JSON.stringify(veri));return true}
+  catch(e){if(msgId)msg(msgId,"Kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return false}
+}
+function aktifPlan(){ // aktif plan; 84 günü dolduysa otomatik "bitti" yapar
+  const a=planlar(),p=a.find(x=>x.durum==="aktif");if(!p)return null;
+  if(gunFarki(p.baslangic,gunStr())>=p.sureGun){p.durum="bitti";p.bitis=gunEkle(p.baslangic,p.sureGun-1);kaydet(PLAN_KEY,a);return null}
+  return p;
+}
+function planDurum(p,bugun=gunStr()){ // haftalar, seri, sayılar
+  const G=gunluk()[p.id]||{},n=p.egzersizler.length;
+  const yap=g=>{const k=G[g];return k&&Array.isArray(k.yapilan)?new Set(k.yapilan.filter(i=>i>=0&&i<n)).size:0};
+  const tam=g=>n>0&&yap(g)>=n;                                     // o günün hepsi yapıldı mı?
+  const fark=gunFarki(p.baslangic,bugun),hafta=Math.min(Math.floor(Math.max(fark,0)/7)+1,Math.ceil(p.sureGun/7));
+  let buHafta=0;for(let g=gunEkle(p.baslangic,(hafta-1)*7);g<=bugun;g=gunEkle(g,1))if(tam(g))buHafta++;
+  let seri=0;for(let g=tam(bugun)?bugun:gunEkle(bugun,-1);g>=p.baslangic&&tam(g);g=gunEkle(g,-1))seri++;
+  return{G,n,yap,tam,fark,hafta,buHafta,seri,toplam:Object.keys(G).filter(tam).length};
+}
+const duzenlenebilir=(p,g,bugun=gunStr())=>g>=p.baslangic&&gunFarki(g,bugun)>=0&&gunFarki(g,bugun)<=7; // bugün + son 7 gün
+
+// --- Plan ekranındaki "Bu planı başlat" düğmesi ---
+let degistirOnay=false;
+function planDugme(){
+  const el=$("planBaslatAlan"),P=planVeri;
+  if(!P||!takipAcik){el.innerHTML="";return}
+  const ak=aktifPlan(),ayni=ak&&(P.planId===ak.id||(P.kayitId&&P.kayitId===ak.kayitId));
+  if(ayni)el.innerHTML=`<a href="#takip" class="fbtn planbtn" style="border-color:var(--gold);color:var(--goldInk)">Bu plan şu an uygulanıyor · Takibe git</a>`;
+  else if(!ak)el.innerHTML=`<button type="button" class="gold planbtn" data-baslat>Bu planı başlat</button>`;
+  else if(!degistirOnay)el.innerHTML=`<button type="button" class="gold planbtn" data-degistir>Yeni planla değiştir</button>`;
+  else el.innerHTML=`<p class="small sec" style="margin-bottom:0">Şu anki plan (${esc(ak.kod||"kodsuz")}, ${planDurum(ak).hafta}. hafta) bırakılacak. İşaretleri silinmez.</p>
+    <button type="button" class="planbtn armed" data-baslat>Eminim, değiştir</button><button type="button" class="planbtn" data-vazgec>Vazgeç</button>`;
+  el.insertAdjacentHTML("beforeend",`<p class="msg" id="planMsg"></p>`);
+}
+$("planBaslatAlan").addEventListener("click",e=>{
+  if(e.target.closest("[data-degistir]")){degistirOnay=true;planDugme();return}
+  if(e.target.closest("[data-vazgec]")){degistirOnay=false;planDugme();return}
+  if(e.target.closest("[data-baslat]"))planBaslat();
+});
+function planBaslat(){
+  const P=planVeri;if(!P)return;
+  const a=planlar(),bugun=gunStr();
+  for(const p of a)if(p.durum==="aktif"){p.durum="birakildi";p.bitis=bugun}       // eski plan arşive (günlüğü silinmez)
+  a.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kod:P.kod||"",kayitId:P.kayitId||null,baslangic:bugun,sureGun:84,haftalikHedef:4,
+    olcum:{kifoz:P.kifoz,cva:P.cva??null,cins:P.cins||"",yas:P.yas||""},
+    egzersizler:planListesi(P).liste.map(e=>({ad:e.ad,n:e.n,doz:e.d})),           // listenin kopyası: EGZ değişse de plan bozulmaz
+    durum:"aktif",bitis:null});
+  if(!kaydet(PLAN_KEY,a,"planMsg"))return;
+  degistirOnay=false;location.hash="takip";
+}
+
+// --- Bir günün kaydını değiştirme ---
+let gorGun=null,acikSatir=new Set(),birakOnay=false,notZaman=null;
+function gunGuncelle(degistir){
+  const p=aktifPlan();if(!p||!duzenlenebilir(p,gorGun))return false;
+  const G=gunluk(),P=G[p.id]&&typeof G[p.id]==="object"?G[p.id]:{},k=P[gorGun]||{yapilan:[]};
+  if(!Array.isArray(k.yapilan))k.yapilan=[];
+  degistir(k);
+  k.yapilan=[...new Set(k.yapilan)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.egzersizler.length).sort((x,y)=>x-y);
+  if(k.agri==null)delete k.agri;
+  if(!k.yapilan.length&&k.agri==null&&!k.not)delete P[gorGun];   // boş gün saklanmaz
+  else{k.guncel=stamp();P[gorGun]=k}
+  G[p.id]=P;
+  return kaydet(GUN_KEY,G,"tkMsg");
+}
+function notKaydet(){clearTimeout(notZaman);notZaman=null;const v=$("tkNot").value.trim().slice(0,140);gunGuncelle(k=>{if(v)k.not=v;else delete k.not})}
+function notBekleyeniKaydet(){if(notZaman)notKaydet()}
+
+// --- #takip ekranı ---
+function takipAc(){notBekleyeniKaydet();gorGun=gunStr();acikSatir.clear();birakOnay=false;msg("tkAltMsg","");msg("tkTakvimMsg","");msg("tkMsg","");takipGoster()}
+const tikSvg=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
+function takipGoster(){
+  const bugun=gunStr(),ak=aktifPlan(),a=planlar(),son=a[a.length-1];
+  $("tkAna").hidden=!ak;$("tkBos").hidden=!!ak;
+  $("tkPlanGor").hidden=$("tkBirak").hidden=!ak;$("tkCsv").hidden=!son;
+  $("tkBirak").textContent=birakOnay?"Eminim, planı bırak":"Planı bırak";$("tkBirak").classList.toggle("armed",birakOnay);$("tkVazgec").hidden=!birakOnay;
+  if(!ak){
+    if(son&&son.durum==="bitti"){ // plan süresi doldu: özet
+      const d=planDurum(son,son.bitis),agri=g=>{const v=Object.entries(d.G).filter(([t,k])=>g(gunFarki(son.baslangic,t))&&typeof k.agri==="number").map(([,k])=>k.agri);return v.length?f1(v.reduce((x,y)=>x+y,0)/v.length):"—"};
+      $("tkAlt").textContent=(son.kod||"Kodsuz")+" · plan tamamlandı";
+      $("tkOzet").innerHTML=`<span>Yapılan ${d.toplam}/${son.sureGun} gün</span><span>Ağrı ilk 2 hafta ${agri(f=>f<14)}</span><span>Son 2 hafta ${agri(f=>f>=son.sureGun-14)}</span>`;
+      $("tkBos").innerHTML=`<div class="sec card"><h3 style="font-size:17px">12 haftalık plan bitti</h3><p class="small" style="margin:6px 0 0">${gunAdi(son.baslangic)} – ${gunAdi(son.bitis)}. Planın ${son.sureGun} gününün ${d.toplam} gününde tüm egzersizler yapıldı. Değişimi görmek için yeni bir ölçüm yapın, ardından yeni planı başlatabilirsiniz.</p><a href="#olc" class="fbtn gold planbtn">Yeni ölçüm yap</a></div>`;
+    }else{
+      $("tkAlt").textContent="";$("tkOzet").innerHTML="";
+      $("tkBos").innerHTML=`<div class="sec">${bos("Henüz başlatılmış bir plan yok. Bir ölçüm yapın, sonra egzersiz planından “Bu planı başlat”a dokunun.")}<a href="#olc" class="fbtn gold planbtn">Ölç</a></div>`;
+    }
+    return;
+  }
+  if(!duzenlenebilir(ak,gorGun))gorGun=bugun;
+  const d=planDurum(ak,bugun),k=d.G[gorGun]||{},yap=new Set(k.yapilan||[]),say=d.yap(gorGun);
+  $("tkAlt").textContent=`${ak.kod||"Kodsuz"} · ${d.hafta}. hafta / ${Math.ceil(ak.sureGun/7)}`;
+  $("tkOzet").innerHTML=`<span>Bu hafta ${d.buHafta}/${ak.haftalikHedef} gün</span><span>Seri ${d.seri} gün</span><span>Toplam ${d.toplam} gün</span>`;
+  $("tkTekrar").hidden=d.fark<TEKRAR_GUN;
+  $("tkGunAd").textContent=gunAdi(gorGun);$("tkBugune").hidden=gorGun===bugun;
+  $("tkSay").textContent=`${say} / ${d.n} tamamlandı`;$("tkTumu").disabled=say>=d.n;
+  $("tkListe").innerHTML=ak.egzersizler.map((e,i)=>{const ok=yap.has(i);
+    return`<div class="card egz tk${ok?" bitti":""}" data-i="${i}"><button type="button" class="no" data-chk="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(e.ad)}: yapıldı">${ok?tikSvg:i+1}</button>
+      <h3>${esc(e.ad)}</h3><div class="doz">${(e.doz||[]).map(x=>`<b>${esc(x)}</b>`).join("")}</div><p${acikSatir.has(i)?"":" hidden"}>${esc(e.n||"")}</p></div>`}).join("");
+  $("tkAgri").innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-agri="${i}" aria-pressed="${k.agri===i}">${i}</button>`).join("");
+  if(document.activeElement!==$("tkNot"))$("tkNot").value=k.not||"";
+  // Güvenlik uyarısı: ağrı 7+ ya da son 3 kayıtlı günde her gün artan ağrı
+  const agrilar=Object.keys(d.G).filter(t=>t<=gorGun&&typeof d.G[t].agri==="number").sort().slice(-3).map(t=>d.G[t].agri);
+  $("tkUyari").hidden=!((typeof k.agri==="number"&&k.agri>=7)||(agrilar.length===3&&agrilar[0]<agrilar[1]&&agrilar[1]<agrilar[2]));
+  // Takvim: son 4 hafta, Pazartesi'den başlar
+  const bas=gunEkle(bugun,-((gunTarih(bugun).getDay()+6)%7)-21);let h=["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"].map(x=>`<span class="gb">${x}</span>`).join("");
+  for(let i=0;i<28;i++){const g=gunEkle(bas,i),y=d.yap(g),c=g<ak.baslangic?"once":g>bugun?"gelecek":y>=d.n?"tam":y>0?"yarim":"";
+    h+=`<button type="button" data-gun="${g}" class="${c}${g===bugun?" bugun":""}${g===gorGun&&g!==bugun?" secili":""}" aria-label="${gunAdi(g)}${c==="tam"?", hepsi yapıldı":c==="yarim"?", bir kısmı yapıldı":""}">${gunTarih(g).getDate()}</button>`}
+  $("tkTakvim").innerHTML=h;
+}
+$("tkListe").addEventListener("click",e=>{
+  const c=e.target.closest("[data-chk]");
+  if(c){const i=+c.dataset.chk;gunGuncelle(k=>{k.yapilan.includes(i)?k.yapilan=k.yapilan.filter(x=>x!==i):k.yapilan.push(i)});takipGoster();return}
+  const r=e.target.closest("[data-i]");if(!r)return;const i=+r.dataset.i;acikSatir.has(i)?acikSatir.delete(i):acikSatir.add(i);takipGoster(); // açıklamayı aç/kapa
+});
+$("tkTumu").addEventListener("click",()=>{const p=aktifPlan();if(!p)return;gunGuncelle(k=>{k.yapilan=p.egzersizler.map((_,i)=>i)});takipGoster()});
+$("tkAgri").addEventListener("click",e=>{const b=e.target.closest("[data-agri]");if(!b)return;const v=+b.dataset.agri;
+  gunGuncelle(k=>{k.agri=k.agri===v?null:v});takipGoster()});           // aynı sayıya tekrar dokununca seçim kalkar
+$("tkNot").addEventListener("input",()=>{clearTimeout(notZaman);notZaman=setTimeout(notKaydet,400)}); // yazmayı bitirince kaydet
+$("tkNot").addEventListener("blur",notBekleyeniKaydet);
+$("tkTakvim").addEventListener("click",e=>{const b=e.target.closest("[data-gun]");if(!b)return;const g=b.dataset.gun,p=aktifPlan();if(!p)return;
+  if(!duzenlenebilir(p,g)){msg("tkTakvimMsg",g>gunStr()?"Bu gün henüz gelmedi.":g<p.baslangic?"Bu gün plan başlamadan önceydi.":"Bu gün artık düzenlenemez.","warn");return}
+  notBekleyeniKaydet();msg("tkTakvimMsg","");gorGun=g;acikSatir.clear();takipGoster();$("tkGunAd").scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("tkBugune").addEventListener("click",e=>{e.preventDefault();notBekleyeniKaydet();gorGun=gunStr();acikSatir.clear();takipGoster()});
+$("tkPlanGor").addEventListener("click",()=>{const p=aktifPlan();if(!p)return;planVeri={kod:p.kod,kayitId:p.kayitId,planId:p.id,...p.olcum};location.hash="egzersiz"});
+$("tkBirak").addEventListener("click",()=>{
+  if(!birakOnay){birakOnay=true;takipGoster();return}
+  const a=planlar(),p=a.find(x=>x.durum==="aktif");birakOnay=false;
+  if(p){p.durum="birakildi";p.bitis=gunStr();if(!kaydet(PLAN_KEY,a,"tkAltMsg"))return}
+  takipGoster();msg("tkAltMsg","Plan bırakıldı. İşaretleriniz CSV olarak indirilebilir.","ok");
+});
+$("tkVazgec").addEventListener("click",()=>{birakOnay=false;takipGoster()});
+$("tkCsv").addEventListener("click",()=>{
+  const a=planlar(),p=aktifPlan()||a[a.length-1];if(!p){msg("tkAltMsg","İndirilecek takip yok.","warn");return}
+  const d=planDurum(p),son=p.bitis||gunStr(),satir=[["Kod","Tarih","Plan haftası","Yapılan","Toplam","Tamamlandı (evet/hayır)","Ağrı (0-10)","Not"]];
+  for(let g=p.baslangic,i=0;g<=son&&i<p.sureGun;g=gunEkle(g,1),i++){const k=d.G[g]||{};
+    satir.push([p.kod||"",g,Math.floor(i/7)+1,d.yap(g),d.n,d.tam(g)?"evet":"hayır",typeof k.agri==="number"?k.agri:"",k.not||""])}
+  csvPaylas(`egzersiz-takibi-${(p.kod||"kodsuz").replace(/[\\/:*?"<>|\s]+/g,"_")}-${gunStr()}.csv`,satir.map(r=>r.map(csvHucre).join(";")).join("\r\n"),"Egzersiz takibi","tkAltMsg");
+});
+
+// --- Ana sayfa kartı ve menü satırı ---
+function anaTakipGoster(){
+  const ak=takipAcik?aktifPlan():null;$("anaTakip").hidden=!ak;if(!ak)return;
+  const d=planDurum(ak),bugun=gunStr(),say=d.yap(bugun),yuzde=d.n?Math.round(say/d.n*100):0;
+  const tekrar=d.fark>=TEKRAR_GUN?`<div class="duyuru uyari" style="margin-top:12px"><b>Tekrar ölçüm zamanı</b>Planın 8. haftasına geldiniz. <a href="#olc" style="text-decoration:underline;font-weight:800">Ölç</a></div>`:"";
+  $("anaTakipKart").innerHTML=(say>=d.n
+    ?`<div class="card row" style="flex-wrap:nowrap"><span class="tik">${tikSvg}</span><div class="grow"><b>Bugün tamamlandı</b><div class="small">Seri ${d.seri} gün · ${d.hafta}. hafta</div></div><a href="#takip" class="fbtn kucuk">Takip</a></div>`
+    :`<div class="card"><div class="row" style="justify-content:space-between"><b>${say} / ${d.n} tamamlandı</b><span class="small">${d.hafta}. hafta · seri ${d.seri} gün</span></div><div class="ilerle"><i style="width:${yuzde}%"></i></div><a href="#takip" class="fbtn gold planbtn">Devam et</a></div>`)+tekrar;
+}
+function takipGorunurluk(){$("menuTakip").hidden=!takipAcik;if(simdiki==="ana")anaTakipGoster();if(simdiki==="egzersiz")planDugme()}
+document.addEventListener("visibilitychange",()=>{ // uygulamaya geri dönülünce (ertesi gün olabilir) ekranı yenile
+  if(document.hidden){notBekleyeniKaydet();return}
+  if(simdiki==="takip"){if($("tkBugune").hidden)gorGun=gunStr();takipGoster()}   // "bugün"e bakıyorsa yeni güne geç
+  if(simdiki==="ana")anaTakipGoster();
+});
 $("nasil").addEventListener("click",()=>{hosKapat("olc");$("helpAuto").open=true});
 $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$("araAna").value;render();location.hash="kayit"}});
 // Menü
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
   menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
-  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak kapatabilirsiniz."};
+  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak kapatabilirsiniz.\n\nEGZERSİZ TAKİBİ: Egzersiz takibi (işaretler, ağrı puanı, notlar) sadece bu telefonda tutulur ve hiçbir yere gönderilmez."};
 for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]+(id==="menuKaynak"&&kaynakNotu?"\n\nGÜNCELLEME: "+kaynakNotu:"")});
 
 /* ===== 7. Uzaktan ayarlar (yönetim paneli) ===== */
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.7";
+const APP_SURUM="0.8";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
@@ -985,7 +1244,9 @@ function ayarUygula(A){
   const o=A.ozellikler||{};
   for(const k of ["kifoz","lordoz","cva"]){const a=document.querySelector(`#ekranAna a[href="#m/${k}"]`);if(a)a.hidden=o[k]===false}
   // c) Etiketli modu aç/kapa
-  $("mTag").hidden=o.etiketliMod===false;if(o.etiketliMod===false&&mode==="tag")setMode("auto");
+  $("mTag").hidden=o.etiketliMod===false;
+  // c2) Egzersiz takibini aç/kapa (kapalıysa telefondaki takip verisi silinmez, sadece düğmeler gizlenir)
+  takipAcik=o.egzersizTakibi!==false;takipGorunurluk();if(o.etiketliMod===false&&mode==="tag")setMode("auto");
   // d) Normal aralıklar: sadece mantıklı sayılar kabul edilir (alt < ortanca < üst)
   const n=A.normal||{};
   for(const k of ["kifoz","lordoz"])for(const c of ["E","K"])for(const y in NORM[k][c]){
@@ -1082,22 +1343,25 @@ $("saveB").addEventListener("click",()=>{
   const all=readAll();all.push(rec);if(!writeAll(all)){msg("saveMsg","Kaydedilemedi: tarayıcı kayıt tutmaya izin vermiyor.","warn");return}
   msg("saveMsg","");$("not").value="";render();
   $("tamamYazi").textContent=`${kod} · kifoz ${f1(rec.kifoz)}°, lordoz ${f1(rec.lordoz)}°${rec.cva!=null?", CVA "+f1(rec.cva)+"°":""}`;$("tamamYorum").innerHTML=[["Kifoz","kifoz"],["Lordoz","lordoz"],["CVA","cva"]].filter(([,k])=>rec[k]!=null).map(([ad,k])=>`<div><b style="font-size:14px">${ad} ${f1(rec[k])}°</b> ${yorumHTML(k,rec[k],false)}</div>`).join("");
-  planVeri={kod:rec.kod,kifoz:rec.kifoz,cva:rec.cva,cins:rec.cins,yas:rec.yas};
+  planVeri={kod:rec.kod,kayitId:rec.id,kifoz:rec.kifoz,cva:rec.cva,cins:rec.cins,yas:rec.yas};
   {const g=planGerekli(rec,rec.cins,rec.yas);$("tamamPlan").hidden=!(g.kifoz||g.cva)}
   location.hash="tamam";
 });
+const csvHucre=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
 function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];
-  const c=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+  const c=csvHucre;
   return[h.join(";"),...readAll().map(r=>[r.kod,r.tarih,r.kaynak||"",f1(r.kifoz),f1(r.lordoz),f1(r.indeks),f1(r.kifozEgri),f1(r.lordozEgri),r.cva!=null?f1(r.cva):"",r.not||"",r.noktalar.map(p=>p.join(" ")).join(" | ")].map(c).join(";"))].join("\r\n")}
-$("csvB").addEventListener("click",async()=>{if(!readAll().length){msg("listMsg","İndirilecek kayıt yok.","warn");return}
-  const ad=`postur-olcumleri-${stamp().slice(0,10)}.csv`;
-  // Telefon uygulamasında: dosyayı kaydet ve paylaşım menüsünü aç (e-posta, Drive, WhatsApp…)
+// CSV dosyasını paylaş: telefon uygulamasında paylaşım menüsü (e-posta, Drive, WhatsApp…), tarayıcıda indirme
+async function csvPaylas(ad,metin,baslik,msgId){
   const P=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
   if(P&&P.Filesystem&&P.Share){try{
-    const f=await P.Filesystem.writeFile({path:ad,data:"\ufeff"+table(),directory:"CACHE",encoding:"utf8"});
-    await P.Share.share({title:"Postür ölçümleri",files:[f.uri]});
-  }catch(e){if(!/cancel/i.test(e&&e.message))msg("listMsg","Dosya paylaşılamadı.","warn")}return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+table()],{type:"text/csv"}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+    const f=await P.Filesystem.writeFile({path:ad,data:"\ufeff"+metin,directory:"CACHE",encoding:"utf8"});  // \ufeff: Excel Türkçe harfleri doğru okusun
+    await P.Share.share({title:baslik,files:[f.uri]});
+  }catch(e){if(!/cancel/i.test(e&&e.message))msg(msgId,"Dosya paylaşılamadı.","warn")}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+metin],{type:"text/csv"}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$("csvB").addEventListener("click",()=>{if(!readAll().length){msg("listMsg","İndirilecek kayıt yok.","warn");return}
+  csvPaylas(`postur-olcumleri-${stamp().slice(0,10)}.csv`,table(),"Postür ölçümleri","listMsg")});
 $("copyB").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(table());msg("listMsg","Tablo kopyalandı.","ok")}catch(e){msg("listMsg","Kopyalanamadı.","warn")}});
 render();show(null);git();
 window.__t={analyze,calc,FR,setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},get mode(){return mode},calibrate,get pts(){return pts},get ema(){return ema}};

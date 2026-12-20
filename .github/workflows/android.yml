@@ -5,6 +5,8 @@ name: Android APK
 on:
   push:
     branches: [main, "claude/**"]
+    # Panelden ayar kaydetmek uygulamayı yeniden derlemesin
+    paths-ignore: ["ayarlar.json", "panel/**"]
   workflow_dispatch:
 
 permissions:

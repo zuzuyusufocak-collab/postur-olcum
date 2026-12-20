@@ -1,0 +1,50 @@
+// Uygulamanın internetsiz çalışmasını sağlayan "service worker".
+// Telefon ilk açılışta aşağıdaki dosyaları kendi hafızasına kopyalar,
+// sonraki açılışlarda internete gitmeden bu kopyaları kullanır.
+
+const SURUM = "postur-v5";          // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
+const DOSYALAR = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
+  "./fonts/jakarta-latin.woff2",
+  "./fonts/jakarta-latin-ext.woff2",
+  "./lib/vision_bundle.mjs",
+  "./lib/wasm/vision_wasm_internal.js",
+  "./lib/wasm/vision_wasm_internal.wasm",
+  "./lib/pose_landmarker_lite.task"
+];
+
+// 1) Kurulum: tüm dosyaları hafızaya al
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
+});
+
+// 2) Etkinleşme: eski sürümün kopyalarını sil
+self.addEventListener("activate", e => {
+  e.waitUntil(
+    caches.keys()
+      .then(adlar => Promise.all(adlar.filter(a => a !== SURUM).map(a => caches.delete(a))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// 3) Her istek: önce hafızaya bak, yoksa internetten al ve hafızaya ekle
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(kayitli => {
+      if (kayitli) return kayitli;
+      return fetch(e.request).then(yanit => {
+        if (yanit.ok || yanit.type === "opaque") {        // yazı tipleri gibi dış dosyalar da
+          const kopya = yanit.clone();
+          caches.open(SURUM).then(c => c.put(e.request, kopya));
+        }
+        return yanit;
+      }).catch(() => e.request.mode === "navigate" ? caches.match("./index.html") : Response.error());
+    })
+  );
+});

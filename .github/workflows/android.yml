@@ -1,0 +1,46 @@
+# Her değişiklikte GitHub'ın bilgisayarında Android uygulamasını (APK) derler.
+# Sonuç: Actions sekmesinde "postur-olcum-apk" adlı indirilebilir dosya.
+name: Android APK
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Web dosyalarını uygulamaya kopyala
+        run: |
+          npm ci
+          npm run sync
+      - name: APK derle
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postur-olcum-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      # Telefondan kolayca indirilebilsin diye APK'yı "android-deneme" sürümüne de koy
+      - name: Deneme sürümünü güncelle
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk postur-olcum.apk
+          gh release view android-deneme >/dev/null 2>&1 || \
+            gh release create android-deneme --prerelease --title "Android deneme sürümü" \
+              --notes "Telefona doğrudan kurulan deneme sürümü. Her değişiklikte otomatik yenilenir."
+          gh release upload android-deneme postur-olcum.apk --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

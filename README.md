@@ -9,3 +9,17 @@ Görüntü cihazdan çıkmaz; ölçümler kişi koduyla yalnızca tarayıcıda (
 Yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.
 
 `lib/` klasöründeki MediaPipe dosyaları Apache 2.0 lisanslıdır (`lib/LICENSE-mediapipe.txt`).
+
+## Telefona kurma
+
+- **Android (Chrome):** sayfadaki "Telefona kur" düğmesine ya da menüdeki "Ana ekrana ekle"ye dokunun.
+- **iPhone (Safari):** Paylaş → "Ana Ekrana Ekle".
+
+İlk açılışta tüm dosyalar (~21 MB) telefona kaydedilir; sonra internet olmadan da çalışır (`sw.js`).
+Dosyalar değiştiğinde `sw.js` içindeki `SURUM` adı artırılır.
+
+## Android uygulaması (Capacitor)
+
+`android/` klasörü, aynı sayfayı bir Android uygulamasının içine koyan Capacitor kabuğudur.
+GitHub her değişiklikte APK'yı derler (`.github/workflows/android.yml`); Actions sekmesindeki son çalışmadan `postur-olcum-apk` indirilir.
+Yerelde: `npm ci && npm run sync`, sonra `android/` klasörünü Android Studio ile açın.

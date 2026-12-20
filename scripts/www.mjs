@@ -1,0 +1,9 @@
+// Uygulamanın web dosyalarını "www" klasörüne kopyalar.
+// Capacitor (telefon uygulaması kabuğu) bu klasörü uygulamanın içine koyar.
+import { cpSync, rmSync, mkdirSync } from "node:fs";
+rmSync("www", { recursive: true, force: true });
+mkdirSync("www");
+for (const f of ["index.html", "manifest.webmanifest", "sw.js", "icons", "fonts", "lib"]) {
+  cpSync(f, "www/" + f, { recursive: true });
+}
+console.log("www hazır");

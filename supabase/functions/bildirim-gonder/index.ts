@@ -2,8 +2,10 @@
 // Sadece onaylı panel hesabı (public.yonetici()) kullanabilir.
 // Gereken gizli bilgi (Supabase → Edge Functions → Secrets): FCM_HESAP = Firebase hizmet hesabı JSON'u.
 const URL_ = Deno.env.get("SUPABASE_URL")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SERVIS = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+// Eski (JWT) ya da yeni (sb_publishable_/sb_secret_) anahtarlar: hangisi varsa
+const yeniAnahtar = (ad: string) => { try { const j = JSON.parse(Deno.env.get(ad) || "{}"); return j.default || Object.values(j)[0] || ""; } catch { return ""; } };
+const ANON = Deno.env.get("SUPABASE_ANON_KEY") || yeniAnahtar("SUPABASE_PUBLISHABLE_KEYS");
+const SERVIS = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || yeniAnahtar("SUPABASE_SECRET_KEYS");
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -37,7 +39,7 @@ async function googleAnahtar(h: { client_email: string; private_key: string }) {
 }
 
 const db = (yol: string, secenek: RequestInit = {}) =>
-  fetch(URL_ + "/rest/v1/" + yol, { ...secenek, headers: { apikey: SERVIS, Authorization: "Bearer " + SERVIS, "Content-Type": "application/json", ...(secenek.headers || {}) } });
+  fetch(URL_ + "/rest/v1/" + yol, { ...secenek, headers: { apikey: SERVIS, ...(SERVIS.startsWith("eyJ") ? { Authorization: "Bearer " + SERVIS } : {}), "Content-Type": "application/json", ...(secenek.headers || {}) } });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });

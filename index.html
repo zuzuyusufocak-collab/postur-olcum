@@ -255,6 +255,10 @@ details.help li{margin-bottom:6px}
 .egz .doz{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .egz .doz b{font-size:12px;background:var(--goldSoft);color:var(--goldInk);padding:3px 10px;border-radius:20px}
 .planbtn{width:100%;margin-top:14px}
+/* Ölçüm değerlerini paylaşma rızası (kayıt ekranı) */
+.riza{display:flex;gap:12px;align-items:flex-start;margin:0 4px 14px;font-size:13px;color:var(--soft);line-height:1.45;cursor:pointer}
+.riza input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--deep)}
+.riza a{color:var(--goldInk);text-decoration:underline}
 button.armed{background:#9b2c2c;border-color:#9b2c2c;color:#fff;box-shadow:none}
 
 /* ===== Egzersiz takibi ===== */
@@ -495,6 +499,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
         <div class="grow" style="flex-basis:160px"><label for="not">Not</label><input id="not" type="text" placeholder="İsteğe bağlı"></div>
       </div>
       <p class="small" style="margin:8px 4px 14px">İsim yazmayın, sadece kod kullanın.</p>
+      <label class="riza" id="rizaAlan" hidden><input type="checkbox" id="riza"><span>Ölçülen kişi, açı değerlerinin <b>kişi kodu ve isim olmadan</b> Ocak Labs ile paylaşılmasına açık rıza verdi. <a href="#menu" id="rizaBilgi">Ayrıntı</a></span></label>
       <button class="navy" id="saveB" type="button" style="width:100%" disabled>Dondurulan ölçümü kaydet</button>
       <p class="msg" id="saveMsg"></p>
     </div>
@@ -1154,6 +1159,7 @@ function planBaslat(){
     egzersizler:planListesi(P).liste.map(e=>({ad:e.ad,n:e.n,doz:e.d})),           // listenin kopyası: EGZ değişse de plan bozulmaz
     durum:"aktif",bitis:null});
   if(!kaydet(PLAN_KEY,a,"planMsg"))return;
+  islem("plan_baslatildi",a[a.length-1].egzersizler.length+" egzersiz");
   degistirOnay=false;location.hash="takip";
 }
 
@@ -1166,6 +1172,7 @@ function gunGuncelle(degistir){
   degistir(k);
   k.yapilan=[...new Set(k.yapilan)].filter(i=>Number.isInteger(i)&&i>=0&&i<p.egzersizler.length).sort((x,y)=>x-y);
   if(k.agri==null)delete k.agri;
+  if(k.yapilan.length===p.egzersizler.length&&!(P[gorGun]&&P[gorGun].tamamBildirildi)){k.tamamBildirildi=1;islem("egzersiz_gun_tamam",gorGun===gunStr()?"bugün":"geçmiş gün")} // günde bir kez
   if(!k.yapilan.length&&k.agri==null&&!k.not)delete P[gorGun];   // boş gün saklanmaz
   else{k.guncel=stamp();P[gorGun]=k}
   G[p.id]=P;
@@ -1234,7 +1241,7 @@ $("tkPlanGor").addEventListener("click",()=>{const p=aktifPlan();if(!p)return;pl
 $("tkBirak").addEventListener("click",()=>{
   if(!birakOnay){birakOnay=true;takipGoster();return}
   const a=planlar(),p=a.find(x=>x.durum==="aktif");birakOnay=false;
-  if(p){p.durum="birakildi";p.bitis=gunStr();if(!kaydet(PLAN_KEY,a,"tkAltMsg"))return}
+  if(p){p.durum="birakildi";p.bitis=gunStr();if(!kaydet(PLAN_KEY,a,"tkAltMsg"))return;islem("plan_birakildi",planDurum(p).hafta+". hafta")}
   takipGoster();msg("tkAltMsg","Plan bırakıldı. İşaretleriniz CSV olarak indirilebilir.","ok");
 });
 $("tkVazgec").addEventListener("click",()=>{birakOnay=false;takipGoster()});
@@ -1266,7 +1273,7 @@ $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$
 // Menü
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
   menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
-  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak kapatabilirsiniz.\n\nEGZERSİZ TAKİBİ: Egzersiz takibi (işaretler, ağrı puanı, notlar) sadece bu telefonda tutulur ve hiçbir yere gönderilmez."};
+  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Ayrıca hangi işlemlerin yapıldığı (uygulama açıldı, ölçüm kaydedildi, egzersiz planı başlatıldı/bırakıldı, egzersiz günü tamamlandı, CSV paylaşıldı, hata) saatiyle birlikte gönderilir. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak hepsini kapatabilirsiniz.\n\nÖLÇÜM DEĞERLERİ (AÇIK RIZA): Kayıt ekranındaki kutu işaretlenirse o ölçümün açı değerleri (kifoz, lordoz, baş-boyun açısı, kifoz indeksi), cinsiyet ve yaş grubu da gönderilir. Kişi kodu, isim, not ve kamera görüntüsü gönderilmez. Bu bilgi sağlık verisi sayılır; kutu yalnızca ölçülen kişi açıkça onay verdiyse işaretlenmelidir. Amaç: uygulamanın ölçüm doğruluğunu ve kullanımını değerlendirmek. Veri sorumlusu: Ocak Labs. Veriler Supabase (AB, Frankfurt) sunucularında saklanır, 13 ay sonra silinir. Kişi, rızasını geri çekmek ve verilerinin silinmesini istemek için uygulama sahibine başvurabilir; kayıt kişi koduyla eşleşmediği için silme talebinde ölçüm tarihi ve saati belirtilmelidir.\n\nEGZERSİZ TAKİBİ: Egzersiz takibi (işaretler, ağrı puanı, notlar) sadece bu telefonda tutulur ve hiçbir yere gönderilmez."};
 for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]+(id==="menuKaynak"&&kaynakNotu?"\n\nGÜNCELLEME: "+kaynakNotu:"")});
 
 /* ===== 7. Uzaktan ayarlar (yönetim paneli) ===== */
@@ -1317,7 +1324,11 @@ try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){} 
     if(!r.ok)return;
     const A=await r.json();localStorage.setItem("uzakAyar",JSON.stringify(A));ayarUygula(A);
   }catch(e){} // internet yoksa sessizce geç
-})().then(()=>sayimGonder());                                                         // ardından günlük sayım (bkz. 8)
+})().then(()=>{
+  sayimGonder();rizaGoster();
+  if(!sessionStorage.getItem("acilisBildirildi")){sessionStorage.setItem("acilisBildirildi","1");islem("acilis")}  // uygulama her açılışta bir kez
+  islemGonder();                                                                       // sırada bekleyen varsa gönder
+});                                                         // ardından günlük sayım (bkz. 8)
 
 /* ===== 8. İsimsiz kullanım sayımı ===== */
 // Günde en fazla bir kez: rastgele cihaz kodu + sürüm + model + işletim sistemi + dil.
@@ -1325,7 +1336,8 @@ try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){} 
 // Sunucu adresi ve anahtarı panelden gelir (ayarlar.json → istatistik); yoksa hiçbir şey gönderilmez.
 const sayimAcik=()=>localStorage.getItem("sayimKapali")!=="1";
 function sayimDugme(){const a=sayimAcik();$("menuIstat").setAttribute("aria-pressed",a);$("istatDurum").textContent=a?"Açık":"Kapalı"}
-$("menuIstat").addEventListener("click",()=>{localStorage.setItem("sayimKapali",sayimAcik()?"1":"0");sayimDugme()});
+$("menuIstat").addEventListener("click",()=>{localStorage.setItem("sayimKapali",sayimAcik()?"1":"0");sayimDugme();rizaGoster();
+  if(!sayimAcik())localStorage.removeItem("islemKuyrugu")});   // kapatınca bekleyen kayıtlar da silinir
 // Açılış sesi açık/kapalı (telefonda saklanır)
 function sesDugme(){const a=acilisSesiAcik();$("menuSes").setAttribute("aria-pressed",a);$("sesDurum").textContent=a?"Açık":"Kapalı"}
 $("menuSes").addEventListener("click",()=>{localStorage.setItem("acilisSesi",acilisSesiAcik()?"0":"1");sesDugme()});sesDugme();
@@ -1348,15 +1360,49 @@ async function sayimGonder(){
     if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(I.adres||"")||!yazi(I.anahtar,300))return; // sadece Supabase adresine
     const bugun=new Date().toISOString().slice(0,10);
     if(localStorage.getItem("sayimGunu")===bugun)return;                // bugün zaten sayıldı
-    let kod=localStorage.getItem("cihazKodu");
-    if(!kod){kod=crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now();localStorage.setItem("cihazKodu",kod)}
-    const d=await cihazBilgisi();
+    const kod=cihazKodu(),d=await cihazBilgisi();
     const r=await fetch(I.adres+"/rest/v1/acilislar",{method:"POST",
       headers:{apikey:I.anahtar,"Content-Type":"application/json",Prefer:"return=minimal"},
       body:JSON.stringify({cihaz:kod,gun:bugun,surum:APP_SURUM,platform:d.platform.slice(0,20),os:d.os.slice(0,40),model:d.model.slice(0,60),dil:(navigator.language||"").slice(0,10)})});
     if(r.ok||r.status===409)localStorage.setItem("sayimGunu",bugun);   // 409 = bugün zaten kayıtlı
   }catch(e){}
 }
+
+/* ===== 8b. İşlem kaydı (admin paneli için) ===== */
+// Uygulamada ne olduğunu panelde görmek için küçük kayıtlar: tür + kısa açıklama + saat.
+// Kişi kodu, isim, not, görüntü GÖNDERİLMEZ. Açı değerleri sadece kayıt ekranında açık rıza kutusu işaretliyse.
+// İnternet yoksa kayıtlar telefonda sırada bekler (en çok 200), bağlantı gelince toplu gönderilir.
+function sayacAyari(){try{const A=JSON.parse(localStorage.getItem("uzakAyar")||"null"),I=A&&A.istatistik;
+  return I&&I.acik&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(I.adres||"")&&yazi(I.anahtar,300)?I:null}catch(e){return null}}
+const islemAcik=()=>!!sayacAyari()&&sayimAcik();
+let islemZaman=null,gonderiliyor=false;
+function islem(tur,ayrinti="",olcum=null){
+  try{
+    if(!islemAcik())return;
+    const q=JSON.parse(localStorage.getItem("islemKuyrugu")||"[]");
+    q.push({tur,ayrinti:String(ayrinti).slice(0,120),...(olcum||{})});
+    localStorage.setItem("islemKuyrugu",JSON.stringify(q.slice(-200)));
+    clearTimeout(islemZaman);islemZaman=setTimeout(islemGonder,1500);   // art arda gelenleri birlikte gönder
+  }catch(e){}
+}
+async function islemGonder(){
+  const I=sayacAyari();if(!I||!sayimAcik()||gonderiliyor)return;
+  let q;try{q=JSON.parse(localStorage.getItem("islemKuyrugu")||"[]")}catch(e){q=[]}
+  if(!q.length)return;gonderiliyor=true;
+  try{
+    const d=await cihazBilgisi(),kod=cihazKodu(),yuvarla=v=>typeof v==="number"&&isFinite(v)?+v.toFixed(1):null;
+    const satirlar=q.map(x=>({cihaz:kod,tur:x.tur,ayrinti:x.ayrinti||"",surum:APP_SURUM,platform:d.platform.slice(0,20),model:d.model.slice(0,60),
+      kifoz:yuvarla(x.kifoz),lordoz:yuvarla(x.lordoz),cva:yuvarla(x.cva),indeks:yuvarla(x.indeks),cins:["E","K"].includes(x.cins)?x.cins:"",yas:yazi(x.yas,10)}));
+    const r=await fetch(I.adres+"/rest/v1/islemler",{method:"POST",headers:{apikey:I.anahtar,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(satirlar)});
+    if(r.ok)localStorage.setItem("islemKuyrugu",JSON.stringify((JSON.parse(localStorage.getItem("islemKuyrugu")||"[]")).slice(q.length)));
+    else if(r.status===400||r.status===422)localStorage.setItem("islemKuyrugu","[]");   // sunucu kabul etmiyorsa sırayı tıkama
+  }catch(e){}
+  gonderiliyor=false;
+}
+function cihazKodu(){let kod=localStorage.getItem("cihazKodu");
+  if(!kod){kod=crypto.randomUUID?crypto.randomUUID():"00000000-0000-4000-8000-"+String(Date.now()).padStart(12,"0").slice(-12);localStorage.setItem("cihazKodu",kod)}return kod}
+addEventListener("error",e=>islem("hata",`${e.message||"hata"} (${String(e.filename||"").split("/").pop()}:${e.lineno||0})`));
+addEventListener("online",()=>islemGonder());
 
 /* ===== 7. Kayıtlar ===== */
 function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
@@ -1384,6 +1430,9 @@ function render(){
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
   if(armed!==id){armed=id;render();return}armed=null;writeAll(readAll().filter(r=>r.id!==id));render()});
 $("filt").addEventListener("input",render);
+function rizaGoster(){$("rizaAlan").hidden=!islemAcik()}   // sayaç kapalıysa rıza kutusu da gizli
+$("rizaBilgi").addEventListener("click",e=>{e.preventDefault();   // ölçüm ekranından çıkmadan kısa bilgi
+  msg("saveMsg","Gönderilenler: kifoz, lordoz, baş-boyun açısı, kifoz indeksi, cinsiyet ve yaş grubu. Kişi kodu, isim, not ve görüntü gönderilmez. Ayrıntı: Menü → Gizlilik.","")});
 $("saveB").addEventListener("click",()=>{
   const kod=$("kod").value.trim(),r=frozen&&frozen.r;if(!r)return;
   if(!kod){msg("saveMsg","Önce kişi kodunu yazın.","warn");return}
@@ -1391,6 +1440,9 @@ $("saveB").addEventListener("click",()=>{
   const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kod,tarih:stamp(),kaynak:mode==="auto"?"otomatik":"etiketli",cins,yas:yasG,
     ...Object.fromEntries(Object.entries(r).map(([k,v])=>[k,+v.toFixed(2)])),not:$("not").value.trim(),noktalar:frozen.pts.map(p=>p.map(x=>+x.toFixed(4)))};
   const all=readAll();all.push(rec);if(!writeAll(all)){msg("saveMsg","Kaydedilemedi: tarayıcı kayıt tutmaya izin vermiyor.","warn");return}
+  islem("olcum_kaydedildi",rec.kaynak+" · "+["kifoz","lordoz","cva"].filter(k=>rec[k]!=null).join(","),
+    $("riza").checked?{kifoz:rec.kifoz,lordoz:rec.lordoz,cva:rec.cva??null,indeks:rec.indeks,cins:rec.cins||"",yas:rec.yas||""}:null); // değerler sadece rızayla
+  $("riza").checked=false;
   msg("saveMsg","");$("not").value="";render();
   $("tamamYazi").textContent=`${kod} · kifoz ${f1(rec.kifoz)}°, lordoz ${f1(rec.lordoz)}°${rec.cva!=null?", CVA "+f1(rec.cva)+"°":""}`;$("tamamYorum").innerHTML=[["Kifoz","kifoz"],["Lordoz","lordoz"],["CVA","cva"]].filter(([,k])=>rec[k]!=null).map(([ad,k])=>`<div><b style="font-size:14px">${ad} ${f1(rec[k])}°</b> ${yorumHTML(k,rec[k],false)}</div>`).join("");
   planVeri={kod:rec.kod,kayitId:rec.id,kifoz:rec.kifoz,cva:rec.cva,cins:rec.cins,yas:rec.yas};
@@ -1405,6 +1457,7 @@ function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz 
   return[h.join(";"),...readAll().map(r=>[r.kod,r.tarih,r.kaynak||"",f1(r.kifoz),f1(r.lordoz),f1(r.indeks),f1(r.kifozEgri),f1(r.lordozEgri),r.cva!=null?f1(r.cva):"",r.not||"",r.noktalar.map(p=>p.join(" ")).join(" | ")].map(c).join(";"))].join("\r\n")}
 // CSV dosyasını paylaş: telefon uygulamasında paylaşım menüsü (e-posta, Drive, WhatsApp…), tarayıcıda indirme
 async function csvPaylas(ad,metin,baslik,msgId){
+  islem("csv",baslik);
   const P=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
   if(P&&P.Filesystem&&P.Share){try{
     const f=await P.Filesystem.writeFile({path:ad,data:"\ufeff"+metin,directory:"CACHE",encoding:"utf8"});  // \ufeff: Excel Türkçe harfleri doğru okusun

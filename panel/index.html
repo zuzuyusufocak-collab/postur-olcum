@@ -56,6 +56,8 @@ td input.hata{border-color:var(--bad);background:#fbecec}
 .duyuru b{display:block;font-size:15px}
 .duyuru.uyari{background:#fbeee0;border-color:#a2601a55}.duyuru.uyari b{color:var(--warn)}
 /* İstatistik */
+.onizleme-bildirim{margin-top:14px;max-width:420px;background:#f4f5f8;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.onizleme-bildirim b{font-size:14px}.onizleme-bildirim span{color:#4b5468;white-space:pre-wrap;overflow-wrap:anywhere}
 .sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:6px}
 .sayi{background:var(--bg);border-radius:16px;padding:12px 14px}
 .sayi b{display:block;font-size:28px;line-height:1.1;color:var(--deep);font-variant-numeric:tabular-nums}
@@ -156,6 +158,7 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <button type="button" data-s="islem">İşlemler</button>
   <button type="button" data-s="olcum">Ölçümler</button>
   <button type="button" data-s="cihaz">Cihazlar</button>
+  <button type="button" data-s="bildirim">Bildirim gönder</button>
   <button type="button" data-s="ayar">Ayarlar</button>
 </nav>
 
@@ -198,6 +201,23 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <div class="baslik"><h2>Cihazlar</h2><button class="ikincil kucuk" type="button" data-yenile>Yenile</button></div>
   <p class="aciklama">Uygulamanın hangi telefonlarda ve sürümlerde kullanıldığı.</p>
   <div class="listeler" id="listeler"></div>
+</section>
+
+<!-- Bildirim gönder -->
+<section class="card" data-sekme="bildirim" hidden>
+  <div class="baslik"><h2>Telefonlara bildirim gönder</h2><button class="ikincil kucuk" type="button" data-yenile>Yenile</button></div>
+  <p class="aciklama" id="bAlici">Bildirim, uygulamada bildirimlere izin veren bütün telefonlara gider. Uygulama kapalıyken de bildirim çubuğunda görünür.</p>
+  <label for="bBaslik">Başlık</label><input id="bBaslik" type="text" maxlength="80" placeholder="ör. Cuma toplu ölçüm">
+  <label for="bMetin">Metin</label><textarea id="bMetin" maxlength="300" rows="3" placeholder="ör. Cuma 14.00'te B blok laboratuvarında toplu ölçüm yapılacak."></textarea>
+  <label for="bEkran">Dokununca açılacak ekran</label>
+  <select id="bEkran"><option value="">Ana sayfa</option><option value="olc">Ölçüm</option><option value="kayit">Kayıtlar</option><option value="takip">Egzersiz takibi</option></select>
+  <div class="onizleme-bildirim" aria-hidden="true"><b id="bOnBaslik">Başlık</b><span id="bOnMetin">Metin</span></div>
+  <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button class="ana" id="bGonderB" type="button">Gönder</button>
+    <div id="bMesaj" style="flex-basis:100%"></div>
+  </div>
+  <h3 class="altbaslik">Gönderilen bildirimler</h3>
+  <div class="tablo-kutu"><table class="liste"><thead><tr><th>Zaman</th><th>Başlık</th><th>Metin</th><th>Ulaşan</th><th>Ulaşmayan</th></tr></thead><tbody id="bGecmis"></tbody></table></div>
 </section>
 
 <!-- Ayarlar -->
@@ -261,6 +281,12 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
 </section>
 
 <section class="card" data-sekme="ayar">
+  <h2>Bildirimler (Firebase)</h2>
+  <p class="aciklama">Açınca uygulama telefonlardan bildirim izni ister ve "Bildirim gönder" sekmesinden yazdıkların telefonlara gider. Firebase kurulumu bitmeden açma: eski uygulama sürümleri bundan etkilenmez, ama Firebase'siz sürümde bildirim çalışmaz.</p>
+  <label class="anahtar"><input type="checkbox" id="bAcik"><span>Telefonlarda bildirimleri aç</span></label>
+</section>
+
+<section class="card" data-sekme="ayar">
   <h2>Sürüm uyarısı</h2>
   <p class="aciklama">Telefonundaki uygulama bu sürümden eskiyse ana sayfada "Yeni sürüm var" kutusu çıkar. Boş bırakırsan uyarı çıkmaz. </p>
   <div class="satir">
@@ -295,7 +321,8 @@ const VARSAYILAN={
             K:{"21-30":[21.3,46.1,71.6],"31-40":[21.7,47.5,77.7],"41-50":[18.2,50.5,94.1],"51-60":[26.1,51.2,88.9]}},
     cva:{iyi:53,kotu:45},not:""},
   enAzSurum:"",guncellemeMesaji:"",
-  istatistik:{acik:false,adres:"",anahtar:""}
+  istatistik:{acik:false,adres:"",anahtar:""},
+  bildirim:{acik:false}
 };
 const $=i=>document.getElementById(i);
 const kopya=o=>JSON.parse(JSON.stringify(o));
@@ -380,6 +407,35 @@ async function panelAc(){
   if(ghAnahtar)await ayarYukle("kayitMesaj");else ghDurumYaz(false);
   doldur();kirli=false;
 }
+/* ===== Bildirim gönder ===== */
+let bOnay=false;
+// Supabase'deki "bildirim-gonder" fonksiyonu Firebase üzerinden kayıtlı bütün telefonlara gönderir.
+async function bildirimGetir(){
+  try{
+    const [r1,r2]=await Promise.all([sb("/rest/v1/rpc/bildirim_sayisi",{method:"POST",body:"{}"}),sb("/rest/v1/bildirimler?select=zaman,baslik,metin,gonderilen,basarisiz&order=zaman.desc&limit=50")]);
+    if(r1.status===404||r2.status===404){$("bAlici").textContent="Supabase'de bildirim tabloları yok: supabase/kurulum.sql dosyasının 9. bölümünü SQL Editor'da çalıştır.";return}
+    const n=r1.ok?await r1.json():null,g=r2.ok?await r2.json():[];
+    $("bAlici").textContent=n==null?"Kayıtlı telefon sayısı okunamadı.":`Şu an ${n} telefon bildirim alabiliyor. Bildirim, uygulamada bildirimlere izin veren bu telefonlara gider; uygulama kapalıyken de bildirim çubuğunda görünür.`;
+    $("bGecmis").innerHTML=g.length?g.map(x=>`<tr><td>${zamanTR(x.zaman)}</td><td>${esc(x.baslik)}</td><td class="ayr">${esc(x.metin)}</td><td>${x.gonderilen}</td><td>${x.basarisiz}</td></tr>`).join(""):`<tr><td colspan="5" class="ayr">Henüz bildirim gönderilmedi.</td></tr>`;
+  }catch(e){}
+}
+function bOnizle(){if(bOnay){bOnay=false;$("bGonderB").textContent="Gönder";mesaj("bMesaj","")}$("bOnBaslik").textContent=$("bBaslik").value.trim()||"Başlık";$("bOnMetin").textContent=$("bMetin").value.trim()||"Metin"}
+$("bBaslik").addEventListener("input",bOnizle);$("bMetin").addEventListener("input",bOnizle);
+$("bGonderB").addEventListener("click",async()=>{
+  const baslik=$("bBaslik").value.trim(),metin=$("bMetin").value.trim();
+  if(!baslik||!metin){mesaj("bMesaj","Başlık ve metin yaz.","hata");return}
+  if(!bOnay){bOnay=true;$("bGonderB").textContent="Eminim, herkese gönder";mesaj("bMesaj","Gönderilen bildirim geri alınamaz. Bir daha bas.","bilgi");return}   // iki kez bas: yanlışlıkla gitmesin
+  bOnay=false;$("bGonderB").textContent="Gönder";$("bGonderB").disabled=true;mesaj("bMesaj","Gönderiliyor…","bilgi");
+  try{
+    const r=await sb("/functions/v1/bildirim-gonder",{method:"POST",body:JSON.stringify({baslik,metin,ekran:$("bEkran").value})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===404)mesaj("bMesaj","Supabase'de \"bildirim-gonder\" fonksiyonu henüz kurulmamış.","hata");
+    else if(!r.ok)mesaj("bMesaj","Gönderilemedi: "+(j.hata||("hata "+r.status)),"hata");
+    else{mesaj("bMesaj",j.gonderilen||j.basarisiz?`✓ ${j.gonderilen} telefona ulaştı${j.basarisiz?`, ${j.basarisiz} telefona ulaşmadı`:""}.`:"Bildirim alabilen telefon yok.",j.gonderilen?"ok":"bilgi");
+      if(j.gonderilen){$("bBaslik").value="";$("bMetin").value="";bOnizle()}bildirimGetir()}
+  }catch(e){mesaj("bMesaj","Supabase'e ulaşılamadı.","hata")}
+  $("bGonderB").disabled=false;
+});
 // Sekmeler
 function sekmeSec(ad){for(const x of $("sekmeler").children)x.setAttribute("aria-pressed",x.dataset.s===ad);
   document.querySelectorAll("[data-sekme]").forEach(el=>el.hidden=el.dataset.sekme!==ad)}
@@ -451,7 +507,7 @@ async function verileriGetir(){
     if(!r1.ok||!r2.ok){mesaj("istatMesaj","Veriler okunamadı (hata "+(r1.ok?r2.status:r1.status)+"). Supabase projesi uykuya geçmiş olabilir; Supabase sitesinden \"Restore\" de.","hata");return}
     const S=await r1.json(),O=await r2.json();
     await islemGetir(true);await olcumGetir();
-    genelCiz(S,O);cihazCiz(S);mesaj("istatMesaj","");
+    genelCiz(S,O);cihazCiz(S);mesaj("istatMesaj","");bildirimGetir();
   }catch(e){if(oturum)mesaj("istatMesaj","Supabase'e ulaşılamadı. İnternet bağlantını kontrol et.","hata")}
 }
 async function islemGetir(bastan){
@@ -528,7 +584,7 @@ function birlestir(x){const s=kopya(VARSAYILAN);
   Object.assign(s.duyuru,x.duyuru);Object.assign(s.ozellikler,x.ozellikler);
   if(x.normal){for(const k of ["kifoz","lordoz"])for(const c of ["E","K"])Object.assign(s.normal[k][c],x.normal[k]&&x.normal[k][c]);
     Object.assign(s.normal.cva,x.normal.cva);s.normal.not=x.normal.not||""}
-  s.enAzSurum=x.enAzSurum||"";s.guncellemeMesaji=x.guncellemeMesaji||"";Object.assign(s.istatistik,x.istatistik);return s}
+  s.enAzSurum=x.enAzSurum||"";s.guncellemeMesaji=x.guncellemeMesaji||"";Object.assign(s.istatistik,x.istatistik);Object.assign(s.bildirim,x.bildirim);return s}
 
 /* ===== Formu doldur / formdan oku ===== */
 function doldur(){
@@ -536,7 +592,7 @@ function doldur(){
   $("oKifoz").checked=A.ozellikler.kifoz;$("oLordoz").checked=A.ozellikler.lordoz;$("oCva").checked=A.ozellikler.cva;$("oEtiket").checked=A.ozellikler.etiketliMod;$("oEgz").checked=A.ozellikler.egzersizTakibi!==false;
   $("cIyi").value=A.normal.cva.iyi;$("cKotu").value=A.normal.cva.kotu;$("nNot").value=A.normal.not;
   $("sEnAz").value=A.enAzSurum;$("sMesaj").value=A.guncellemeMesaji;
-  $("iAcik").checked=A.istatistik.acik;$("iAdres").value=A.istatistik.adres;$("iAnahtar").value=A.istatistik.anahtar;
+  $("iAcik").checked=A.istatistik.acik;$("iAdres").value=A.istatistik.adres;$("iAnahtar").value=A.istatistik.anahtar;$("bAcik").checked=A.bildirim.acik===true;
   tablo();onizle();
 }
 function oku(){
@@ -545,6 +601,7 @@ function oku(){
   A.normal.cva={iyi:+$("cIyi").value,kotu:+$("cKotu").value};A.normal.not=$("nNot").value.trim();
   A.enAzSurum=$("sEnAz").value.trim();A.guncellemeMesaji=$("sMesaj").value.trim();
   A.istatistik={acik:$("iAcik").checked,adres:$("iAdres").value.trim().replace(/\/+$/,""),anahtar:$("iAnahtar").value.trim()};
+  A.bildirim={acik:$("bAcik").checked};
 }
 // Normal aralık tablosu: seçili sekmenin 4 yaş grubu × 3 değer
 function tablo(){

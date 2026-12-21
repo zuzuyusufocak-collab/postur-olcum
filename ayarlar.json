@@ -1,9 +1,9 @@
 {
   "duyuru": {
-    "acik": false,
-    "tur": "bilgi",
-    "baslik": "",
-    "metin": ""
+    "acik": true,
+    "tur": "uyari",
+    "baslik": "OCAK LABS",
+    "metin": "güncelleme yapınız"
   },
   "ozellikler": {
     "kifoz": true,

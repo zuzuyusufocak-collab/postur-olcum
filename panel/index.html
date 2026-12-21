@@ -89,6 +89,7 @@ table.liste th{position:sticky;top:0;background:var(--card)}
 .cihazkod{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--soft)}
 ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px}
+.gizliYazi{-webkit-text-security:disc;text-security:disc}
 </style>
 </head>
 <body>
@@ -132,7 +133,7 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
     <div><label for="kKullanici">Kullanıcı adı</label><input id="kKullanici" type="text" autocomplete="username" autocapitalize="none"></div>
     <div><label for="kSifre">Şifre</label><input id="kSifre" type="password" autocomplete="current-password"></div>
   </div>
-  <label for="kGithub">GitHub anahtarı (ayarları yayınlamak için)</label><input id="kGithub" type="password" autocomplete="off" placeholder="github_pat_…">
+  <label for="kGithub">GitHub anahtarı (ayarları yayınlamak için)</label><input id="kGithub" type="text" class="gizliYazi" name="kGithub-anahtar" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="github_pat_…">
   <details style="margin-top:8px">
     <summary class="bag">GitHub anahtarını nasıl alırım?</summary>
     <ol>
@@ -205,7 +206,7 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <p class="aciklama" id="ghDurum">Ayarları yayınlamak için kullanılan GitHub anahtarı Supabase'de gizli saklanır.</p>
   <details id="ghDegis">
     <summary class="bag">Anahtarı değiştir</summary>
-    <label for="ghYeni">Yeni GitHub anahtarı</label><input id="ghYeni" type="password" autocomplete="off" placeholder="github_pat_…">
+    <label for="ghYeni">Yeni GitHub anahtarı</label><input id="ghYeni" type="text" class="gizliYazi" name="ghYeni-anahtar" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="github_pat_…">
     <div style="margin-top:10px"><button class="ikincil" id="ghKaydetB" type="button">Anahtarı kaydet</button></div>
   </details>
 </section>
@@ -349,6 +350,7 @@ function confirmCikis(){mesaj("kayitMesaj","Kaydedilmemiş ayar değişiklikleri
 /* ===== 1b. İlk kurulum ===== */
 $("kurB").addEventListener("click",async()=>{
   const adres=$("kAdres").value.trim().replace(/\/+$/,""),anahtar=$("kAnahtar").value.trim(),k=$("kKullanici").value,p=$("kSifre").value,g=$("kGithub").value.trim();
+  if(g&&!/^(github_pat_|ghp_)/.test(g)){mesaj("kurMesaj","GitHub anahtarı github_pat_ ile başlamalı. Kutuya başka bir şey yazılmış olabilir.","hata");return}
   if(!SB_ADRES.test(adres)){mesaj("kurMesaj","Project URL https://….supabase.co biçiminde olmalı.","hata");return}
   if(!anahtar||/^sb_secret_|service_role/.test(anahtar)){mesaj("kurMesaj","Publishable key'i yapıştır (gizli/secret anahtar değil).","hata");return}
   if(!k.trim()||!p||!g){mesaj("kurMesaj","Kullanıcı adı, şifre ve GitHub anahtarı gerekli.","hata");return}
@@ -414,6 +416,7 @@ async function ayarYaz(aciklama,msgId){
 }
 $("ghKaydetB").addEventListener("click",async()=>{
   const g=$("ghYeni").value.trim();if(!g){mesaj("kayitMesaj","Önce yeni anahtarı yapıştır.","hata");return}
+  if(!/^(github_pat_|ghp_)/.test(g)){mesaj("kayitMesaj","GitHub anahtarı github_pat_ ile başlamalı.","hata");return}
   try{const r=await sb("/rest/v1/panel_gizli",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({ad:"github",deger:g})});
     if(!r.ok){mesaj("kayitMesaj","Anahtar kaydedilemedi (hata "+r.status+").","hata");return}
     ghAnahtar=g;$("ghYeni").value="";if(await ayarYukle("kayitMesaj")){doldur();kirli=false;mesaj("kayitMesaj","✓ GitHub anahtarı kaydedildi.","ok")}

@@ -1,5 +1,6 @@
 # Her değişiklikte GitHub'ın bilgisayarında Android uygulamasını (APK) derler.
 # Sonuç: Actions sekmesinde "postur-olcum-apk" adlı indirilebilir dosya.
+# İmza anahtarı: Settings → Secrets and variables → Actions → IMZA_ANAHTARI ve IMZA_SIFRESI.
 name: Android APK
 
 on:
@@ -9,14 +10,18 @@ on:
     paths-ignore: ["ayarlar.json", "panel/**"]
   workflow_dispatch:
 
+# Güvenlik: derleme işi depoya YAZAMAZ, sadece okur. Yazma izni yalnızca aşağıdaki
+# "yayinla" işinde ve sadece main dalında var.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # GitHub anahtarı derleme sırasında diskte kalmasın
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -29,20 +34,52 @@ jobs:
         run: |
           npm ci
           npm run sync
+      # Gizli anahtar GitHub Secrets'ta varsa: mağaza sürümü gibi (release) derlenir ve imzalanır.
+      # Yoksa: sadece deneme derlemesi yapılır, herkese açık APK'nın yerine KONMAZ.
       - name: APK derle
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        env:
+          IMZA_ANAHTARI: ${{ secrets.IMZA_ANAHTARI }}
+          IMZA_SIFRESI: ${{ secrets.IMZA_SIFRESI }}
+        run: |
+          if [ -n "$IMZA_ANAHTARI" ] && [ -n "$IMZA_SIFRESI" ]; then
+            echo "$IMZA_ANAHTARI" | base64 -d -i > "$RUNNER_TEMP/imza.p12"
+            IMZA_DOSYASI="$RUNNER_TEMP/imza.p12" ./gradlew assembleRelease --no-daemon
+            rm -f "$RUNNER_TEMP/imza.p12"
+            cp app/build/outputs/apk/release/app-release.apk ../postur-olcum.apk
+            echo "imzali=evet" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::IMZA_ANAHTARI / IMZA_SIFRESI gizli değerleri yok: imzasız deneme derlemesi yapıldı, yayınlanmayacak."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../postur-olcum.apk
+            echo "imzali=hayir" >> "$GITHUB_OUTPUT"
+          fi
+        id: derle
       - uses: actions/upload-artifact@v4
         with:
           name: postur-olcum-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-      # Telefondan kolayca indirilebilsin diye APK'yı "android-deneme" sürümüne de koy
+          path: postur-olcum.apk
+    outputs:
+      imzali: ${{ steps.derle.outputs.imzali }}
+
+  # Telefondan kolayca indirilebilsin diye APK'yı "android-deneme" sürümüne koy.
+  # Sadece main dalında: henüz birleşmemiş (incelenmemiş) bir dalın APK'sı herkesin indirdiği dosyanın yerine geçmesin.
+  yayinla:
+    needs: apk
+    if: github.ref == 'refs/heads/main' && needs.apk.outputs.imzali == 'evet'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: postur-olcum-apk
       - name: Deneme sürümünü güncelle
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk postur-olcum.apk
           gh release view android-deneme >/dev/null 2>&1 || \
             gh release create android-deneme --prerelease --title "Android deneme sürümü" \
-              --notes "Telefona doğrudan kurulan deneme sürümü. Her değişiklikte otomatik yenilenir."
+              --notes "Telefona doğrudan kurulan deneme sürümü. main dalındaki her değişiklikte otomatik yenilenir."
           gh release upload android-deneme postur-olcum.apk --clobber
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

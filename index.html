@@ -2,6 +2,10 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<!-- Güvenlik kuralı (CSP): sayfa sadece kendi dosyalarını, ayar dosyasını (GitHub) ve sayaç sunucusunu (Supabase) kullanabilir.
+     Başka bir siteden kod yüklenemez, veri başka bir adrese gönderilemez. Yeni bir adres gerekirse buraya eklenmeli. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://raw.githubusercontent.com https://*.supabase.co; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Postür Ölçüm</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1520,7 +1524,9 @@ $("saveB").addEventListener("click",()=>{
   {const g=planGerekli(rec,rec.cins,rec.yas);$("tamamPlan").hidden=!(g.kifoz||g.cva)}
   location.hash="tamam";
 });
-const csvHucre=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+const csvHucre=v=>{let s=String(v??"");
+  if(/^[=+@\t\r]/.test(s)||/^-(?!\d)/.test(s))s="'"+s;   // Excel'de formül olarak çalışmasın ("=..." ile başlayan not gibi)
+  return /[;"\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
 function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];
   const c=csvHucre;
   return[h.join(";"),...readAll().map(r=>[r.kod,r.tarih,r.kaynak||"",f1(r.kifoz),f1(r.lordoz),f1(r.indeks),f1(r.kifozEgri),f1(r.lordozEgri),r.cva!=null?f1(r.cva):"",r.not||"",r.noktalar.map(p=>p.join(" ")).join(" | ")].map(c).join(";"))].join("\r\n")}

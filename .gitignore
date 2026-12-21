@@ -1,2 +1,7 @@
 node_modules/
 www/
+
+# İmza anahtarı asla depoya girmesin
+*.p12
+*.jks
+*.keystore

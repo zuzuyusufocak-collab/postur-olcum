@@ -2,6 +2,24 @@
 -- Supabase'de: sol menü → SQL Editor → bu dosyanın tamamını yapıştır → "Run".
 -- Bir kez çalıştırmak yeter. Tekrar çalıştırırsan da zarar vermez.
 
+-- 0) Yönetici kontrolü: panel verisini SADECE senin eklediğin panel kullanıcısı görebilsin.
+--    Koşullar: e-posta "@ocaklabs.panel" ile bitiyor VE hesap onaylı (Supabase'de "Add user" + "Auto confirm").
+--    Biri anahtarla kendi kendine hesap açsa bile (sign up) bu ikisini birlikte sağlayamaz.
+create or replace function public.yonetici()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select coalesce((
+    select u.email like '%@ocaklabs.panel' and u.email_confirmed_at is not null
+      from auth.users u where u.id = auth.uid()
+  ), false);
+$$;
+revoke execute on function public.yonetici() from public, anon;
+grant execute on function public.yonetici() to authenticated;
+
 -- 1) Tablo: her cihaz için günde bir satır. İsim, ölçüm, kişi kodu YOK.
 create table if not exists public.acilislar (
   id        bigint generated always as identity primary key,
@@ -29,11 +47,13 @@ create policy "uygulama ekler" on public.acilislar
 -- 3) Panel için özet: sadece giriş yapmış kullanıcı (sen) görebilir.
 create or replace function public.istatistik()
 returns json
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
-  select json_build_object(
+begin
+  if not public.yonetici() then raise exception 'yetkisiz' using errcode = '42501'; end if;
+  return json_build_object(
     'toplam', (select count(distinct cihaz) from acilislar),
     'bugun',  (select count(distinct cihaz) from acilislar where gun = current_date),
     'hafta',  (select count(distinct cihaz) from acilislar where gun > current_date - 7),
@@ -47,6 +67,7 @@ as $$
     'surumler',    (select coalesce(json_agg(x), '[]') from (select coalesce(nullif(surum,''), '?') ad, count(distinct cihaz) n from acilislar where gun > current_date - 30 group by 1 order by 2 desc) x),
     'platformlar', (select coalesce(json_agg(x), '[]') from (select coalesce(nullif(platform,''), '?') ad, count(distinct cihaz) n from acilislar group by 1 order by 2 desc) x)
   );
+end
 $$;
 revoke execute on function public.istatistik() from public, anon;
 grant execute on function public.istatistik() to authenticated;
@@ -89,16 +110,18 @@ grant select on public.islemler to authenticated;                               
 drop policy if exists "uygulama islem ekler" on public.islemler;
 create policy "uygulama islem ekler" on public.islemler for insert to anon with check (true);
 drop policy if exists "panel islem okur" on public.islemler;
-create policy "panel islem okur" on public.islemler for select to authenticated using (true);
+create policy "panel islem okur" on public.islemler for select to authenticated using (public.yonetici());
 
 -- Panelin özet sayıları (son 30 gün)
 create or replace function public.islem_ozet()
 returns json
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
-  select json_build_object(
+begin
+  if not public.yonetici() then raise exception 'yetkisiz' using errcode = '42501'; end if;
+  return json_build_object(
     'bugun',  (select coalesce(json_object_agg(tur, n), '{}') from (select tur, count(*) n from islemler where zaman >= date_trunc('day', now()) group by tur) x),
     'ay',     (select coalesce(json_object_agg(tur, n), '{}') from (select tur, count(*) n from islemler where zaman > now() - interval '30 days' group by tur) x),
     'toplam', (select coalesce(json_object_agg(tur, n), '{}') from (select tur, count(*) n from islemler group by tur) x),
@@ -107,6 +130,7 @@ as $$
                         (select count(*) from islemler i where i.tur = 'olcum_kaydedildi' and i.zaman::date = g::date) as olcum
                    from generate_series(current_date - 29, current_date, interval '1 day') g) x)
   );
+end
 $$;
 revoke execute on function public.islem_ozet() from public, anon;
 grant execute on function public.islem_ozet() to authenticated;
@@ -121,7 +145,7 @@ alter table public.panel_gizli enable row level security;
 revoke all on public.panel_gizli from anon, authenticated;
 grant select, insert, update on public.panel_gizli to authenticated;
 drop policy if exists "panel gizli" on public.panel_gizli;
-create policy "panel gizli" on public.panel_gizli for all to authenticated using (true) with check (true);
+create policy "panel gizli" on public.panel_gizli for all to authenticated using (public.yonetici()) with check (public.yonetici());
 
 -- 7) Eski işlemleri silmek istersen (ör. 13 aydan eski):
 -- delete from public.islemler where zaman < now() - interval '13 months';

@@ -2,6 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<!-- Güvenlik kuralı (CSP): panel sadece GitHub API'ye ve Supabase'e bağlanabilir. Anahtar başka bir adrese gönderilemez. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; connect-src https://api.github.com https://raw.githubusercontent.com https://*.supabase.co; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin paneli · Postür Ölçüm</title>
@@ -474,7 +477,7 @@ async function olcumGetir(){
     :`<tr><td colspan="9" class="ayr">Henüz rızalı ölçüm yok. Kayıt ekranında rıza kutusu işaretlenen ölçümler burada görünür.</td></tr>`;
 }
 $("olcumCsvB").addEventListener("click",()=>{
-  const c=v=>{const s=String(v??"");return/[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s},sayi=v=>v==null?"":String(v).replace(".",",");
+  const c=v=>{let s=String(v??"");if(/^[=+@\t\r]/.test(s)||/^-(?!\d)/.test(s))s="'"+s;return/[;"\n\r]/.test(s)?`"${s.replace(/"/g,'""')}"`:s},sayi=v=>v==null?"":String(v).replace(".",",");
   const satir=[["Zaman","Kifoz","Lordoz","CVA","Kifoz indeksi","Cinsiyet","Yaş grubu","Yöntem","Cihaz"].join(";"),
     ...olcumler.map(x=>[new Date(x.zaman).toLocaleString("tr-TR"),sayi(x.kifoz),sayi(x.lordoz),sayi(x.cva),sayi(x.indeks),x.cins||"",x.yas||"",String(x.ayrinti||"").split(" · ")[0],kisaCihaz(x.cihaz)].map(c).join(";"))];
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+satir.join("\r\n")],{type:"text/csv"}));
@@ -504,7 +507,7 @@ function genelCiz(S,O){
   $("sonIslemler").innerHTML=islemler.length?`<div class="tablo-kutu"><table class="liste"><tbody>${islemler.slice(0,8).map(islemSatir).join("")}</tbody></table></div>`:`<p class="aciklama">Henüz işlem yok.</p>`;
 }
 function cihazCiz(S){
-  const liste=(baslik,a)=>{a=a||[];const m=Math.max(1,...a.map(x=>x.n));
+  const liste=(baslik,a)=>{a=(Array.isArray(a)?a:[]).map(x=>({ad:x.ad,n:Number(x.n)||0}));const m=Math.max(1,...a.map(x=>x.n));
     return`<div><h3>${baslik}</h3>${a.length?a.map(x=>`<div class="bar"><span>${esc(x.ad)}</span><b>${x.n}</b><i style="--w:${(x.n/m*100).toFixed(1)}%"></i></div>`).join(""):`<p class="aciklama">Henüz veri yok</p>`}</div>`};
   $("listeler").innerHTML=liste("Telefon modelleri",S.modeller)+liste("İşletim sistemi",S.sistemler)+liste("Uygulama sürümü (30 gün)",S.surumler)+liste("Nereden açılıyor",(S.platformlar||[]).map(x=>({ad:{android:"Android uygulaması",ios:"iPhone uygulaması",web:"Tarayıcı"}[x.ad]||x.ad,n:x.n})));
 }

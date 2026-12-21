@@ -1,0 +1,4 @@
+# Supabase CLI ile dağıtım için: fonksiyon yetkiyi kendisi denetliyor (public.yonetici()),
+# bu yüzden Supabase'in ayrıca JWT doğrulaması kapalı.
+[functions.bildirim-gonder]
+verify_jwt = false

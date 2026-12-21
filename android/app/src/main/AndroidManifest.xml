@@ -29,6 +29,10 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Bildirimler (Firebase): küçük beyaz simge ve varsayılan kanal -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_bildirim" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="genel" />
     </application>
 
     <!-- Permissions -->
@@ -36,5 +40,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Canlı ölçüm için kamera izni -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

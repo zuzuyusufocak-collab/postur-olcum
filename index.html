@@ -671,6 +671,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
       <button type="button" id="menuGiz"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Gizlilik<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <button type="button" id="menuSes" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Açılış sesi<span class="ar" id="sesDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
       <button type="button" id="menuIstat" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>İsimsiz kullanım sayımı<span class="ar" id="istatDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
+      <button type="button" id="menuBildirim" aria-pressed="true" hidden><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Bildirimler<span class="ar" id="bildirimDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
     </div>
     <div class="card sec small" id="menuBilgi" style="white-space:pre-line" hidden></div>
     <div class="sec kur" id="kur">
@@ -1348,7 +1349,7 @@ $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$
 // Menü
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
   menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
-  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Ayrıca hangi işlemlerin yapıldığı (uygulama açıldı, ölçüm kaydedildi, egzersiz planı başlatıldı/bırakıldı, egzersiz günü tamamlandı, CSV paylaşıldı, hata) saatiyle birlikte gönderilir. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak hepsini kapatabilirsiniz.\n\nÖLÇÜM DEĞERLERİ (AÇIK RIZA): Kayıt ekranındaki kutu işaretlenirse o ölçümün açı değerleri (kifoz, lordoz, baş-boyun açısı, kifoz indeksi), cinsiyet ve yaş grubu da gönderilir. Kişi kodu, isim, not ve kamera görüntüsü gönderilmez. Bu bilgi sağlık verisi sayılır; kutu yalnızca ölçülen kişi açıkça onay verdiyse işaretlenmelidir. Amaç: uygulamanın ölçüm doğruluğunu ve kullanımını değerlendirmek. Veri sorumlusu: Ocak Labs. Veriler Supabase (AB, İrlanda) sunucularında saklanır, 13 ay sonra silinir. Kişi, rızasını geri çekmek ve verilerinin silinmesini istemek için uygulama sahibine başvurabilir; kayıt kişi koduyla eşleşmediği için silme talebinde ölçüm tarihi ve saati belirtilmelidir.\n\nEGZERSİZ TAKİBİ: Egzersiz takibi (işaretler, ağrı puanı, notlar) sadece bu telefonda tutulur ve hiçbir yere gönderilmez."};
+  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Ayrıca hangi işlemlerin yapıldığı (uygulama açıldı, ölçüm kaydedildi, egzersiz planı başlatıldı/bırakıldı, egzersiz günü tamamlandı, CSV paylaşıldı, hata) saatiyle birlikte gönderilir. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak hepsini kapatabilirsiniz.\n\nÖLÇÜM DEĞERLERİ (AÇIK RIZA): Kayıt ekranındaki kutu işaretlenirse o ölçümün açı değerleri (kifoz, lordoz, baş-boyun açısı, kifoz indeksi), cinsiyet ve yaş grubu da gönderilir. Kişi kodu, isim, not ve kamera görüntüsü gönderilmez. Bu bilgi sağlık verisi sayılır; kutu yalnızca ölçülen kişi açıkça onay verdiyse işaretlenmelidir. Amaç: uygulamanın ölçüm doğruluğunu ve kullanımını değerlendirmek. Veri sorumlusu: Ocak Labs. Veriler Supabase (AB, İrlanda) sunucularında saklanır, 13 ay sonra silinir. Kişi, rızasını geri çekmek ve verilerinin silinmesini istemek için uygulama sahibine başvurabilir; kayıt kişi koduyla eşleşmediği için silme talebinde ölçüm tarihi ve saati belirtilmelidir.\n\nBİLDİRİMLER: Bildirimler açıksa telefon, Google Firebase'den aldığı bir bildirim adresini (token) rastgele cihaz koduyla birlikte gönderir. Bu adres yalnızca duyuru göndermek için kullanılır, kişiyi göstermez. Menüdeki \"Bildirimler\" satırından kapatınca adres silinir.\n\nEGZERSİZ TAKİBİ: Egzersiz takibi (işaretler, ağrı puanı, notlar) sadece bu telefonda tutulur ve hiçbir yere gönderilmez."};
 for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]+(id==="menuKaynak"&&kaynakNotu?"\n\nGÜNCELLEME: "+kaynakNotu:"")});
 
 /* ===== 7. Uzaktan ayarlar (yönetim paneli) ===== */
@@ -1403,6 +1404,7 @@ try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){} 
   sayimGonder();rizaGoster();
   if(!sessionStorage.getItem("acilisBildirildi")){sessionStorage.setItem("acilisBildirildi","1");islem("acilis")}  // uygulama her açılışta bir kez
   islemGonder();                                                                       // sırada bekleyen varsa gönder
+  bildirimBaslat(false);                                                               // bildirim izni ve kaydı (bkz. 8c)
 });                                                         // ardından günlük sayım (bkz. 8)
 
 /* ===== 8. İsimsiz kullanım sayımı ===== */
@@ -1478,6 +1480,46 @@ function cihazKodu(){let kod=localStorage.getItem("cihazKodu");
   if(!kod){kod=crypto.randomUUID?crypto.randomUUID():"00000000-0000-4000-8000-"+String(Date.now()).padStart(12,"0").slice(-12);localStorage.setItem("cihazKodu",kod)}return kod}
 addEventListener("error",e=>islem("hata",`${e.message||"hata"} (${String(e.filename||"").split("/").pop()}:${e.lineno||0})`));
 addEventListener("online",()=>islemGonder());
+
+/* ===== 8c. Bildirimler (Firebase) ===== */
+// Panelden gönderilen duyurular telefonun bildirim çubuğuna gelir (uygulama kapalıyken de).
+// Telefon Firebase'den bir "bildirim adresi" (token) alır ve Supabase'e cihaz koduyla kaydeder.
+// Token kişiyi göstermez, sadece bu telefona bildirim ulaştırır. Kullanıcı menüden kapatabilir.
+// Panelden açılmadıkça (ayarlar.json → bildirim.acik) hiçbir şey yapılmaz ve izin sorulmaz.
+const PushP=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+const bildirimAcik=()=>localStorage.getItem("bildirimKapali")!=="1";
+function bildirimAyari(){try{const A=JSON.parse(localStorage.getItem("uzakAyar")||"null");return !!(A&&A.bildirim&&A.bildirim.acik===true)}catch(e){return false}}
+function bildirimDugme(){$("menuBildirim").hidden=!(PushP&&bildirimAyari());const a=bildirimAcik();
+  $("menuBildirim").setAttribute("aria-pressed",a);$("bildirimDurum").textContent=a?"Açık":"Kapalı"}
+async function bildirimRpc(ad,govde){const I=sayacAyari();if(!I)return;
+  try{await fetch(I.adres+"/rest/v1/rpc/"+ad,{method:"POST",headers:{apikey:I.anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)})}catch(e){}}
+let bildirimHazir=false;
+async function bildirimBaslat(kullaniciIstedi){
+  bildirimDugme();
+  if(!PushP||!bildirimAyari()||!bildirimAcik()||!sayacAyari())return;
+  try{
+    if(!bildirimHazir){bildirimHazir=true;
+      PushP.addListener("registration",t=>{localStorage.setItem("bildirimToken","1");                     // token'ın kendisini saklamaya gerek yok
+        bildirimRpc("bildirim_kayit",{p_cihaz:cihazKodu(),p_token:t.value,p_surum:APP_SURUM})});
+      PushP.addListener("registrationError",e=>islem("hata","bildirim kaydı: "+String(e&&e.error||"").slice(0,80)));
+      PushP.addListener("pushNotificationActionPerformed",a=>{                                          // bildirime dokununca ilgili ekranı aç
+        const e=a&&a.notification&&a.notification.data&&a.notification.data.ekran;if(["olc","kayit","takip"].includes(e))location.hash=e});
+      await PushP.createChannel({id:"genel",name:"Duyurular",description:"Ocak Labs duyuruları",importance:4,visibility:1}).catch(()=>{});
+    }
+    let p=await PushP.checkPermissions();
+    if(p.receive!=="granted"&&p.receive!=="denied"){                                                   // henüz sorulmadıysa
+      if(localStorage.getItem("bildirimSoruldu")&&!kullaniciIstedi)return;                            // bir kez sor, ısrar etme
+      localStorage.setItem("bildirimSoruldu","1");p=await PushP.requestPermissions();
+    }
+    if(p.receive!=="granted"){if(kullaniciIstedi){$("menuBilgi").hidden=false;$("menuBilgi").textContent="Bildirim izni kapalı. Açmak için telefonun Ayarlar → Uygulamalar → Postür Ölçüm → Bildirimler bölümüne gidin."}return}
+    await PushP.register();                                                                             // Firebase'den token iste → "registration"
+  }catch(e){}
+}
+$("menuBildirim").addEventListener("click",async()=>{
+  if(bildirimAcik()){localStorage.setItem("bildirimKapali","1");bildirimDugme();                    // kapat: kaydı sil
+    try{await PushP.unregister()}catch(e){}bildirimRpc("bildirim_sil",{p_cihaz:cihazKodu()});localStorage.removeItem("bildirimToken")}
+  else{localStorage.removeItem("bildirimKapali");bildirimDugme();bildirimBaslat(true)}
+});
 
 /* ===== 7. Kayıtlar ===== */
 function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}

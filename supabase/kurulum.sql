@@ -158,3 +158,53 @@ select cron.schedule('eski-kayitlari-sil', '0 3 * * *', $$
   delete from public.acilislar where gun  < current_date - interval '13 months';
   delete from public.islemler  where zaman < now()        - interval '13 months';
 $$);
+
+-- 9) Bildirimler (Firebase): telefonların bildirim adresleri + gönderilen bildirimlerin geçmişi
+--    Telefon kendi kaydını sadece aşağıdaki iki fonksiyonla ekler/siler; tabloyu kimse doğrudan okuyamaz.
+--    Göndermeyi "bildirim-gonder" Edge Function'ı yapar (supabase/functions/bildirim-gonder).
+create table if not exists public.bildirim_cihazlar (
+  cihaz  text primary key check (length(cihaz) between 8 and 64),
+  token  text not null check (length(token) between 20 and 4096),
+  surum  text not null default '' check (length(surum) <= 20),
+  guncel timestamptz not null default now()
+);
+alter table public.bildirim_cihazlar enable row level security;
+revoke all on public.bildirim_cihazlar from anon, authenticated;
+
+create or replace function public.bildirim_kayit(p_cihaz text, p_token text, p_surum text default '')
+returns void language sql security definer set search_path = public as $$
+  insert into public.bildirim_cihazlar (cihaz, token, surum, guncel)
+  values (p_cihaz, p_token, coalesce(left(p_surum, 20), ''), now())
+  on conflict (cihaz) do update set token = excluded.token, surum = excluded.surum, guncel = now();
+$$;
+create or replace function public.bildirim_sil(p_cihaz text)
+returns void language sql security definer set search_path = public as $$
+  delete from public.bildirim_cihazlar where cihaz = p_cihaz;
+$$;
+revoke execute on function public.bildirim_kayit(text, text, text) from public;
+revoke execute on function public.bildirim_sil(text) from public;
+grant execute on function public.bildirim_kayit(text, text, text) to anon, authenticated;
+grant execute on function public.bildirim_sil(text) to anon, authenticated;
+
+create table if not exists public.bildirimler (
+  id         bigint generated always as identity primary key,
+  zaman      timestamptz not null default now(),
+  baslik     text not null check (length(baslik) between 1 and 80),
+  metin      text not null check (length(metin) between 1 and 300),
+  ekran      text not null default '' check (length(ekran) <= 30),
+  gonderilen int not null default 0,
+  basarisiz  int not null default 0
+);
+alter table public.bildirimler enable row level security;
+revoke all on public.bildirimler from anon, authenticated;
+grant select on public.bildirimler to authenticated;
+drop policy if exists "bildirim gecmisi" on public.bildirimler;
+create policy "bildirim gecmisi" on public.bildirimler for select to authenticated using (public.yonetici());
+
+-- Panel için: kaç telefon bildirim alabiliyor?
+create or replace function public.bildirim_sayisi()
+returns int language sql stable security definer set search_path = public as $$
+  select case when public.yonetici() then (select count(*)::int from public.bildirim_cihazlar) else null end;
+$$;
+revoke execute on function public.bildirim_sayisi() from public, anon;
+grant execute on function public.bildirim_sayisi() to authenticated;

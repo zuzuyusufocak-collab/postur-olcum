@@ -11,6 +11,12 @@
     "SystemBars": {
       "insetsHandling": "css",
       "style": "DARK"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "alert",
+        "sound"
+      ]
     }
   }
 }

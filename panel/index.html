@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Yönetim paneli · Postür Ölçüm</title>
+<title>Admin paneli · Postür Ölçüm</title>
 <link rel="icon" href="../icons/icon-192.png">
 <style>
 /* ===== Yazı tipi ve renkler: uygulamayla aynı (gece mavisi + şampanya altını) ===== */
@@ -68,66 +68,146 @@ td input.hata{border-color:var(--bad);background:#fbecec}
 .bar i{grid-column:1/-1;height:6px;border-radius:4px;background:var(--goldSoft);overflow:hidden}
 .bar i::before{content:"";display:block;height:100%;width:var(--w);background:var(--gold);border-radius:4px}
 .bar b{font-variant-numeric:tabular-nums}
+.ust{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kim{display:flex;align-items:center;gap:10px;color:var(--gold2);font-weight:700}
+.kucuk{padding:7px 14px;font-size:13.5px}
+.giris{max-width:420px;margin-left:auto;margin-right:auto}
+.sekmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.sekmeler button{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0f1d330f;padding:9px 18px}
+.sekmeler button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:0 0 0 2px var(--gold) inset}
+.baslik{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.altbaslik{font-size:14px;margin:22px 0 0}
+.tablo-kutu{overflow-x:auto;margin-top:12px}
+table.liste th,table.liste td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.liste td.ayr{white-space:normal;min-width:160px;color:var(--soft)}
+table.liste th{position:sticky;top:0;background:var(--card)}
+.etiket{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--goldSoft);color:var(--goldInk)}
+.etiket.olcum_kaydedildi{background:#e6f2ec;color:var(--ok)}.etiket.hata{background:#fbecec;color:var(--bad)}.etiket.acilis{background:#eef1f6;color:#3b4a66}
+.cihazkod{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--soft)}
 ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
 code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <small>Ocak Labs</small>
-  <h1>Yönetim paneli</h1>
-  <p>Postür Ölçüm uygulamasının ayarları. Kaydettiğin değişiklikler birkaç dakika içinde tüm telefonlara ulaşır.</p>
+<header><div class="wrap ust">
+  <div>
+    <small>Ocak Labs</small>
+    <h1>Admin paneli</h1>
+    <p>Postür Ölçüm uygulamasının yönetimi: kullanım, işlemler, ölçümler ve ayarlar.</p>
+  </div>
+  <div class="kim" id="kim" hidden><span id="kimAd"></span><button class="ikincil kucuk" id="cikisB" type="button">Çıkış</button></div>
 </div></header>
 
 <main class="wrap">
 
-<!-- ===== 1. Giriş: GitHub anahtarı ===== -->
-<section class="card" id="giris">
+<!-- ===== 1. Giriş: kullanıcı adı + şifre ===== -->
+<section class="card giris" id="giris" hidden>
   <h2>Giriş</h2>
-  <p class="aciklama">Panel, ayarları GitHub'daki <code>ayarlar.json</code> dosyasına yazar. Bunun için sadece bu depoya izinli bir GitHub anahtarı (token) gerekir. Anahtar yalnızca bu bilgisayarda saklanır.</p>
-  <details>
-    <summary class="bag">Anahtarı nasıl alırım?</summary>
-    <ol>
-      <li><a class="bag" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu bağlantıyı</a> aç (GitHub'a giriş yapmış ol).</li>
-      <li><b>Token name</b>: "Postür paneli". <b>Expiration</b>: 90 gün.</li>
-      <li><b>Repository access</b>: "Only select repositories" seç, listeden <code>postur-olcum</code>'u seç.</li>
-      <li><b>Permissions</b> → <b>Contents</b>: "Read and write" yap.</li>
-      <li>En alttaki <b>Generate token</b> düğmesine bas, çıkan <code>github_pat_…</code> ile başlayan yazıyı kopyalayıp aşağıya yapıştır.</li>
-    </ol>
-  </details>
-  <label for="anahtar">GitHub anahtarı</label>
-  <input id="anahtar" type="password" autocomplete="off" placeholder="github_pat_…">
-  <div class="alt" style="position:static;padding:14px 0 0;background:none">
-    <button class="ana" id="girB" type="button">Giriş yap</button>
-  </div>
+  <p class="aciklama">Kullanıcı adın ve şifrenle gir.</p>
+  <form id="girisForm">
+    <label for="gKullanici">Kullanıcı adı</label>
+    <input id="gKullanici" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="gSifre">Şifre</label>
+    <input id="gSifre" type="password" autocomplete="current-password">
+    <div style="margin-top:16px"><button class="ana" id="girB" type="submit">Giriş yap</button></div>
+  </form>
   <div id="girisMesaj"></div>
 </section>
 
-<!-- ===== 2. Ayarlar formu (giriş yapınca görünür) ===== -->
-<div id="form" hidden>
-
-<section class="card" id="istatKart">
-  <h2>Kullanım</h2>
-  <p class="aciklama" id="istatAcik">Uygulamayı kaç cihazın kullandığı ve hangi telefonlar olduğu. Kişiler ve ölçümler burada yoktur.</p>
-  <div id="istatKurulu" hidden>
-    <div id="sbGiris">
-      <div class="satir">
-        <div><label for="sbEposta">Supabase e-postan</label><input id="sbEposta" type="text" autocomplete="username"></div>
-        <div><label for="sbSifre">Şifre</label><input id="sbSifre" type="password" autocomplete="current-password"></div>
-      </div>
-      <div style="margin-top:12px"><button class="ana" id="sbGirB" type="button">Sayıları göster</button></div>
-    </div>
-    <div id="istatIcerik" hidden>
-      <div class="sayilar" id="sayilar"></div>
-      <div class="grafik" id="grafik"></div>
-      <div class="listeler" id="listeler"></div>
-      <div style="margin-top:14px;display:flex;gap:10px"><button class="ikincil" id="istatYenileB" type="button">Yenile</button><button class="ikincil" id="sbCikisB" type="button">Supabase'den çıkış</button></div>
-    </div>
+<!-- ===== 1b. İlk kurulum (Supabase bağlantısı henüz yoksa, bir kez) ===== -->
+<section class="card" id="kurulum" hidden>
+  <h2>İlk kurulum</h2>
+  <p class="aciklama">Panel henüz Supabase'e bağlı değil. Bu bilgileri bir kez gir; sonra sadece kullanıcı adı ve şifreyle girersin.</p>
+  <ol class="aciklama" style="margin-top:0">
+    <li>Supabase'de projeyi aç, <b>SQL Editor</b>'da <code>supabase/kurulum.sql</code> dosyasını çalıştır.</li>
+    <li><b>Authentication → Users → Add user</b>: e-posta olarak <code>kullaniciadin@ocaklabs.panel</code> yaz (ör. <code>yusuf@ocaklabs.panel</code>), şifreni belirle, "Auto confirm" açık olsun.</li>
+    <li><b>Authentication → Sign In / Providers</b>: "Allow new users to sign up" kapalı olsun.</li>
+  </ol>
+  <label for="kAdres">Supabase Project URL</label><input id="kAdres" type="text" placeholder="https://abcdefgh.supabase.co">
+  <label for="kAnahtar">Publishable key</label><input id="kAnahtar" type="text" placeholder="sb_publishable_…">
+  <div class="satir">
+    <div><label for="kKullanici">Kullanıcı adı</label><input id="kKullanici" type="text" autocomplete="username" autocapitalize="none"></div>
+    <div><label for="kSifre">Şifre</label><input id="kSifre" type="password" autocomplete="current-password"></div>
   </div>
-  <div id="istatMesaj"></div>
+  <label for="kGithub">GitHub anahtarı (ayarları yayınlamak için)</label><input id="kGithub" type="password" autocomplete="off" placeholder="github_pat_…">
+  <details style="margin-top:8px">
+    <summary class="bag">GitHub anahtarını nasıl alırım?</summary>
+    <ol>
+      <li><a class="bag" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Bu bağlantıyı</a> aç (GitHub'a giriş yapmış ol).</li>
+      <li><b>Token name</b>: "Postür paneli". <b>Expiration</b>: 1 yıl.</li>
+      <li><b>Repository access</b>: "Only select repositories" → <code>postur-olcum</code>.</li>
+      <li><b>Permissions</b> → <b>Contents</b>: "Read and write".</li>
+      <li><b>Generate token</b>'a bas, <code>github_pat_…</code> yazısını kopyalayıp buraya yapıştır.</li>
+    </ol>
+  </details>
+  <div style="margin-top:16px"><button class="ana" id="kurB" type="button">Kur ve giriş yap</button></div>
+  <div id="kurMesaj"></div>
 </section>
 
-<section class="card">
+<!-- ===== 2. Panel (giriş yapınca) ===== -->
+<div id="form" hidden>
+
+<nav class="sekmeler" id="sekmeler" aria-label="Panel bölümleri">
+  <button type="button" data-s="genel" aria-pressed="true">Genel bakış</button>
+  <button type="button" data-s="islem">İşlemler</button>
+  <button type="button" data-s="olcum">Ölçümler</button>
+  <button type="button" data-s="cihaz">Cihazlar</button>
+  <button type="button" data-s="ayar">Ayarlar</button>
+</nav>
+
+<!-- Genel bakış -->
+<section class="card" data-sekme="genel">
+  <div class="baslik"><h2>Genel bakış</h2><button class="ikincil kucuk" type="button" data-yenile>Yenile</button></div>
+  <p class="aciklama">Kişi kodları, isimler ve notlar burada yoktur.</p>
+  <div class="sayilar" id="sayilar"></div>
+  <h3 class="altbaslik">Günlük kullanan cihaz (son 30 gün)</h3>
+  <div class="grafik" id="grafik"></div>
+  <h3 class="altbaslik">Günlük kaydedilen ölçüm (son 30 gün)</h3>
+  <div class="grafik" id="grafikOlcum"></div>
+  <h3 class="altbaslik">Son işlemler</h3>
+  <div id="sonIslemler"></div>
+</section>
+
+<!-- İşlem kaydı -->
+<section class="card" data-sekme="islem" hidden>
+  <div class="baslik"><h2>İşlem kaydı</h2><button class="ikincil kucuk" type="button" data-yenile>Yenile</button></div>
+  <p class="aciklama">Uygulamada yapılan her işlem, en yenisi üstte. Cihaz, telefona özel rastgele koddur (kişiyi göstermez).</p>
+  <div class="satir" style="align-items:flex-end">
+    <div style="flex:0 1 240px"><label for="fTur">İşlem türü</label><select id="fTur"><option value="">Hepsi</option></select></div>
+    <div style="flex:0 1 200px"><label for="fCihaz">Cihaz</label><select id="fCihaz"><option value="">Hepsi</option></select></div>
+  </div>
+  <div class="tablo-kutu"><table class="liste"><thead><tr><th>Zaman</th><th>İşlem</th><th>Ayrıntı</th><th>Cihaz</th><th>Sürüm</th></tr></thead><tbody id="islemTablo"></tbody></table></div>
+  <div style="margin-top:12px"><button class="ikincil" id="dahaB" type="button" hidden>Daha eskileri göster</button></div>
+</section>
+
+<!-- Ölçümler (rızalı) -->
+<section class="card" data-sekme="olcum" hidden>
+  <div class="baslik"><h2>Ölçüm değerleri</h2><button class="ikincil kucuk" type="button" data-yenile>Yenile</button></div>
+  <p class="aciklama">Sadece ölçülen kişinin açık rıza verdiği ölçümler. Kişi kodu ve isim yoktur; cinsiyet ve yaş grubu vardır.</p>
+  <div class="sayilar" id="olcumOzet"></div>
+  <div class="tablo-kutu" style="margin-top:14px"><table class="liste"><thead><tr><th>Zaman</th><th>Kifoz</th><th>Lordoz</th><th>CVA</th><th>İndeks</th><th>Cinsiyet</th><th>Yaş</th><th>Yöntem</th><th>Cihaz</th></tr></thead><tbody id="olcumTablo"></tbody></table></div>
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="ikincil" id="olcumCsvB" type="button">CSV indir</button></div>
+</section>
+
+<!-- Cihazlar -->
+<section class="card" data-sekme="cihaz" hidden>
+  <div class="baslik"><h2>Cihazlar</h2><button class="ikincil kucuk" type="button" data-yenile>Yenile</button></div>
+  <p class="aciklama">Uygulamanın hangi telefonlarda ve sürümlerde kullanıldığı.</p>
+  <div class="listeler" id="listeler"></div>
+</section>
+
+<!-- Ayarlar -->
+<section class="card" data-sekme="ayar" hidden>
+  <h2>GitHub bağlantısı</h2>
+  <p class="aciklama" id="ghDurum">Ayarları yayınlamak için kullanılan GitHub anahtarı Supabase'de gizli saklanır.</p>
+  <details id="ghDegis">
+    <summary class="bag">Anahtarı değiştir</summary>
+    <label for="ghYeni">Yeni GitHub anahtarı</label><input id="ghYeni" type="password" autocomplete="off" placeholder="github_pat_…">
+    <div style="margin-top:10px"><button class="ikincil" id="ghKaydetB" type="button">Anahtarı kaydet</button></div>
+  </details>
+</section>
+
+<section class="card" data-sekme="ayar">
   <h2>Duyuru</h2>
   <p class="aciklama">Uygulamanın ana sayfasının en üstünde görünen kutu. Örnek: "Cuma günü sınıfta toplu ölçüm yapacağız."</p>
   <label class="anahtar"><input type="checkbox" id="dAcik"><span>Duyuruyu göster</span></label>
@@ -140,7 +220,7 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <div class="duyuru" id="onizle"><b id="oB"></b><span id="oM"></span></div>
 </section>
 
-<section class="card">
+<section class="card" data-sekme="ayar">
   <h2>Ana sayfadaki ölçümler</h2>
   <p class="aciklama">Kapattığın ölçüm kartı ana sayfada görünmez.</p>
   <label class="anahtar"><input type="checkbox" id="oKifoz"><span>Kifoz</span></label>
@@ -150,7 +230,7 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <label class="anahtar"><input type="checkbox" id="oEgz"><span>Egzersiz takibi<small>"Bu planı başlat" düğmesi, ana sayfadaki "Bugünün egzersizleri" kartı ve menü satırı. Kapatırsan telefonlardaki takip verisi silinmez, sadece gizlenir.</small></span></label>
 </section>
 
-<section class="card">
+<section class="card" data-sekme="ayar">
   <h2>Normal aralıklar</h2>
   <p class="aciklama">Uygulamanın "normal / sınırda / yüksek" yorumunda kullandığı sınırlar (derece). Her satırda alt sınır &lt; ortanca &lt; üst sınır olmalı.</p>
   <div class="sekme" id="sekme">
@@ -168,29 +248,29 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <textarea id="nNot" maxlength="600"></textarea>
 </section>
 
-<section class="card">
-  <h2>Kullanım sayacı bağlantısı</h2>
-  <p class="aciklama">Supabase projenin bilgileri. Supabase'de <b>Project Settings → API Keys</b> sayfasından alırsın. Açıkken uygulama günde bir kez isimsiz sayım gönderir; kullanıcı menüden kapatabilir.</p>
-  <label class="anahtar"><input type="checkbox" id="iAcik"><span>Sayacı aç</span></label>
+<section class="card" data-sekme="ayar">
+  <h2>Veri toplama (Supabase)</h2>
+  <p class="aciklama">Supabase projenin bilgileri (Supabase → <b>Project Settings → API Keys</b>). Açıkken uygulama isimsiz sayım ve işlem kaydı gönderir; ölçüm değerleri sadece ölçülen kişi açık rıza verdiyse gelir. Kullanıcı menüden hepsini kapatabilir. Kapatırsan panele giriş yine çalışır, sadece yeni veri gelmez.</p>
+  <label class="anahtar"><input type="checkbox" id="iAcik"><span>Uygulamadan veri toplamayı aç</span></label>
   <label for="iAdres">Project URL</label><input id="iAdres" type="text" placeholder="https://abcdefgh.supabase.co">
   <label for="iAnahtar">Publishable key (ya da "anon public" key)</label><input id="iAnahtar" type="text" placeholder="sb_publishable_…">
 </section>
 
-<section class="card">
+<section class="card" data-sekme="ayar">
   <h2>Sürüm uyarısı</h2>
-  <p class="aciklama">Telefonundaki uygulama bu sürümden eskiyse ana sayfada "Yeni sürüm var" kutusu çıkar. Boş bırakırsan uyarı çıkmaz. Şu anki sürüm: <b>0.5</b>.</p>
+  <p class="aciklama">Telefonundaki uygulama bu sürümden eskiyse ana sayfada "Yeni sürüm var" kutusu çıkar. Boş bırakırsan uyarı çıkmaz. </p>
   <div class="satir">
     <div style="flex:0 1 160px"><label for="sEnAz">En düşük sürüm</label><input id="sEnAz" type="text" maxlength="10" placeholder="ör. 0.6"></div>
     <div><label for="sMesaj">Mesaj</label><input id="sMesaj" type="text" maxlength="300" placeholder="ör. Yeni APK'yı WhatsApp grubundan indirin."></div>
   </div>
 </section>
 
-<div class="alt">
+<div class="alt" data-sekme="ayar" hidden>
   <button class="ana" id="kaydetB" type="button">Kaydet ve yayınla</button>
   <button class="ikincil" id="varsayilanB" type="button">Başlangıç değerlerine dön</button>
-  <button class="ikincil" id="cikisB" type="button">Çıkış</button>
   <div id="kayitMesaj" style="flex-basis:100%"></div>
 </div>
+<div id="istatMesaj"></div>
 </div>
 </main>
 
@@ -215,31 +295,228 @@ const VARSAYILAN={
 };
 const $=i=>document.getElementById(i);
 const kopya=o=>JSON.parse(JSON.stringify(o));
-let A=kopya(VARSAYILAN),sha=null,anahtar=localStorage.getItem("panelAnahtar")||"",kirli=false;
-let sk={k:"kifoz",c:"E"};   // tabloda hangi sekme açık
-
+let A=kopya(VARSAYILAN),sha=null,ghAnahtar="",kirli=false;
+let sk={k:"kifoz",c:"E"};   // normal aralık tablosunda hangi sekme açık
 function mesaj(id,t,tur){$(id).innerHTML=t?`<div class="mesaj ${tur}"></div>`:"";if(t)$(id).firstChild.textContent=t}
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));  // telefondan gelen yazılar HTML olarak çalışmasın
 
-/* ===== GitHub ile konuşma ===== */
+/* ===== 1. Giriş: kullanıcı adı + şifre (Supabase Auth) ===== */
+// Şifre bu sayfada saklanmaz; Supabase doğrular ve 1 saatlik bir oturum anahtarı verir (süresi dolunca kendiliğinden yenilenir).
+// Kullanıcı adı Supabase'de "kullaniciadi@ocaklabs.panel" e-postası olarak durur.
+const ALAN="ocaklabs.panel",SB_ADRES=/^https:\/\/[a-z0-9-]+\.supabase\.co$/;
+const kullaniciEposta=k=>(k=k.trim().toLowerCase()).includes("@")?k:`${k}@${ALAN}`;
+let SB=null;                                                          // {adres, anahtar}: herkese açık ayar dosyasından
+let oturum=JSON.parse(localStorage.getItem("sbOturum")||"null");    // {access_token, refresh_token, bitis, kullanici}
+async function sbGiris(govde,tur,hedef=SB){
+  const r=await fetch(`${hedef.adres}/auth/v1/token?grant_type=${tur}`,{method:"POST",headers:{apikey:hedef.anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)});
+  if(!r.ok)return false;const j=await r.json();
+  oturum={access_token:j.access_token,refresh_token:j.refresh_token,bitis:Date.now()+(j.expires_in||3600)*1000-60000,
+    kullanici:(j.user&&j.user.email||"").replace("@"+ALAN,"")||(oturum&&oturum.kullanici)||""};
+  localStorage.setItem("sbOturum",JSON.stringify(oturum));return true;
+}
+async function sb(yol,secenek={}){                                    // Supabase'e oturumla istek
+  if(!oturum)throw new Error("oturum yok");
+  if(oturum.bitis<Date.now()&&!(await sbGiris({refresh_token:oturum.refresh_token},"refresh_token"))){cikis("Oturum süresi doldu, tekrar giriş yap.");throw new Error("oturum bitti")}
+  const r=await fetch(SB.adres+yol,{...secenek,headers:{apikey:SB.anahtar,Authorization:"Bearer "+oturum.access_token,"Content-Type":"application/json",...(secenek.headers||{})}});
+  if(r.status===401){cikis("Oturum geçersiz, tekrar giriş yap.");throw new Error("401")}
+  return r;
+}
+function cikis(not){oturum=null;localStorage.removeItem("sbOturum");ghAnahtar="";
+  $("form").hidden=true;$("kim").hidden=true;$("giris").hidden=false;if(not)mesaj("girisMesaj",not,"bilgi")}
+
+// Supabase adresini herkese açık ayar dosyasından öğren (gizli değildir; uygulama da aynısını kullanır)
+async function baglantiBul(){
+  try{const r=await fetch(`https://raw.githubusercontent.com/${DEPO}/${DAL}/${DOSYA}?t=${Date.now()}`,{cache:"no-store"});
+    if(r.ok){const j=await r.json(),I=j.istatistik||{};if(SB_ADRES.test(I.adres||"")&&I.anahtar)return{adres:I.adres,anahtar:I.anahtar}}}catch(e){}
+  try{const y=JSON.parse(localStorage.getItem("sbBaglanti")||"null");if(y&&SB_ADRES.test(y.adres))return y}catch(e){}
+  return null;
+}
+$("girisForm").addEventListener("submit",async e=>{
+  e.preventDefault();const k=$("gKullanici").value,p=$("gSifre").value;
+  if(!k.trim()||!p){mesaj("girisMesaj","Kullanıcı adı ve şifreyi yaz.","hata");return}
+  $("girB").disabled=true;mesaj("girisMesaj","Giriş yapılıyor…","bilgi");
+  try{if(await sbGiris({email:kullaniciEposta(k),password:p},"password")){$("gSifre").value="";mesaj("girisMesaj","");await panelAc()}
+      else mesaj("girisMesaj","Kullanıcı adı ya da şifre yanlış.","hata")}
+  catch(err){mesaj("girisMesaj","Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.","hata")}
+  $("girB").disabled=false;
+});
+$("cikisB").addEventListener("click",()=>{if(kirli&&!confirmCikis())return;kirli=false;cikis()});
+function confirmCikis(){mesaj("kayitMesaj","Kaydedilmemiş ayar değişikliklerin var. Önce \"Kaydet ve yayınla\"ya bas ya da tekrar \"Çıkış\"a dokun.","hata");kirli=false;return false}
+
+/* ===== 1b. İlk kurulum ===== */
+$("kurB").addEventListener("click",async()=>{
+  const adres=$("kAdres").value.trim().replace(/\/+$/,""),anahtar=$("kAnahtar").value.trim(),k=$("kKullanici").value,p=$("kSifre").value,g=$("kGithub").value.trim();
+  if(!SB_ADRES.test(adres)){mesaj("kurMesaj","Project URL https://….supabase.co biçiminde olmalı.","hata");return}
+  if(!anahtar||/^sb_secret_|service_role/.test(anahtar)){mesaj("kurMesaj","Publishable key'i yapıştır (gizli/secret anahtar değil).","hata");return}
+  if(!k.trim()||!p||!g){mesaj("kurMesaj","Kullanıcı adı, şifre ve GitHub anahtarı gerekli.","hata");return}
+  $("kurB").disabled=true;mesaj("kurMesaj","Bağlanılıyor…","bilgi");
+  try{
+    const hedef={adres,anahtar};
+    if(!(await sbGiris({email:kullaniciEposta(k),password:p},"password",hedef))){mesaj("kurMesaj","Supabase girişi olmadı. Kullanıcıyı ekledin mi (kullaniciadi@"+ALAN+"), şifre doğru mu?","hata");$("kurB").disabled=false;return}
+    SB=hedef;localStorage.setItem("sbBaglanti",JSON.stringify(SB));
+    const t=await sb("/rest/v1/panel_gizli",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({ad:"github",deger:g})});
+    if(!t.ok){mesaj("kurMesaj","Supabase tabloları bulunamadı. kurulum.sql dosyasını SQL Editor'da çalıştırdın mı? (hata "+t.status+")","hata");$("kurB").disabled=false;return}
+    ghAnahtar=g;
+    if(!(await ayarYukle("kurMesaj"))){$("kurB").disabled=false;return}
+    A.istatistik={acik:true,adres,anahtar};                         // uygulamalar ve panel bu adresi buradan öğrenir
+    if(!(await ayarYaz("Panel: Supabase bağlantısı kuruldu","kurMesaj"))){$("kurB").disabled=false;return}
+    $("kurulum").hidden=true;await panelAc();
+    mesaj("istatMesaj","✓ Kurulum tamam. Telefonlar birkaç dakika içinde veri göndermeye başlar.","ok");
+  }catch(e){mesaj("kurMesaj","Bağlanılamadı: "+e.message,"hata")}
+  $("kurB").disabled=false;
+});
+
+/* ===== 2. Panel açılışı ===== */
+async function panelAc(){
+  $("giris").hidden=true;$("kurulum").hidden=true;$("form").hidden=false;$("kim").hidden=false;$("kimAd").textContent=oturum.kullanici||"Yönetici";sekmeSec("genel");
+  verileriGetir();
+  // GitHub anahtarı Supabase'de gizli duruyor: ayarları okumak/yazmak için al
+  try{const r=await sb("/rest/v1/panel_gizli?ad=eq.github&select=deger");const j=r.ok?await r.json():[];ghAnahtar=j[0]?j[0].deger:""}catch(e){ghAnahtar=""}
+  if(ghAnahtar)await ayarYukle("kayitMesaj");else ghDurumYaz(false);
+  doldur();kirli=false;
+}
+// Sekmeler
+function sekmeSec(ad){for(const x of $("sekmeler").children)x.setAttribute("aria-pressed",x.dataset.s===ad);
+  document.querySelectorAll("[data-sekme]").forEach(el=>el.hidden=el.dataset.sekme!==ad)}
+$("sekmeler").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)sekmeSec(b.dataset.s)});
+document.addEventListener("click",e=>{if(e.target.closest("[data-yenile]"))verileriGetir()});
+
+/* ===== 3. Ayarlar: GitHub'daki ayarlar.json ===== */
 // Türkçe harfler bozulmasın diye yazıyı UTF-8 → base64'e çeviriyoruz (GitHub dosyaları böyle ister)
 const b64yaz=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64oku=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")),c=>c.charCodeAt(0)));
-async function gh(yontem,govde){
+function gh(yontem,govde){
   return fetch(API+(yontem==="GET"?`?ref=${DAL}&t=${Date.now()}`:""),{method:yontem,cache:"no-store",
-    headers:{Authorization:"Bearer "+anahtar,Accept:"application/vnd.github+json"},body:govde?JSON.stringify(govde):undefined});
+    headers:{Authorization:"Bearer "+ghAnahtar,Accept:"application/vnd.github+json"},body:govde?JSON.stringify(govde):undefined});
 }
-async function yukle(){
-  mesaj("girisMesaj","Ayarlar okunuyor…","bilgi");
-  let r;try{r=await gh("GET")}catch(e){mesaj("girisMesaj","GitHub'a ulaşılamadı. İnternet bağlantını kontrol et.","hata");return}
-  if(r.status===401){mesaj("girisMesaj","Anahtar geçersiz ya da süresi dolmuş. Yeni bir anahtar al.","hata");return}
-  if(r.status===403||r.status===404&&!(await depoVarMi())){mesaj("girisMesaj","Bu anahtarın postur-olcum deposuna izni yok. Adım 3 ve 4'ü kontrol et.","hata");return}
-  if(r.status===404){A=kopya(VARSAYILAN);sha=null}            // dosya henüz yok: ilk kayıtta oluşur
+function ghDurumYaz(iyi,not){
+  $("ghDurum").textContent=iyi?"✓ GitHub bağlı. Ayarları kaydettiğinde telefonlara yayınlanır.":(not||"GitHub anahtarı yok ya da geçersiz. Ayarları yayınlamak için aşağıdan yeni bir anahtar kaydet.");
+  $("ghDurum").style.color=iyi?"var(--ok)":"var(--bad)";$("ghDegis").open=!iyi;$("kaydetB").disabled=!iyi;
+}
+async function ayarYukle(msgId){
+  let r;try{r=await gh("GET")}catch(e){mesaj(msgId,"GitHub'a ulaşılamadı.","hata");return false}
+  if(r.status===401||r.status===403){ghDurumYaz(false,"GitHub anahtarı geçersiz, süresi dolmuş ya da bu depoya izni yok.");mesaj(msgId,"GitHub anahtarı çalışmadı (hata "+r.status+").","hata");return false}
+  if(r.status===404){A=kopya(VARSAYILAN);sha=null}
   else if(r.ok){const j=await r.json();sha=j.sha;try{A=birlestir(JSON.parse(b64oku(j.content)))}catch(e){A=kopya(VARSAYILAN)}}
-  else{mesaj("girisMesaj","Beklenmeyen hata: "+r.status,"hata");return}
-  localStorage.setItem("panelAnahtar",anahtar);
-  $("giris").hidden=true;$("form").hidden=false;doldur();kirli=false;
+  else{mesaj(msgId,"Ayarlar okunamadı, hata: "+r.status,"hata");return false}
+  ghDurumYaz(true);return true;
 }
-async function depoVarMi(){try{const r=await fetch(`https://api.github.com/repos/${DEPO}`,{headers:{Authorization:"Bearer "+anahtar}});return r.ok}catch(e){return false}}
+async function ayarYaz(aciklama,msgId){
+  const r=await gh("PUT",{message:aciklama,branch:DAL,content:b64yaz(JSON.stringify(A,null,2)+"\n"),...(sha?{sha}:{})});
+  if(r.ok){sha=(await r.json()).content.sha;return true}
+  if(r.status===409||r.status===422)mesaj(msgId,"Ayar dosyası bu arada başka yerden değişmiş. Sayfayı yenileyip tekrar dene.","hata");
+  else if(r.status===401||r.status===403){ghDurumYaz(false);mesaj(msgId,"GitHub anahtarının yazma izni yok ya da süresi dolmuş (Contents: Read and write olmalı).","hata")}
+  else mesaj(msgId,"Kaydedilemedi, hata: "+r.status,"hata");
+  return false;
+}
+$("ghKaydetB").addEventListener("click",async()=>{
+  const g=$("ghYeni").value.trim();if(!g){mesaj("kayitMesaj","Önce yeni anahtarı yapıştır.","hata");return}
+  try{const r=await sb("/rest/v1/panel_gizli",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({ad:"github",deger:g})});
+    if(!r.ok){mesaj("kayitMesaj","Anahtar kaydedilemedi (hata "+r.status+").","hata");return}
+    ghAnahtar=g;$("ghYeni").value="";if(await ayarYukle("kayitMesaj")){doldur();kirli=false;mesaj("kayitMesaj","✓ GitHub anahtarı kaydedildi.","ok")}
+  }catch(e){}
+});
+$("kaydetB").addEventListener("click",async()=>{
+  oku();const h=hatalar();if(h.length){mesaj("kayitMesaj","Düzeltilmesi gerekenler: "+h.join("; "),"hata");return}
+  $("kaydetB").disabled=true;mesaj("kayitMesaj","Kaydediliyor…","bilgi");
+  try{if(await ayarYaz("Panel: ayarlar güncellendi","kayitMesaj")){kirli=false;
+      if(SB_ADRES.test(A.istatistik.adres)&&A.istatistik.anahtar){SB={adres:A.istatistik.adres,anahtar:A.istatistik.anahtar};localStorage.setItem("sbBaglanti",JSON.stringify(SB))}
+      mesaj("kayitMesaj","✓ Kaydedildi. Telefonlar uygulamayı bir sonraki açışta (en geç ~5 dakika içinde) yeni ayarları görür.","ok")}}
+  catch(e){mesaj("kayitMesaj","GitHub'a ulaşılamadı. İnternet bağlantını kontrol et.","hata")}
+  $("kaydetB").disabled=false;
+});
+$("varsayilanB").addEventListener("click",()=>{const I=A.istatistik;A=kopya(VARSAYILAN);A.istatistik=I;doldur();kirli=true;   // Supabase bağlantısı korunur
+  mesaj("kayitMesaj","Başlangıç değerleri forma geri yüklendi. Uygulamaya göndermek için \"Kaydet ve yayınla\"ya bas.","bilgi")});
+addEventListener("beforeunload",e=>{if(kirli){e.preventDefault();e.returnValue=""}});
+
+/* ===== 4. Veriler: sayılar, işlemler, ölçümler, cihazlar ===== */
+const TURLER={acilis:"Uygulama açıldı",olcum_kaydedildi:"Ölçüm kaydedildi",plan_baslatildi:"Egzersiz planı başlatıldı",plan_birakildi:"Egzersiz planı bırakıldı",egzersiz_gun_tamam:"Egzersiz günü tamamlandı",csv:"CSV paylaşıldı",hata:"Hata"};
+$("fTur").innerHTML=`<option value="">Hepsi</option>`+Object.entries(TURLER).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+const SAYFA=100;let islemler=[],olcumler=[],cihazAd={};
+const kisaCihaz=c=>String(c||"").slice(0,6);
+const zamanTR=z=>new Date(z).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const tarihTR=g=>new Date(g+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+const f1=v=>v==null?"—":Number(v).toLocaleString("tr-TR",{maximumFractionDigits:1});
+async function verileriGetir(){
+  mesaj("istatMesaj","Veriler getiriliyor…","bilgi");
+  try{
+    const [r1,r2]=await Promise.all([sb("/rest/v1/rpc/istatistik",{method:"POST",body:"{}"}),sb("/rest/v1/rpc/islem_ozet",{method:"POST",body:"{}"})]);
+    if(r1.status===404||r2.status===404){mesaj("istatMesaj","Supabase'de panel fonksiyonları yok. supabase/kurulum.sql dosyasının son hâlini SQL Editor'da çalıştır.","hata");return}
+    if(!r1.ok||!r2.ok){mesaj("istatMesaj","Veriler okunamadı (hata "+(r1.ok?r2.status:r1.status)+"). Supabase projesi uykuya geçmiş olabilir; Supabase sitesinden \"Restore\" de.","hata");return}
+    const S=await r1.json(),O=await r2.json();
+    await islemGetir(true);await olcumGetir();
+    genelCiz(S,O);cihazCiz(S);mesaj("istatMesaj","");
+  }catch(e){if(oturum)mesaj("istatMesaj","Supabase'e ulaşılamadı. İnternet bağlantını kontrol et.","hata")}
+}
+async function islemGetir(bastan){
+  const tur=$("fTur").value,cihaz=$("fCihaz").value;
+  const q=`/rest/v1/islemler?select=zaman,cihaz,tur,ayrinti,surum,platform,model&order=zaman.desc&limit=${SAYFA}&offset=${bastan?0:islemler.length}`+(tur?`&tur=eq.${tur}`:"")+(cihaz?`&cihaz=eq.${cihaz}`:"");
+  const r=await sb(q);if(!r.ok)return;const yeni=await r.json();
+  islemler=bastan?yeni:islemler.concat(yeni);
+  for(const x of islemler)if(x.model)cihazAd[x.cihaz]=x.model;
+  $("dahaB").hidden=yeni.length<SAYFA;islemCiz();
+}
+function islemSatir(x){return`<tr><td>${zamanTR(x.zaman)}</td><td><span class="etiket ${esc(x.tur)}">${esc(TURLER[x.tur]||x.tur)}</span></td><td class="ayr">${esc(x.ayrinti)}</td><td><span class="cihazkod">${esc(kisaCihaz(x.cihaz))}</span> ${esc(x.model||"")}</td><td>${esc(x.surum)}</td></tr>`}
+function islemCiz(){
+  $("islemTablo").innerHTML=islemler.length?islemler.map(islemSatir).join(""):`<tr><td colspan="5" class="ayr">Henüz işlem yok.</td></tr>`;
+  const sec=$("fCihaz").value;
+  $("fCihaz").innerHTML=`<option value="">Hepsi</option>`+Object.entries(cihazAd).map(([c,m])=>`<option value="${esc(c)}">${esc(kisaCihaz(c))} · ${esc(m)}</option>`).join("");$("fCihaz").value=sec;
+}
+$("fTur").addEventListener("change",()=>islemGetir(true));$("fCihaz").addEventListener("change",()=>islemGetir(true));
+$("dahaB").addEventListener("click",()=>islemGetir(false));
+async function olcumGetir(){
+  const r=await sb("/rest/v1/islemler?select=zaman,cihaz,ayrinti,model,kifoz,lordoz,cva,indeks,cins,yas&tur=eq.olcum_kaydedildi&kifoz=not.is.null&order=zaman.desc&limit=1000");
+  olcumler=r.ok?await r.json():[];
+  const ort=k=>{const v=olcumler.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  $("olcumOzet").innerHTML=[["Rızalı ölçüm",olcumler.length,0],["Ort. kifoz",ort("kifoz"),1],["Ort. lordoz",ort("lordoz"),1],["Ort. CVA",ort("cva"),1]]
+    .map(([ad,v,d])=>`<div class="sayi"><b>${v==null?"—":d?f1(v)+"°":v}</b><span>${ad}</span></div>`).join("");
+  $("olcumTablo").innerHTML=olcumler.length?olcumler.map(x=>`<tr><td>${zamanTR(x.zaman)}</td><td>${f1(x.kifoz)}°</td><td>${f1(x.lordoz)}°</td><td>${x.cva==null?"—":f1(x.cva)+"°"}</td><td>${f1(x.indeks)}</td><td>${{E:"Erkek",K:"Kadın"}[x.cins]||"—"}</td><td>${esc(x.yas||"—")}</td><td>${esc(String(x.ayrinti||"").split(" · ")[0])}</td><td><span class="cihazkod">${esc(kisaCihaz(x.cihaz))}</span></td></tr>`).join("")
+    :`<tr><td colspan="9" class="ayr">Henüz rızalı ölçüm yok. Kayıt ekranında rıza kutusu işaretlenen ölçümler burada görünür.</td></tr>`;
+}
+$("olcumCsvB").addEventListener("click",()=>{
+  const c=v=>{const s=String(v??"");return/[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s},sayi=v=>v==null?"":String(v).replace(".",",");
+  const satir=[["Zaman","Kifoz","Lordoz","CVA","Kifoz indeksi","Cinsiyet","Yaş grubu","Yöntem","Cihaz"].join(";"),
+    ...olcumler.map(x=>[new Date(x.zaman).toLocaleString("tr-TR"),sayi(x.kifoz),sayi(x.lordoz),sayi(x.cva),sayi(x.indeks),x.cins||"",x.yas||"",String(x.ayrinti||"").split(" · ")[0],kisaCihaz(x.cihaz)].map(c).join(";"))];
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+satir.join("\r\n")],{type:"text/csv"}));
+  a.download=`rizali-olcumler-${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+// Tek serili çubuk grafik (üzerine gelince değer)
+function cubukGrafik(kap,g,deger,birim){
+  const W=600,H=140,alt=20,ust=8,mx=Math.max(1,...g.map(deger)),bw=W/Math.max(1,g.length);
+  kap.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 30 gün, günlük ${birim}">
+    <line x1="0" x2="${W}" y1="${H-alt}" y2="${H-alt}" stroke="var(--line)"/>
+    ${g.map((x,i)=>{const v=deger(x),h=v/mx*(H-alt-ust),y=H-alt-h;return`<rect class="cubuk" data-i="${i}" x="${(i*bw+1.5).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(h,v?2:0).toFixed(1)}" rx="3"/><rect data-i="${i}" x="${(i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-alt}" fill="transparent"/>`}).join("")}
+    ${g.length?`<text class="eksen" x="0" y="${H-5}">${tarihTR(g[0].gun)}</text><text class="eksen" x="${W}" y="${H-5}" text-anchor="end">Bugün</text>`:""}
+  </svg><div class="ipucu" hidden></div><div class="aciklama" style="margin:4px 0 0;font-size:12.5px">En yüksek gün: ${mx} ${birim}</div>`;
+  const svg=kap.querySelector("svg"),ip=kap.querySelector(".ipucu");
+  svg.addEventListener("mousemove",e=>{const t=e.target.closest("[data-i]");if(!t){ip.hidden=true;return}const x=g[+t.dataset.i];
+    svg.querySelectorAll(".cubuk").forEach(c=>c.classList.toggle("aktif",c.dataset.i===t.dataset.i));
+    const b=kap.getBoundingClientRect();ip.hidden=false;ip.textContent=`${tarihTR(x.gun)}: ${deger(x)} ${birim}`;ip.style.left=(e.clientX-b.left)+"px";ip.style.top=(e.clientY-b.top)+"px"});
+  svg.addEventListener("mouseleave",()=>{ip.hidden=true;svg.querySelectorAll(".cubuk").forEach(c=>c.classList.remove("aktif"))});
+}
+function genelCiz(S,O){
+  const ay=O.ay||{},bugun=O.bugun||{},n=v=>Number(v)||0;
+  $("sayilar").innerHTML=[[S.toplam,"Toplam cihaz"],[S.bugun,"Bugün aktif cihaz"],[S.ay,"Son 30 gün aktif"],[S.yeni30,"Yeni cihaz (30 gün)"],
+    [bugun.olcum_kaydedildi,"Bugün ölçüm"],[ay.olcum_kaydedildi,"Ölçüm (30 gün)"],[ay.plan_baslatildi,"Egzersiz planı (30 gün)"],[ay.hata,"Hata (30 gün)"]]
+    .map(([v,ad])=>`<div class="sayi"><b>${n(v)}</b><span>${ad}</span></div>`).join("");
+  cubukGrafik($("grafik"),S.gunluk||[],x=>x.n,"cihaz");
+  cubukGrafik($("grafikOlcum"),O.gunluk||[],x=>x.olcum,"ölçüm");
+  $("sonIslemler").innerHTML=islemler.length?`<div class="tablo-kutu"><table class="liste"><tbody>${islemler.slice(0,8).map(islemSatir).join("")}</tbody></table></div>`:`<p class="aciklama">Henüz işlem yok.</p>`;
+}
+function cihazCiz(S){
+  const liste=(baslik,a)=>{a=a||[];const m=Math.max(1,...a.map(x=>x.n));
+    return`<div><h3>${baslik}</h3>${a.length?a.map(x=>`<div class="bar"><span>${esc(x.ad)}</span><b>${x.n}</b><i style="--w:${(x.n/m*100).toFixed(1)}%"></i></div>`).join(""):`<p class="aciklama">Henüz veri yok</p>`}</div>`};
+  $("listeler").innerHTML=liste("Telefon modelleri",S.modeller)+liste("İşletim sistemi",S.sistemler)+liste("Uygulama sürümü (30 gün)",S.surumler)+liste("Nereden açılıyor",(S.platformlar||[]).map(x=>({ad:{android:"Android uygulaması",ios:"iPhone uygulaması",web:"Tarayıcı"}[x.ad]||x.ad,n:x.n})));
+}
+
+/* ===== 5. Sayfa açılınca ===== */
+(async()=>{
+  SB=await baglantiBul();
+  if(!SB){$("kurulum").hidden=false;return}                    // Supabase henüz bağlanmamış: ilk kurulum
+  localStorage.setItem("sbBaglanti",JSON.stringify(SB));
+  if(oturum)await panelAc();else $("giris").hidden=false;
+})();
+
 // Dosyada eksik alan varsa başlangıç değeriyle tamamla
 function birlestir(x){const s=kopya(VARSAYILAN);
   Object.assign(s.duyuru,x.duyuru);Object.assign(s.ozellikler,x.ozellikler);
@@ -254,7 +531,7 @@ function doldur(){
   $("cIyi").value=A.normal.cva.iyi;$("cKotu").value=A.normal.cva.kotu;$("nNot").value=A.normal.not;
   $("sEnAz").value=A.enAzSurum;$("sMesaj").value=A.guncellemeMesaji;
   $("iAcik").checked=A.istatistik.acik;$("iAdres").value=A.istatistik.adres;$("iAnahtar").value=A.istatistik.anahtar;
-  tablo();onizle();istatHazirla();
+  tablo();onizle();
 }
 function oku(){
   A.duyuru={acik:$("dAcik").checked,tur:$("dTur").value,baslik:$("dBaslik").value.trim(),metin:$("dMetin").value.trim()};
@@ -287,86 +564,7 @@ function hatalar(){const h=[];
 function onizle(){const t=$("dTur").value,b=$("dBaslik").value,m=$("dMetin").value;
   $("onizle").className="duyuru"+(t==="uyari"?" uyari":"");$("oB").textContent=b||"(başlık)";$("oM").textContent=m||"(metin)";
   $("onizle").style.opacity=$("dAcik").checked?1:.45}
-$("form").addEventListener("input",e=>{if(e.target.closest("#istatKart"))return;kirli=true;onizle();mesaj("kayitMesaj","")});
-
-/* ===== Düğmeler ===== */
-$("girB").addEventListener("click",()=>{anahtar=$("anahtar").value.trim();if(!anahtar){mesaj("girisMesaj","Önce anahtarı yapıştır.","hata");return}yukle()});
-$("anahtar").addEventListener("keydown",e=>{if(e.key==="Enter")$("girB").click()});
-$("kaydetB").addEventListener("click",async()=>{
-  oku();const h=hatalar();if(h.length){mesaj("kayitMesaj","Düzeltilmesi gerekenler: "+h.join("; "),"hata");return}
-  $("kaydetB").disabled=true;mesaj("kayitMesaj","Kaydediliyor…","bilgi");
-  try{
-    const r=await gh("PUT",{message:"Panel: ayarlar güncellendi",branch:DAL,content:b64yaz(JSON.stringify(A,null,2)+"\n"),...(sha?{sha}:{})});
-    if(r.ok){sha=(await r.json()).content.sha;kirli=false;istatHazirla();mesaj("kayitMesaj","✓ Kaydedildi. Telefonlar uygulamayı bir sonraki açışta (en geç ~5 dakika içinde) yeni ayarları görür.","ok")}
-    else if(r.status===409||r.status===422)mesaj("kayitMesaj","Dosya bu arada başka yerden değişmiş. Sayfayı yenileyip tekrar dene.","hata");
-    else if(r.status===401||r.status===403)mesaj("kayitMesaj","Anahtarın yazma izni yok ya da süresi dolmuş (Contents: Read and write olmalı).","hata");
-    else mesaj("kayitMesaj","Kaydedilemedi, hata: "+r.status,"hata");
-  }catch(e){mesaj("kayitMesaj","GitHub'a ulaşılamadı. İnternet bağlantını kontrol et.","hata")}
-  $("kaydetB").disabled=false;
-});
-$("varsayilanB").addEventListener("click",()=>{A=kopya(VARSAYILAN);doldur();kirli=true;
-  mesaj("kayitMesaj","Başlangıç değerleri forma geri yüklendi. Uygulamaya göndermek için \"Kaydet ve yayınla\"ya bas.","bilgi")});
-$("cikisB").addEventListener("click",()=>{localStorage.removeItem("panelAnahtar");location.reload()});
-addEventListener("beforeunload",e=>{if(kirli){e.preventDefault();e.returnValue=""}});
-/* ===== Kullanım istatistiği (Supabase) ===== */
-// Panel Supabase'e senin e-posta/şifrenle girer ve sadece özet sayıları (istatistik fonksiyonu) okur.
-const SB_ADRES=/^https:\/\/[a-z0-9-]+\.supabase\.co$/;
-let oturum=JSON.parse(localStorage.getItem("sbOturum")||"null");   // {access_token, refresh_token, bitis}
-const ia=()=>A.istatistik;
-function istatHazirla(){
-  const kurulu=SB_ADRES.test(ia().adres)&&!!ia().anahtar;
-  $("istatKurulu").hidden=!kurulu;
-  $("istatAcik").textContent=kurulu?"Uygulamayı kaç cihazın kullandığı ve hangi telefonlar olduğu. Kişiler ve ölçümler burada yoktur."
-    :"Sayaç henüz bağlanmadı. Aşağıdaki \"Kullanım sayacı bağlantısı\" bölümünü doldurup kaydet.";
-  if(kurulu&&oturum)istatGetir();else{$("sbGiris").hidden=false;$("istatIcerik").hidden=true}
-}
-async function sbGiris(govde,tur){
-  const r=await fetch(`${ia().adres}/auth/v1/token?grant_type=${tur}`,{method:"POST",headers:{apikey:ia().anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)});
-  if(!r.ok)return false;const j=await r.json();
-  oturum={access_token:j.access_token,refresh_token:j.refresh_token,bitis:Date.now()+(j.expires_in||3600)*1000-60000};
-  localStorage.setItem("sbOturum",JSON.stringify(oturum));return true;
-}
-function sbCikis(){oturum=null;localStorage.removeItem("sbOturum");$("sbGiris").hidden=false;$("istatIcerik").hidden=true}
-async function istatGetir(){
-  mesaj("istatMesaj","Sayılar getiriliyor…","bilgi");
-  try{
-    if(oturum.bitis<Date.now()&&!(await sbGiris({refresh_token:oturum.refresh_token},"refresh_token"))){sbCikis();mesaj("istatMesaj","Oturum süresi doldu, tekrar giriş yap.","bilgi");return}
-    const r=await fetch(`${ia().adres}/rest/v1/rpc/istatistik`,{method:"POST",headers:{apikey:ia().anahtar,Authorization:"Bearer "+oturum.access_token,"Content-Type":"application/json"},body:"{}"});
-    if(r.status===401||r.status===403){sbCikis();mesaj("istatMesaj","Giriş geçersiz. Tekrar dene.","hata");return}
-    if(r.status===404){mesaj("istatMesaj","Supabase'de istatistik fonksiyonu bulunamadı. kurulum.sql dosyasını SQL Editor'da çalıştırdın mı?","hata");return}
-    if(!r.ok){mesaj("istatMesaj","Sayılar okunamadı, hata: "+r.status+". Supabase projesi uykuya geçmiş olabilir; Supabase sitesinden \"Restore\" de.","hata");return}
-    ciz(await r.json());mesaj("istatMesaj","");$("sbGiris").hidden=true;$("istatIcerik").hidden=false;
-  }catch(e){mesaj("istatMesaj","Supabase'e ulaşılamadı. Adres doğru mu, internet var mı?","hata")}
-}
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));  // telefondan gelen yazılar HTML olarak çalışmasın
-const tarihTR=g=>new Date(g+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
-function ciz(S){
-  $("sayilar").innerHTML=[["toplam","Toplam cihaz"],["bugun","Bugün"],["hafta","Son 7 gün"],["ay","Son 30 gün"],["yeni30","Yeni (30 gün)"]]
-    .map(([k,ad])=>`<div class="sayi"><b>${Number(S[k])||0}</b><span>${ad}</span></div>`).join("");
-  // Günlük kullanan cihaz sayısı, son 30 gün (tek seri: tek renk, üzerine gelince değer)
-  const g=S.gunluk||[],W=600,H=150,alt=20,ust=8,mx=Math.max(1,...g.map(x=>x.n)),bw=W/Math.max(1,g.length);
-  $("grafik").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 30 gün, günlük kullanan cihaz sayısı">
-    <line x1="0" x2="${W}" y1="${H-alt}" y2="${H-alt}" stroke="var(--line)"/>
-    ${g.map((x,i)=>{const h=x.n/mx*(H-alt-ust),y=H-alt-h;return`<rect class="cubuk" data-i="${i}" x="${(i*bw+1.5).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(h,x.n?2:0).toFixed(1)}" rx="3"/><rect data-i="${i}" x="${(i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-alt}" fill="transparent"/>`}).join("")}
-    ${g.length?`<text class="eksen" x="0" y="${H-5}">${tarihTR(g[0].gun)}</text><text class="eksen" x="${W}" y="${H-5}" text-anchor="end">Bugün</text>`:""}
-  </svg><div class="ipucu" id="ipucu" hidden></div><div class="aciklama" style="margin:4px 0 0;font-size:12.5px">Günlük kullanan cihaz sayısı (en yüksek gün: ${mx})</div>`;
-  const svg=$("grafik").querySelector("svg"),ip=$("ipucu");
-  svg.addEventListener("mousemove",e=>{const t=e.target.closest("[data-i]");if(!t){ip.hidden=true;return}const x=g[+t.dataset.i];
-    svg.querySelectorAll(".cubuk").forEach(c=>c.classList.toggle("aktif",c.dataset.i===t.dataset.i));
-    const b=$("grafik").getBoundingClientRect();ip.hidden=false;ip.textContent=`${tarihTR(x.gun)}: ${x.n} cihaz`;ip.style.left=(e.clientX-b.left)+"px";ip.style.top=(e.clientY-b.top)+"px"});
-  svg.addEventListener("mouseleave",()=>{ip.hidden=true;svg.querySelectorAll(".cubuk").forEach(c=>c.classList.remove("aktif"))});
-  const liste=(baslik,a)=>{a=a||[];const m=Math.max(1,...a.map(x=>x.n));
-    return`<div><h3>${baslik}</h3>${a.length?a.map(x=>`<div class="bar"><span>${esc(x.ad)}</span><b>${x.n}</b><i style="--w:${(x.n/m*100).toFixed(1)}%"></i></div>`).join(""):`<p class="aciklama">Henüz veri yok</p>`}</div>`};
-  $("listeler").innerHTML=liste("Telefon modelleri",S.modeller)+liste("İşletim sistemi",S.sistemler)+liste("Uygulama sürümü (30 gün)",S.surumler)+liste("Nereden açılıyor",(S.platformlar||[]).map(x=>({ad:{android:"Android uygulaması",ios:"iPhone uygulaması",web:"Tarayıcı"}[x.ad]||x.ad,n:x.n})));
-}
-$("sbGirB").addEventListener("click",async()=>{const e=$("sbEposta").value.trim(),p=$("sbSifre").value;if(!e||!p){mesaj("istatMesaj","E-posta ve şifreyi yaz.","hata");return}
-  try{if(await sbGiris({email:e,password:p},"password")){$("sbSifre").value="";istatGetir()}else mesaj("istatMesaj","E-posta ya da şifre yanlış (Supabase → Authentication → Users'ta eklediğin kullanıcı).","hata")}
-  catch(err){mesaj("istatMesaj","Supabase'e ulaşılamadı. Adres doğru mu?","hata")}});
-$("sbSifre").addEventListener("keydown",e=>{if(e.key==="Enter")$("sbGirB").click()});
-$("istatYenileB").addEventListener("click",istatGetir);
-$("sbCikisB").addEventListener("click",()=>{sbCikis();mesaj("istatMesaj","")});
-// Daha önce giriş yapıldıysa doğrudan aç
-if(anahtar){$("anahtar").value=anahtar;yukle()}
+$("form").addEventListener("input",e=>{if(!e.target.closest('[data-sekme="ayar"]')||e.target.id==="ghYeni")return;kirli=true;onizle();mesaj("kayitMesaj","")});
 }
 </script>
 </body>

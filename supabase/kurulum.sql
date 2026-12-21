@@ -149,3 +149,12 @@ create policy "panel gizli" on public.panel_gizli for all to authenticated using
 
 -- 7) Eski işlemleri silmek istersen (ör. 13 aydan eski):
 -- delete from public.islemler where zaman < now() - interval '13 months';
+
+-- 8) Otomatik temizlik: her gece 03:00'te (UTC) 13 aydan eski kayıtlar silinir.
+--    Gizlilik metnindeki "13 ay sonra silinir" sözü bununla yerine gelir.
+create extension if not exists pg_cron;
+select cron.unschedule(jobid) from cron.job where jobname = 'eski-kayitlari-sil';
+select cron.schedule('eski-kayitlari-sil', '0 3 * * *', $$
+  delete from public.acilislar where gun  < current_date - interval '13 months';
+  delete from public.islemler  where zaman < now()        - interval '13 months';
+$$);

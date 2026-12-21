@@ -2,6 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<!-- Güvenlik kuralı (CSP): panel sadece GitHub API'ye ve Supabase'e bağlanabilir. Anahtar başka bir adrese gönderilemez. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; connect-src https://api.github.com https://*.supabase.co; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Yönetim paneli · Postür Ölçüm</title>
@@ -344,7 +347,7 @@ function ciz(S){
   $("sayilar").innerHTML=[["toplam","Toplam cihaz"],["bugun","Bugün"],["hafta","Son 7 gün"],["ay","Son 30 gün"],["yeni30","Yeni (30 gün)"]]
     .map(([k,ad])=>`<div class="sayi"><b>${Number(S[k])||0}</b><span>${ad}</span></div>`).join("");
   // Günlük kullanan cihaz sayısı, son 30 gün (tek seri: tek renk, üzerine gelince değer)
-  const g=S.gunluk||[],W=600,H=150,alt=20,ust=8,mx=Math.max(1,...g.map(x=>x.n)),bw=W/Math.max(1,g.length);
+  const g=(Array.isArray(S.gunluk)?S.gunluk:[]).map(x=>({gun:String(x.gun).slice(0,10),n:Number(x.n)||0})),W=600,H=150,alt=20,ust=8,mx=Math.max(1,...g.map(x=>x.n)),bw=W/Math.max(1,g.length);
   $("grafik").innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 30 gün, günlük kullanan cihaz sayısı">
     <line x1="0" x2="${W}" y1="${H-alt}" y2="${H-alt}" stroke="var(--line)"/>
     ${g.map((x,i)=>{const h=x.n/mx*(H-alt-ust),y=H-alt-h;return`<rect class="cubuk" data-i="${i}" x="${(i*bw+1.5).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(h,x.n?2:0).toFixed(1)}" rx="3"/><rect data-i="${i}" x="${(i*bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H-alt}" fill="transparent"/>`}).join("")}
@@ -355,7 +358,7 @@ function ciz(S){
     svg.querySelectorAll(".cubuk").forEach(c=>c.classList.toggle("aktif",c.dataset.i===t.dataset.i));
     const b=$("grafik").getBoundingClientRect();ip.hidden=false;ip.textContent=`${tarihTR(x.gun)}: ${x.n} cihaz`;ip.style.left=(e.clientX-b.left)+"px";ip.style.top=(e.clientY-b.top)+"px"});
   svg.addEventListener("mouseleave",()=>{ip.hidden=true;svg.querySelectorAll(".cubuk").forEach(c=>c.classList.remove("aktif"))});
-  const liste=(baslik,a)=>{a=a||[];const m=Math.max(1,...a.map(x=>x.n));
+  const liste=(baslik,a)=>{a=(Array.isArray(a)?a:[]).map(x=>({ad:x.ad,n:Number(x.n)||0}));const m=Math.max(1,...a.map(x=>x.n));
     return`<div><h3>${baslik}</h3>${a.length?a.map(x=>`<div class="bar"><span>${esc(x.ad)}</span><b>${x.n}</b><i style="--w:${(x.n/m*100).toFixed(1)}%"></i></div>`).join(""):`<p class="aciklama">Henüz veri yok</p>`}</div>`};
   $("listeler").innerHTML=liste("Telefon modelleri",S.modeller)+liste("İşletim sistemi",S.sistemler)+liste("Uygulama sürümü (30 gün)",S.surumler)+liste("Nereden açılıyor",(S.platformlar||[]).map(x=>({ad:{android:"Android uygulaması",ios:"iPhone uygulaması",web:"Tarayıcı"}[x.ad]||x.ad,n:x.n})));
 }

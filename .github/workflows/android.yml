@@ -9,14 +9,18 @@ on:
     paths-ignore: ["ayarlar.json", "panel/**"]
   workflow_dispatch:
 
+# Güvenlik: derleme işi depoya YAZAMAZ, sadece okur. Yazma izni yalnızca aşağıdaki
+# "yayinla" işinde ve sadece main dalında var.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # GitHub anahtarı derleme sırasında diskte kalmasın
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -36,13 +40,25 @@ jobs:
         with:
           name: postur-olcum-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-      # Telefondan kolayca indirilebilsin diye APK'yı "android-deneme" sürümüne de koy
+  # Telefondan kolayca indirilebilsin diye APK'yı "android-deneme" sürümüne koy.
+  # Sadece main dalında: henüz birleşmemiş (incelenmemiş) bir dalın APK'sı herkesin indirdiği dosyanın yerine geçmesin.
+  yayinla:
+    needs: apk
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: postur-olcum-apk
       - name: Deneme sürümünü güncelle
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk postur-olcum.apk
+          cp app-debug.apk postur-olcum.apk
           gh release view android-deneme >/dev/null 2>&1 || \
             gh release create android-deneme --prerelease --title "Android deneme sürümü" \
-              --notes "Telefona doğrudan kurulan deneme sürümü. Her değişiklikte otomatik yenilenir."
+              --notes "Telefona doğrudan kurulan deneme sürümü. main dalındaki her değişiklikte otomatik yenilenir."
           gh release upload android-deneme postur-olcum.apk --clobber
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

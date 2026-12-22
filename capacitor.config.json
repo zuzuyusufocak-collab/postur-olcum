@@ -3,13 +3,14 @@
   "appName": "Postür Ölçüm",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#0f1d33",
+    "backgroundColor": "#050a22",
     "webContentsDebuggingEnabled": false,
     "allowMixedContent": false
   },
   "plugins": {
     "SystemBars": {
       "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
       "style": "DARK"
     },
     "PushNotifications": {

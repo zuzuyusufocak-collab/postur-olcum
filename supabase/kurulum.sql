@@ -208,3 +208,23 @@ returns int language sql stable security definer set search_path = public as $$
 $$;
 revoke execute on function public.bildirim_sayisi() from public, anon;
 grant execute on function public.bildirim_sayisi() to authenticated;
+
+-- 10) Bildirim fonksiyonu için yönetici fonksiyonları: "bildirim-gonder" gizli servis anahtarı kullanmaz,
+--     panelden giriş yapan yöneticinin oturumuyla bu iki fonksiyonu çağırır.
+create or replace function public.bildirim_tokenlari()
+returns table (cihaz text, token text) language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.yonetici() then raise exception 'yetkisiz' using errcode = '42501'; end if;
+  return query select b.cihaz, b.token from public.bildirim_cihazlar b;
+end $$;
+create or replace function public.bildirim_sonuc(p_baslik text, p_metin text, p_ekran text, p_gonderilen int, p_basarisiz int, p_silinecek text[])
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.yonetici() then raise exception 'yetkisiz' using errcode = '42501'; end if;
+  delete from public.bildirim_cihazlar where cihaz = any(coalesce(p_silinecek, '{}'));
+  insert into public.bildirimler (baslik, metin, ekran, gonderilen, basarisiz) values (left(p_baslik, 80), left(p_metin, 300), left(coalesce(p_ekran, ''), 30), p_gonderilen, p_basarisiz);
+end $$;
+revoke execute on function public.bildirim_tokenlari() from public, anon;
+revoke execute on function public.bildirim_sonuc(text, text, text, int, int, text[]) from public, anon;
+grant execute on function public.bildirim_tokenlari() to authenticated;
+grant execute on function public.bildirim_sonuc(text, text, text, int, int, text[]) to authenticated;

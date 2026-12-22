@@ -1,11 +1,9 @@
 // Panelden telefonlara bildirim gönderir (Firebase Cloud Messaging, HTTP v1).
 // Sadece onaylı panel hesabı (public.yonetici()) kullanabilir.
 // Gereken gizli bilgi (Supabase → Edge Functions → Secrets): FCM_HESAP = Firebase hizmet hesabı JSON'u.
+// Gizli servis anahtarı KULLANILMAZ: veritabanına panelden giriş yapan yöneticinin oturumuyla,
+// sadece yöneticiye açık fonksiyonlar (bildirim_tokenlari, bildirim_sonuc) üzerinden erişilir.
 const URL_ = Deno.env.get("SUPABASE_URL")!;
-// Eski (JWT) ya da yeni (sb_publishable_/sb_secret_) anahtarlar: hangisi varsa
-const yeniAnahtar = (ad: string) => { try { const j = JSON.parse(Deno.env.get(ad) || "{}"); return j.default || Object.values(j)[0] || ""; } catch { return ""; } };
-const ANON = Deno.env.get("SUPABASE_ANON_KEY") || yeniAnahtar("SUPABASE_PUBLISHABLE_KEYS");
-const SERVIS = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || yeniAnahtar("SUPABASE_SECRET_KEYS");
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -38,8 +36,9 @@ async function googleAnahtar(h: { client_email: string; private_key: string }) {
   return (await r.json()).access_token as string;
 }
 
-const db = (yol: string, secenek: RequestInit = {}) =>
-  fetch(URL_ + "/rest/v1/" + yol, { ...secenek, headers: { apikey: SERVIS, ...(SERVIS.startsWith("eyJ") ? { Authorization: "Bearer " + SERVIS } : {}), "Content-Type": "application/json", ...(secenek.headers || {}) } });
+// Yöneticinin kendi oturumuyla veritabanı fonksiyonu çağır
+const rpc = (ad: string, govde: unknown, apikey: string, yetki: string) =>
+  fetch(URL_ + "/rest/v1/rpc/" + ad, { method: "POST", headers: { apikey, Authorization: yetki, "Content-Type": "application/json" }, body: JSON.stringify(govde) });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -47,7 +46,8 @@ Deno.serve(async (req) => {
 
   // 1) Gönderen panel yöneticisi mi?
   const yetki = req.headers.get("Authorization") || "";
-  const y = await fetch(URL_ + "/rest/v1/rpc/yonetici", { method: "POST", headers: { apikey: ANON, Authorization: yetki, "Content-Type": "application/json" }, body: "{}" });
+  const apikey = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+  const y = await rpc("yonetici", {}, apikey, yetki);
   if (!y.ok || (await y.json()) !== true) return cevap(403, { hata: "Yetkisiz" });
 
   // 2) Bildirimin içeriği
@@ -63,8 +63,8 @@ Deno.serve(async (req) => {
   if (!hesap?.client_email || !hesap?.private_key || !hesap?.project_id) return cevap(500, { hata: "FCM_HESAP gizli bilgisi eksik ya da hatalı" });
 
   // 4) Kayıtlı telefonlar
-  const r = await db("bildirim_cihazlar?select=cihaz,token");
-  if (!r.ok) return cevap(500, { hata: "Telefon listesi okunamadı" });
+  const r = await rpc("bildirim_tokenlari", {}, apikey, yetki);
+  if (!r.ok) return cevap(500, { hata: "Telefon listesi okunamadı (" + r.status + ")" });
   const cihazlar: { cihaz: string; token: string }[] = await r.json();
   if (!cihazlar.length) return cevap(200, { gonderilen: 0, basarisiz: 0, silinen: 0, not: "Kayıtlı telefon yok" });
 
@@ -89,10 +89,7 @@ Deno.serve(async (req) => {
       if (s.status === 404 || /UNREGISTERED|registration-token-not-registered/.test(t) || (s.status === 400 && /token/i.test(t))) silinecek.push(c.cihaz);
     }));
   }
-  // Artık geçersiz olan telefon kayıtlarını temizle (uygulama silinmiş vb.)
-  if (silinecek.length) await db("bildirim_cihazlar?cihaz=in.(" + silinecek.map(encodeURIComponent).join(",") + ")", { method: "DELETE" });
-
-  // 6) Geçmişe yaz
-  await db("bildirimler", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ baslik, metin, ekran, gonderilen, basarisiz }) });
+  // 6) Geçmişe yaz ve artık geçersiz olan telefon kayıtlarını temizle (uygulama silinmiş vb.)
+  await rpc("bildirim_sonuc", { p_baslik: baslik, p_metin: metin, p_ekran: ekran, p_gonderilen: gonderilen, p_basarisiz: basarisiz, p_silinecek: silinecek }, apikey, yetki);
   return cevap(200, { gonderilen, basarisiz, silinen: silinecek.length });
 });

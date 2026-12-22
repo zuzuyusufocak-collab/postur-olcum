@@ -2,7 +2,7 @@
 // Telefon ilk açılışta aşağıdaki dosyaları kendi hafızasına kopyalar,
 // sonraki açılışlarda internete gitmeden bu kopyaları kullanır.
 
-const SURUM = "postur-v15";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
+const SURUM = "postur-v16";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
 const DOSYALAR = [
   "./",
   "./index.html",
@@ -35,9 +35,11 @@ self.addEventListener("activate", e => {
 });
 
 // 3) Her istek: önce hafızaya bak, yoksa internetten al ve hafızaya ekle
+//    (egzersiz videoları ilk izlendiğinde böyle saklanır; sonra internetsiz de açılır)
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== location.origin) return;  // başka sitelerin dosyalarına karışma, saklama
+  if (e.request.headers.has("range")) return;             // parça parça istenen dosya hafızaya konamaz
   if (e.request.url.includes("/ayarlar.json")) return;   // panel ayarları: hep internetten taze oku, saklama
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(kayitli => {

@@ -1,0 +1,3 @@
+3 boyutlu insan modeli: MakeHuman (http://www.makehumancommunity.org), CC0 1.0 (kamu malı); ara3d-data 1.4.0 npm paketinden alındı.
+Seslendirme: Supertonic 3 (Supertone Inc.) ile üretilmiş yapay ses, OpenRAIL-M lisansı. Ses gerçek bir kişiye ait değildir.
+Yazı tipi: Plus Jakarta Sans, SIL OFL 1.1 (fonts/OFL.txt).

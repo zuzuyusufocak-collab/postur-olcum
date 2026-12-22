@@ -223,6 +223,22 @@ details.help li{margin-bottom:6px}
 .egz .doz{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .egz .doz b{font-size:12px;background:var(--goldSoft);color:var(--goldInk);padding:3px 10px;border-radius:20px}
 .planbtn{width:100%;margin-top:14px}
+/* "Nasıl yapılır?" düğmesi ve video penceresi */
+.izle{grid-column:2;justify-self:start;display:flex;align-items:center;gap:10px;min-height:52px;margin-top:10px;padding:4px 16px 4px 4px;border-radius:16px;font-size:14px;text-align:left}
+.izle span{position:relative;width:62px;height:44px;border-radius:12px;overflow:hidden;background:var(--deep)}
+.izle img{width:100%;height:100%;object-fit:cover;display:block}
+.izle svg{position:absolute;inset:0;margin:auto}
+.vpen{position:fixed;inset:0;z-index:60;background:#050a22;color:#fff;display:flex;flex-direction:column;padding:calc(var(--safeT) + 12px) 16px calc(var(--safeB) + 16px);overflow:auto}
+.vpen .ic{width:100%;max-width:520px;margin:auto}
+.vpen .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:520px;margin:0 auto}
+.vpen h2{font-size:18px}
+.vpen video{display:block;width:100%;max-height:64vh;aspect-ratio:360/344;border-radius:22px;background:#0a1440}
+.vpen .ilerle{background:#ffffff1f}
+.vdug{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.vdug button{padding:0 6px;font-size:14px}
+.vdug button:not(.gold){background:#ffffff14;border-color:#ffffff2a;color:#fff}
+.vdug button:not(.gold)[aria-pressed=true]{border-color:var(--gold2);color:var(--gold2)}
+.vpen .small{color:#b9c3e6;text-align:center;margin:14px 0 0}
 /* Ölçüm değerlerini paylaşma rızası (kayıt ekranı) */
 .riza{display:flex;gap:12px;align-items:flex-start;margin:0 4px 14px;font-size:13px;color:var(--soft);line-height:1.45;cursor:pointer}
 .riza input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--deep)}
@@ -533,6 +549,18 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="card sec small" id="planNot"></div>
   </div>
 </section>
+
+<!-- ===== Egzersiz videosu ===== -->
+<div class="vpen" id="videoPen" role="dialog" aria-modal="true" aria-labelledby="vAd" hidden>
+  <div class="bar"><div class="grow"><h2 id="vAd"></h2></div>
+    <button type="button" class="iconbtn" id="vKapat" aria-label="Videoyu kapat"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <div class="ic">
+    <video id="vOyna" playsinline disablepictureinpicture></video>
+    <div class="ilerle"><i id="vCubuk" style="width:0"></i></div>
+    <div class="vdug"><button type="button" class="gold" id="vDur">Oynat</button><button type="button" id="vSes" aria-pressed="false">Sesi kapat</button><button type="button" id="vYavas" aria-pressed="false">Yavaş</button></div>
+    <p class="small" id="vNot" role="status"></p>
+  </div>
+</div>
 
 <!-- ===== Egzersiz takibi ===== -->
 <section class="screen" id="ekranTakip" hidden>
@@ -1025,6 +1053,7 @@ $("basla").addEventListener("click",()=>{ilkProfil=!profil().ad;hosKapat(ilkProf
 // Uygulamadaki ← düğmeleri ve telefonun geri tuşu bir önceki sayfaya döner.
 let simdiki="ana";
 function geri(){
+  if(!$("videoPen").hidden){history.back();return true}        // video açıkken geri = videoyu kapat
   if(!hos.hidden){return false}                               // karşılama ekranındayken geri = uygulamadan çık
   if(history.length>1&&simdiki!=="ana"){history.back();return true}
   if(simdiki!=="ana"){location.hash="";return true}          // geçmiş yoksa ana sayfaya
@@ -1078,17 +1107,17 @@ profilGuncelle();
 //         Sheikhhoseini R. ve ark., J Manipulative Physiol Ther 2018;41(6):530-539 (ileri baş postüründe egzersiz)
 const EGZ={
   kifoz:[
-    {ad:"Göğüs germe (kapı kenarında)",n:"Kollar omuz hizasında kapı kasasına dayanır, gövde öne doğru yavaşça ilerletilir; göğüs önünde gerilme hissedilir.",d:["30 sn tut","3 tekrar"]},
-    {ad:"Torakal ekstansiyon (sandalyede)",n:"Sırt sandalye arkalığının üst kenarına yaslanır, eller ense arkasında; üst sırt arkaya doğru açılır, bel sabit kalır.",d:["10 tekrar","%S set"]},
-    {ad:"Yüzüstü sırt kaldırma",n:"Yüzüstü yatılır, alın havluya konur; baş ve göğüs birkaç santim kaldırılıp 3 sn tutulur. Bel çukurlaştırılmaz, bakış yere.",d:["8–10 tekrar","%S set"]},
-    {ad:"Kürek kemiklerini sıkıştırma",n:"Dik oturulur; omuzlar kulaklardan uzak, kürek kemikleri geriye ve aşağıya doğru birbirine yaklaştırılır. Elastik bantla kürek çekme olarak da yapılabilir.",d:["5 sn tut","10 tekrar","%S set"]},
-    {ad:"Duvar melekleri",n:"Sırt, baş ve kalça duvara dayalı; kollar 'W' şeklinde duvarda yukarı kaydırılıp 'Y' yapılır, temas kaybedilmeden geri indirilir.",d:["10 tekrar","%S set"]},
-    {ad:"Duruş farkındalığı",n:"Gün içinde saatte bir: göğüs kemiği hafifçe yukarı, omuzlar geri-aşağı, baş gövdenin üzerinde. Ekran göz hizasına alınır.",d:["Saatte 1 kez","Her gün"]}
+    {ad:"Göğüs germe (kapı kenarında)",v:"gogus",n:"Kollar omuz hizasında kapı kasasına dayanır, gövde öne doğru yavaşça ilerletilir; göğüs önünde gerilme hissedilir.",d:["30 sn tut","3 tekrar"]},
+    {ad:"Torakal ekstansiyon (sandalyede)",v:"torakal",n:"Sırt sandalye arkalığının üst kenarına yaslanır, eller ense arkasında; üst sırt arkaya doğru açılır, bel sabit kalır.",d:["10 tekrar","%S set"]},
+    {ad:"Yüzüstü sırt kaldırma",v:"yuzustu",n:"Yüzüstü yatılır, alın havluya konur; baş ve göğüs birkaç santim kaldırılıp 3 sn tutulur. Bel çukurlaştırılmaz, bakış yere.",d:["8–10 tekrar","%S set"]},
+    {ad:"Kürek kemiklerini sıkıştırma",v:"kurek",n:"Dik oturulur; omuzlar kulaklardan uzak, kürek kemikleri geriye ve aşağıya doğru birbirine yaklaştırılır. Elastik bantla kürek çekme olarak da yapılabilir.",d:["5 sn tut","10 tekrar","%S set"]},
+    {ad:"Duvar melekleri",v:"melek",n:"Sırt, baş ve kalça duvara dayalı; kollar 'W' şeklinde duvarda yukarı kaydırılıp 'Y' yapılır, temas kaybedilmeden geri indirilir.",d:["10 tekrar","%S set"]},
+    {ad:"Duruş farkındalığı",v:"durus",n:"Gün içinde saatte bir: göğüs kemiği hafifçe yukarı, omuzlar geri-aşağı, baş gövdenin üzerinde. Ekran göz hizasına alınır.",d:["Saatte 1 kez","Her gün"]}
   ],
   cva:[
-    {ad:"Çene içe çekme (chin tuck)",n:"Dik oturulur ya da duvara yaslanılır; baş öne eğilmeden çene geriye doğru kaydırılır ('çift çene' yapılır).",d:["5 sn tut","10 tekrar","%S set"]},
-    {ad:"Derin boyun fleksör güçlendirme",n:"Sırtüstü yatılır; çene hafifçe içe çekilip baş yerden 1–2 cm kaldırılır ve tutulur. Boynun önündeki yüzeysel kaslar sertleşmemeli.",d:["10 sn tut","8 tekrar","%S set"]},
-    {ad:"Üst trapez ve levator germe",n:"Bir el oturağı tutar; baş karşı tarafa yana eğilip hafifçe öne döndürülür, diğer el baskıyı hafifçe artırır.",d:["30 sn tut","Her iki taraf","3 tekrar"]}
+    {ad:"Çene içe çekme (chin tuck)",v:"cene",n:"Dik oturulur ya da duvara yaslanılır; baş öne eğilmeden çene geriye doğru kaydırılır ('çift çene' yapılır).",d:["5 sn tut","10 tekrar","%S set"]},
+    {ad:"Derin boyun fleksör güçlendirme",v:"fleksor",n:"Sırtüstü yatılır; çene hafifçe içe çekilip baş yerden 1–2 cm kaldırılır ve tutulur. Boynun önündeki yüzeysel kaslar sertleşmemeli.",d:["10 sn tut","8 tekrar","%S set"]},
+    {ad:"Üst trapez ve levator germe",v:"trapez",n:"Bir el oturağı tutar; baş karşı tarafa yana eğilip hafifçe öne döndürülür, diğer el baskıyı hafifçe artırır.",d:["30 sn tut","Her iki taraf","3 tekrar"]}
   ]
 };
 let planVeri=null; // {kod,kifoz,cva,cins,yas}
@@ -1114,11 +1143,50 @@ function planGoster(){
   $("planOzet").innerHTML=`<span>Kifoz ${f1(P.kifoz)}°</span>${P.cva!=null?`<span>CVA ${f1(P.cva)}°</span>`:""}`;
   if(L.normal)$("planGiris").textContent="Bu ölçümde kifoz ve baş-boyun açısı normal aralıkta; özel bir düzeltici program gerekmiyor. Genel duruş farkındalığı egzersizi yeterli.";
   else $("planGiris").textContent=(g.kifoz?`Kifoz normal aralığın ${f1(g.fark)}° üstünde. `:"")+(g.cva?"Baş-boyun açısı düşük (ileri baş). ":"")+"Aşağıdaki egzersizleri sırayla, ağrısız aralıkta yapın. 8–12 hafta sonra uygulamayla tekrar ölçün.";
-  $("planListe").innerHTML=liste.map((e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x}</b>`).join("")}</div></div>`).join("");
+  $("planListe").innerHTML=liste.map((e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x}</b>`).join("")}</div>${izleDugme(e.ad)}</div>`).join("");
   $("planNot").hidden=false;
   $("planNot").textContent="Bu plan genel bir öneridir, tanı ve tedavi yerine geçmez. Ağrı, uyuşma veya baş dönmesi olursa egzersizi bırakın. Osteoporoz, omurga ameliyatı ya da ciddi ağrı varsa programa fizyoterapist kontrolünde başlayın. Kaynaklar: Bansal ve ark. 2014 (Arch Phys Med Rehabil), Sheikhhoseini ve ark. 2018 (J Manipulative Physiol Ther).";
   degistirOnay=false;planDugme();
 }
+
+/* ===== Egzersiz videoları ===== */
+// Her egzersizin EGZ listesindeki "v" adı, egzersiz/ klasöründeki video (.mp4) ve küçük resim (.jpg) dosyasının adıdır.
+// Video ada göre bulunur; böylece daha önce başlatılmış planlarda da görünür.
+const videoAdi=ad=>([...EGZ.kifoz,...EGZ.cva].find(e=>e.ad===ad)||{}).v;
+function izleDugme(ad){
+  const v=videoAdi(ad);if(!v)return"";
+  return`<button type="button" class="izle" data-video="${esc(ad)}"><span><img src="egzersiz/${v}.jpg" alt="" loading="lazy"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0c1845cc"/><path d="M10 7.8v8.4l6.4-4.2z" fill="#ffd88a"/></svg></span>Nasıl yapılır? İzle</button>`;
+}
+const vOyna=$("vOyna"),videoPen=$("videoPen");let vAdres="",vSira=0,vOdak=null;
+const VNOT="Seslendirme yapay zekâ ile üretildi. Ağrı olursa hareketi bırakın.";
+async function videoAc(ad){
+  const sira=++vSira;vOdak=document.activeElement;
+  $("vAd").textContent=ad;$("vNot").textContent="Video hazırlanıyor…";$("vCubuk").style.width="0";$("vDur").disabled=true;$("vDur").textContent="Oynat";
+  vOyna.poster=`egzersiz/${videoAdi(ad)}.jpg`;videoPen.hidden=false;document.body.style.overflow="hidden";$("vKapat").focus();
+  history.pushState({video:1},"");                             // telefonun geri tuşu videoyu kapatsın
+  try{
+    const y=await fetch(`egzersiz/${videoAdi(ad)}.mp4`);if(!y.ok)throw 0;
+    const b=await y.blob();if(sira!==vSira)return;              // bu arada kapatıldıysa oynatma
+    vAdres=URL.createObjectURL(b);vOyna.src=vAdres;$("vDur").disabled=false;$("vNot").textContent=VNOT;
+    vOyna.play().catch(()=>{});                                 // izin verilmezse "Oynat" düğmesi bekler
+  }catch(e){if(sira===vSira)$("vNot").textContent="Video açılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."}
+}
+function videoKapat(){
+  if(videoPen.hidden)return;vSira++;vOyna.pause();vOyna.removeAttribute("src");vOyna.load();
+  if(vAdres)URL.revokeObjectURL(vAdres);vAdres="";videoPen.hidden=true;document.body.style.overflow="";if(vOdak&&vOdak.isConnected)vOdak.focus();
+}
+const vDurYaz=()=>$("vDur").textContent=!vOyna.paused?"Durdur":vOyna.ended?"Tekrar oynat":vOyna.currentTime>0?"Devam et":"Oynat";
+const vOynat=()=>{if(!vAdres)return;vOyna.paused?vOyna.play().catch(()=>{}):vOyna.pause()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-video]");if(b&&videoPen.hidden)videoAc(b.dataset.video)});
+addEventListener("popstate",videoKapat);
+$("vKapat").addEventListener("click",()=>history.back());
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!videoPen.hidden)history.back()});
+$("vDur").addEventListener("click",vOynat);vOyna.addEventListener("click",vOynat);
+for(const o of["play","pause","ended","loadedmetadata"])vOyna.addEventListener(o,vDurYaz);
+vOyna.addEventListener("timeupdate",()=>$("vCubuk").style.width=vOyna.currentTime/(vOyna.duration||1)*100+"%");
+$("vSes").addEventListener("click",()=>{vOyna.muted=!vOyna.muted;$("vSes").textContent=vOyna.muted?"Sesi aç":"Sesi kapat";$("vSes").setAttribute("aria-pressed",vOyna.muted)});
+$("vYavas").addEventListener("click",()=>{const y=vOyna.playbackRate===1;vOyna.defaultPlaybackRate=vOyna.playbackRate=y?.75:1;$("vYavas").setAttribute("aria-pressed",y)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&!videoPen.hidden)vOyna.pause()}); // uygulama arka plana geçince sussun
 
 /* ===== Egzersiz takibi ===== */
 // Kişi önerilen planı "başlatır"; her gün yaptığı egzersizleri işaretler, ağrısını (0–10) ve kısa bir not girer.
@@ -1233,7 +1301,7 @@ function takipGoster(){
   $("tkSay").textContent=`${say} / ${d.n} tamamlandı`;$("tkTumu").disabled=say>=d.n;
   $("tkListe").innerHTML=ak.egzersizler.map((e,i)=>{const ok=yap.has(i);
     return`<div class="card egz tk${ok?" bitti":""}" data-i="${i}"><button type="button" class="no" data-chk="${i}" role="checkbox" aria-checked="${ok}" aria-label="${esc(e.ad)}: yapıldı">${ok?tikSvg:i+1}</button>
-      <h3>${esc(e.ad)}</h3><div class="doz">${(e.doz||[]).map(x=>`<b>${esc(x)}</b>`).join("")}</div><p${acikSatir.has(i)?"":" hidden"}>${esc(e.n||"")}</p></div>`}).join("");
+      <h3>${esc(e.ad)}</h3><div class="doz">${(e.doz||[]).map(x=>`<b>${esc(x)}</b>`).join("")}</div><p${acikSatir.has(i)?"":" hidden"}>${esc(e.n||"")}</p>${izleDugme(e.ad)}</div>`}).join("");
   $("tkAgri").innerHTML=Array.from({length:11},(_,i)=>`<button type="button" data-agri="${i}" aria-pressed="${k.agri===i}">${i}</button>`).join("");
   if(document.activeElement!==$("tkNot"))$("tkNot").value=k.not||"";
   // Güvenlik uyarısı: ağrı 7+ ya da son 3 kayıtlı günde her gün artan ağrı
@@ -1246,6 +1314,7 @@ function takipGoster(){
   $("tkTakvim").innerHTML=h;
 }
 $("tkListe").addEventListener("click",e=>{
+  if(e.target.closest("[data-video]"))return;                 // video düğmesi kartı açıp kapatmasın
   const c=e.target.closest("[data-chk]");
   if(c){const i=+c.dataset.chk;gunGuncelle(k=>{k.yapilan.includes(i)?k.yapilan=k.yapilan.filter(x=>x!==i):k.yapilan.push(i)});takipGoster();return}
   const r=e.target.closest("[data-i]");if(!r)return;const i=+r.dataset.i;acikSatir.has(i)?acikSatir.delete(i):acikSatir.add(i);takipGoster(); // açıklamayı aç/kapa
@@ -1303,7 +1372,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.11";
+const APP_SURUM="0.12";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?

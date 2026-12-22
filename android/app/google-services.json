@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "324995216819",
+    "project_id": "postur-olcum",
+    "storage_bucket": "postur-olcum.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:324995216819:android:17c8c949724bf0d3ce87c6",
+        "android_client_info": {
+          "package_name": "io.github.zuzuyusufocak.posturolcum"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLaqSDNZZ8eHrcCli3KyuzOTUDvL02ALY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

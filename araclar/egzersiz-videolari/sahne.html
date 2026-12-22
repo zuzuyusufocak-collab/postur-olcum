@@ -1,0 +1,60 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0;background:#0d1a4c}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from "three";
+const W = 1080, H = 900, r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; document.body.append(r.domElement);
+const s = new T.Scene(), M = await (await fetch("/kare/meta.json")).json(), yuk = new T.TextureLoader();
+const doku = async (u, renk = true) => { const t = await yuk.loadAsync(u); if (renk) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t; };
+const mat = {
+  ten: new T.MeshStandardMaterial({ map: await doku("/doku/skin_middleage_caucasian_male.jpg"), roughness: .62 }),
+  kiyafet: new T.MeshStandardMaterial({ map: await doku("/ozel/kiyafet.png"), normalMap: await doku("/doku/outfit_male_casualsuit04_normal.jpg", false), roughness: .85, side: T.DoubleSide }),
+  sac: new T.MeshStandardMaterial({ map: await doku("/doku/hair_short02.png"), alphaTest: .35, roughness: .7, side: T.DoubleSide }),
+  goz: new T.MeshStandardMaterial({ map: await doku("/doku/eyes_brown.png"), roughness: .25 }),
+  kas: new T.MeshStandardMaterial({ map: await doku("/doku/eyebrows_eyebrow001.png"), alphaTest: .3, roughness: .8, side: T.DoubleSide }),
+  ayakkabi: new T.MeshStandardMaterial({ map: await doku("/doku/outfit_shoes04.jpg"), roughness: .6 }) };
+const ag = M.parca.map(p => { const g = new T.BufferGeometry(); g.setIndex(p.i); g.setAttribute("uv", new T.BufferAttribute(new Float32Array(p.uv), 2));
+  for (const a of ["position", "normal"]) g.setAttribute(a, new T.BufferAttribute(new Float32Array(p.n * 3), 3));
+  const m = new T.Mesh(g, mat[p.ad]); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; s.add(m); return m; });
+
+// Işık: önden sıcak ana ışık, arkadan mavi kenar ışığı
+s.add(new T.HemisphereLight("#cfdcff", "#1a2560", 1.5));
+const ana = new T.DirectionalLight("#fff0dc", 2.6); ana.position.set(...(M.kamera[0] > 40 ? [-9, 16, 18] : M.kamera[0] < 0 ? [-16, 16, -6] : [-14, 16, 12])); ana.castShadow = true; ana.shadow.mapSize.set(2048, 2048); ana.shadow.radius = 5; ana.shadow.bias = -.0006; ana.shadow.normalBias = .03;
+Object.assign(ana.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); s.add(ana);
+const kenar = new T.DirectionalLight("#7f9dff", 3.2); kenar.position.set(...(M.kamera[0] < 0 ? [10, 9, 12] : [6, 9, -14])); s.add(kenar);
+
+// Eşyalar: her egzersiz kendi listesini verir
+const Z = M.zemin, var_ = x => M.sahne.includes(x), std = (color, roughness = .7, metalness = 0, ek = {}) => new T.MeshStandardMaterial({ color, roughness, metalness, ...ek });
+const metal = std("#c9d2f0", .35, .5), minder = std("#8d9bcf");
+const golge = m => { m.castShadow = m.receiveShadow = true; s.add(m); return m; };
+const boru = (...n) => golge(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(n.map(q => new T.Vector3(...q)), false, "catmullrom", .15), 40, .13, 12), metal));
+const kutu = (w, h, d, x, y, z, e = 0, mat = minder, k = .28) => { const sh = new T.Shape(), a = w / 2, b = d / 2; k = Math.min(k, a * .9, b * .9); sh.moveTo(-a + k, -b); sh.lineTo(a - k, -b); sh.quadraticCurveTo(a, -b, a, -b + k); sh.lineTo(a, b - k); sh.quadraticCurveTo(a, b, a - k, b); sh.lineTo(-a + k, b); sh.quadraticCurveTo(-a, b, -a, b - k); sh.lineTo(-a, -b + k); sh.quadraticCurveTo(-a, -b, -a + k, -b);
+  const bv = Math.min(.08, h / 3), g = new T.ExtrudeGeometry(sh, { depth: h - 2 * bv, bevelSize: bv, bevelThickness: bv, bevelSegments: 4 }); g.translate(0, 0, -h / 2 + bv); const m = golge(new T.Mesh(g, mat)); m.rotation.x = Math.PI / 2 + e; m.position.set(x, y, z); return m; };
+if (var_("sandalye") || var_("tabure")) {
+  const O = M.otur, AY = { y: M.arkaY, z: M.arkaZ - .24 }, ark = var_("sandalye"); kutu(4.2, .34, ark ? 4.1 : 3.4, 0, O - .17, ark ? .75 : .7);
+  if (ark) kutu(3.9, .26, 1.9, 0, AY.y - .95, AY.z + .07, Math.PI / 2 + .07);
+  for (const x of [-1.8, 1.8]) if (ark) { boru([x, AY.y - .2, AY.z - .12], [x, O - .4, -1.15], [x, Z + .1, -1.6]); boru([x, O - .4, -1.15], [x, O - .4, 2.6], [x, Z + .1, 2.85]); }
+    else { boru([x, O - .3, -.6], [x * 1.08, Z + .1, -.95]); boru([x, O - .3, 2.0], [x * 1.08, Z + .1, 2.3]); }
+}
+if (var_("mat")) kutu(7, .16, 20, 0, Z - .08, 0, 0, std("#5a6fc4", .9), .5);
+if (var_("havlu")) kutu(2.2, .5, 1.3, 0, Z + .22, M.havlu[2], 0, std("#f3ead6", .95), .3);
+if (var_("duvar")) { const m = new T.Mesh(new T.PlaneGeometry(80, 40), std("#2c448f", .95)); m.position.set(0, Z + 20, M.duvar - .02); m.receiveShadow = true; s.add(m); const y = new T.Mesh(new T.PlaneGeometry(80, 40), std("#1d2f6e", .95)); y.rotation.x = -Math.PI / 2; y.position.set(0, Z, M.duvar + 20); y.receiveShadow = true; s.add(y); kutu(80, .7, .16, 0, Z + .35, M.duvar + .06, 0, std("#3a55a8", .8), .02); }
+if (var_("kapi")) { const c = std("#d9c08f", .6, 0, { transparent: true, opacity: .34, depthWrite: false }); for (const x of [-1, 1]) { const m = kutu(1.1, 20.5, 1.1, x * 4.4, Z + 10.25, 1.35 + .55, 0, c, .1); m.castShadow = false; } kutu(9.9, 1.1, 1.1, 0, Z + 21, 1.9, 0, c, .1).castShadow = false; }
+let ekran = null;
+if (var_("masa")) { kutu(9, .28, 5.2, 0, M.masa - .14, 6.1, 0, std("#c9a876", .6), .15); for (const x of [-4, 4]) for (const z of [4.1, 8.2]) boru([x, M.masa - .3, z], [x, Z + .1, z]);
+  kutu(3.4, .12, 1.2, 0, M.masa + .06, 4.75, 0, std("#e8ecfa", .5), .12); ekran = new T.Group(); const e = kutu(5.2, .2, 3.1, 0, 0, 0, Math.PI / 2, std("#10173a", .4), .15), p = new T.Mesh(new T.PlaneGeometry(4.8, 2.7), new T.MeshBasicMaterial({ color: "#7fa2ff" })); p.rotation.y = Math.PI; p.position.z = -.12; ekran.add(e, p); s.add(ekran); window.ayak = golge(new T.Mesh(new T.CylinderGeometry(.14, .14, 1, 16), metal)); kutu(2, .12, 1.4, 0, M.masa + .06, 7.3, 0, metal, .3); }
+if (!var_("duvar")) { const yer = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: .45 })); yer.rotation.x = -Math.PI / 2; yer.position.y = Z - (var_("mat") ? .16 : 0); yer.receiveShadow = true; s.add(yer); }
+
+const kam = new T.PerspectiveCamera(17, W / H, 1, 200);
+window.bak = (aci, uzak = 47, y = 1.72, z = 3.3, yuks = 2.2) => { const a = aci * Math.PI / 180; kam.position.set(-Math.cos(a) * uzak, y + yuks, z + Math.sin(a) * uzak); kam.lookAt(0, y, z); kam.updateMatrixWorld(); };
+bak(...M.kamera);
+const izd = q => { const v = new T.Vector3(...q).project(kam); return [(v.x + 1) * 180, (1 - v.y) * 150]; };
+window.goster = async f => {
+  const b = new Float32Array(await (await fetch(`/kare/${String(f).padStart(3, "0")}.bin`)).arrayBuffer()); let o = 0;
+  for (const m of ag) for (const a of ["position", "normal"]) { const t = m.geometry.attributes[a]; t.array.set(b.subarray(o, o + t.array.length)); o += t.array.length; t.needsUpdate = true; }
+  if (ekran) { const y = M.masa + 1.95 + 1.75 * M.ekran[f]; ekran.position.set(0, y, 7.15); ayak.scale.y = y - M.masa; ayak.position.set(0, (y + M.masa) / 2, 7.4); }
+  r.render(s, kam);
+  return { omur: M.omur[f].map(izd), nokta: Object.fromEntries(Object.entries(M.nokta[f]).map(([k, q]) => [k, izd(q)])), kurek: M.kurek[f].map(k => k.map(izd)), ok: M.ok.map(o => o.map(izd)) };
+};
+window.hazir = 1;
+</script>

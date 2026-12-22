@@ -9,6 +9,7 @@ Görüntü cihazdan çıkmaz; ölçümler kişi koduyla yalnızca tarayıcıda (
 Yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.
 
 `lib/` klasöründeki MediaPipe dosyaları Apache 2.0 lisanslıdır (`lib/LICENSE-mediapipe.txt`).
+`egzersiz/` klasöründeki videoların model ve ses lisansları `egzersiz/LISANS.txt` içindedir.
 
 ## Telefona kurma
 
@@ -16,6 +17,7 @@ Yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.
 - **iPhone (Safari):** Paylaş → "Ana Ekrana Ekle".
 
 İlk açılışta tüm dosyalar (~21 MB) telefona kaydedilir; sonra internet olmadan da çalışır (`sw.js`).
+Egzersiz videoları (~6 MB) web sayfasında ilk izlendiklerinde kaydedilir; Android uygulamasında hazır gelir.
 Dosyalar değiştiğinde `sw.js` içindeki `SURUM` adı artırılır.
 
 ## Android uygulaması (Capacitor)

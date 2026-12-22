@@ -1,0 +1,35 @@
+<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:J;src:url(/font/jakarta-latin-ext.woff2);font-weight:200 800;unicode-range:U+0100-02BA}@font-face{font-family:J;src:url(/font/jakarta-latin.woff2);font-weight:200 800;unicode-range:U+0-FF,U+131,U+2000-206F}body{margin:0}</style>
+<canvas width="720" height="688"></canvas><script>
+// 3 boyutlu kareyi, omurgayı, vurguları, etiketleri ve altyazıyı tek görüntüde birleştirir
+const c = document.querySelector("canvas").getContext("2d"), yum = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (6 * x - 15) + 10); };
+let P, O; const R = {};
+async function hazirla() { P = await (await fetch("/plan/plan.json")).json(); O = await (await fetch("/cik/omur.json")).json(); await Promise.all([document.fonts.load("700 14px J", "aış"), document.fonts.load("800 13px J", "aış")]); }
+const kare = async i => { if (!R[i]) { const m = new Image(); m.src = `/cik/${String(i).padStart(3, "0")}.png`; await m.decode(); R[i] = await createImageBitmap(m); const k = Object.keys(R); if (k.length > 60) { const s = k.find(q => q != i); R[s].close(); delete R[s]; } } return R[i]; };
+function isik(x, y, r, renk, g) { const s = c.createRadialGradient(x, y, 0, x, y, r); s.addColorStop(0, `rgba(${renk},${g})`); s.addColorStop(.5, `rgba(${renk},${g * .4})`); s.addColorStop(1, `rgba(${renk},0)`); c.fillStyle = s; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+async function ciz(n) {
+  const t = n / P.fps, k = P.oran[n], i = P.sira[n], q = O[i], g = await kare(i), p = q.omur;
+  c.setTransform(2, 0, 0, 2, 0, 0); c.globalAlpha = 1;
+  const z = c.createLinearGradient(0, 0, 0, 344); z.addColorStop(0, "#13256b"); z.addColorStop(.8, "#0a1440"); z.addColorStop(1, "#070e2c"); c.fillStyle = z; c.fillRect(0, 0, 360, 344);
+  isik(170, 135, 200, "86,124,240", .42); c.drawImage(g, 0, 0, 360, 300);
+  if (P.omurga) { const a = P.altin.map(j => p[j]); for (const h of a) isik(h[0], h[1], 14, "255,180,70", .05 + .15 * k);
+    const ar = Math.hypot(p[10][0] - p[9][0], p[10][1] - p[9][1]);
+    p.forEach((h, j) => { const a = p[Math.max(j - 1, 0)], b = p[Math.min(j + 1, p.length - 1)], ber = j > 16 ? .62 : 1 - j * .021, en = ar * 1.5 * ber, by = ar * (j > 16 ? .4 : .5), al = P.altin.includes(j), gr = c.createLinearGradient(-en / 2, 0, en / 2, 0);
+      gr.addColorStop(0, al ? "#fff3cf" : "#ffffff"); gr.addColorStop(1, al ? "#efb64f" : "#cfd9ff"); c.save(); c.translate(...h); c.rotate(Math.atan2(b[0] - a[0], a[1] - b[1])); c.shadowColor = "#0c184599"; c.shadowBlur = 4; c.fillStyle = gr; c.beginPath(); c.roundRect(-en / 2, -by / 2, en, by, by / 2); c.fill(); c.restore(); }); }
+  if (P.kurek) for (const s of q.kurek) { c.save(); c.globalAlpha = .62 + .3 * k; const xs = s.map(h => h[0]), g = c.createLinearGradient(Math.min(...xs), 0, Math.max(...xs), 0); g.addColorStop(0, "#ffe3a3"); g.addColorStop(1, "#efb64f"); c.fillStyle = g; c.shadowColor = `rgba(255,190,80,${.4 + .5 * k})`; c.shadowBlur = 8 + 16 * k;
+    c.beginPath(); const L = s.length; for (let j = 0; j < L; j++) { const a = s[j], b = s[(j + 1) % L], o = s[(j + L - 1) % L]; if (!j) c.moveTo((o[0] + a[0]) / 2, (o[1] + a[1]) / 2); c.quadraticCurveTo(...a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } c.closePath(); c.fill(); c.restore(); }
+  if (P.parla) for (const h of P.parla === "gogus" ? [q.nokta.gogus, q.nokta.gogus2] : [q.nokta.trap]) { c.save(); isik(h[0], h[1], P.parla === "gogus" ? 20 : 27, "255,138,46", .85 * k); c.restore(); }
+  // Etiketler ilk hareketle gelir, son cümlede gider
+  const son = P.satir.at(-1)[0], e = yum((t - P.ilk + .5) / .6) * (1 - yum((t - son) / .6));
+  if (e > .01) for (let [yazi, x, y, ad, renk] of P.etiket) { const h = q.nokta[ad]; c.globalAlpha = e * (P.parla === "trap" ? .35 + .65 * k : 1); c.font = "700 13px J"; c.textBaseline = "middle"; c.fillStyle = c.strokeStyle = renk; const w = c.measureText(yazi).width; if (P.yan[n] >= .5) x = 360 - x - w; c.shadowColor = "#0a1440"; c.shadowBlur = 5; c.fillText(yazi, x, y);
+      // çizgi yazının hedefe en yakın kenarından çıkar
+      const kn = [[x - 5, y], [x + w + 5, y], [Math.min(Math.max(h[0], x + 6), x + w - 6), y + 9], [Math.min(Math.max(h[0], x + 6), x + w - 6), y - 9]].sort((a, b) => Math.hypot(a[0] - h[0], a[1] - h[1]) - Math.hypot(b[0] - h[0], b[1] - h[1]))[0];
+      c.lineWidth = 1.2; c.beginPath(); c.moveTo(...kn); c.lineTo(...h); c.stroke(); c.beginPath(); c.arc(...h, 2.2, 0, 7); c.fill(); c.shadowBlur = 0; }
+  for (const [no, a, b] of P.okz) if (t > a - .4 && t < b + .4) { const [A, B, C] = q.ok[no], ol = Math.max(.12, yum((t - a) / (b - a))), at = u => [(1 - u) ** 2 * A[0] + 2 * u * (1 - u) * B[0] + u * u * C[0], (1 - u) ** 2 * A[1] + 2 * u * (1 - u) * B[1] + u * u * C[1]];
+      c.globalAlpha = yum((t - a + .4) / .5) * (1 - yum((t - b + .1) / .5)); c.strokeStyle = "#ffd88a"; c.lineWidth = 3; c.lineCap = c.lineJoin = "round"; c.beginPath(); for (let u = 0; u <= 20; u++) c.lineTo(...at(ol * u / 20)); c.stroke();
+      const s = at(ol), o = at(ol - .06), v = Math.atan2(s[1] - o[1], s[0] - o[0]); c.beginPath(); c.moveTo(s[0] - Math.cos(v - .6) * 9, s[1] - Math.sin(v - .6) * 9); c.lineTo(...s); c.lineTo(s[0] - Math.cos(v + .6) * 9, s[1] - Math.sin(v + .6) * 9); c.stroke(); }
+  c.globalAlpha = 1; c.fillStyle = "#060c28"; c.fillRect(0, 298, 360, 46);
+  const m = P.satir.findLastIndex(h => t >= h[0]); if (m >= 0) { c.globalAlpha = yum((t - P.satir[m][0]) / .3); c.fillStyle = "#fff"; c.font = "700 14px J"; c.textAlign = "center"; c.textBaseline = "middle";
+    const y = P.satir[m][1]; let par = [y]; if (c.measureText(y).width > 335) { const k = y.split(" "); let en = [1e9]; for (let u = 1; u < k.length; u++) { const a = k.slice(0, u).join(" "), b = k.slice(u).join(" "), f = Math.max(c.measureText(a).width, c.measureText(b).width) - (/[.,]$/.test(a) ? 60 : 0); if (f < en[0]) en = [f, a, b]; } par = en.slice(1); }
+    par.forEach((h, j) => c.fillText(h, 180, 321.5 + (j - (par.length - 1) / 2) * 19)); c.textAlign = "left"; c.globalAlpha = 1; }
+}
+</script>

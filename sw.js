@@ -2,7 +2,7 @@
 // Telefon ilk açılışta aşağıdaki dosyaları kendi hafızasına kopyalar,
 // sonraki açılışlarda internete gitmeden bu kopyaları kullanır.
 
-const SURUM = "postur-v13";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
+const SURUM = "postur-v14";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
 const DOSYALAR = [
   "./",
   "./index.html",
@@ -20,9 +20,9 @@ const DOSYALAR = [
   "./lib/pose_landmarker_lite.task"
 ];
 
-// 1) Kurulum: tüm dosyaları hafızaya al
+// 1) Kurulum: tüm dosyaları hafızaya al. "reload": tarayıcının sakladığı eski kopyayı değil, sunucudaki yenisini indir
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(d => new Request(d, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 // 2) Etkinleşme: eski sürümün kopyalarını sil

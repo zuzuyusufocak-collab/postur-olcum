@@ -1,7 +1,8 @@
 // ===== Açılış animasyonu =====
 // Eğri duran bir omurga alttan üste nota nota yanar, sonra akorla birlikte dikleşir.
 // Aşağıdaki zamanlar saniyedir. Sesi üreten araclar/acilis-sesi/ses_uret.py de bu listeyi okur;
-// buradaki bir sayı değişirse ses/acilis.mp3 yeniden üretilmelidir.
+// omurlar, bas, dik, yazi ya da imza değişirse ses/acilis.mp3 yeniden üretilmelidir.
+// kapan ve son sadece görüntüyü ilgilendirir. Alttaki logoyu ocak-logo.js çizer.
 const ZAMAN = {
   "omurlar": [0.35, 0.57, 0.79, 1.01, 1.23, 1.45, 1.67],
   "bas": 1.89,
@@ -9,8 +10,8 @@ const ZAMAN = {
   "dik": 2.42,
   "yazi": 2.90,
   "imza": 3.34,
-  "kapan": 4.3,
-  "son": 4.8
+  "kapan": 5.1,
+  "son": 5.6
 };
 
 // tuval: çizim yapılacak <canvas>, ses: Audio ya da null (ses kapalıysa), bitince: açılış tamamlanınca çağrılır.
@@ -142,7 +143,8 @@ function acilisOynat(tuval, ses, bitince) {
     const bb = Math.min(W * .118, 54), y0 = H * .675;
     yazi("Postür", y0, bb, 600, bb * .02, "#fdf8ec", gec(t, Z.yazi - .06, .6));
     yazi("ÖLÇÜM", y0 + bb * .82, bb * .30, 600, bb * .17, "#e9c98d", gec(t, Z.yazi + .16, .6));
-    yazi("OCAK LABS", H * .925, bb * .25, 600, bb * .10, "#c9d2f2", gec(t, Z.imza - .04, .6));
+    // Ocak Labs logosu: omurga dikleşirken dönmeye başlar, "imza" notasında sola kayıp adını açar
+    ocakLogoCiz(c, t - (Z.imza - OCAK_LOGO_KAYMA), W / 2, H * .9, Math.min(W * .42, 190));
   }
 
   // Görüntü sesin o anki yerine göre çizilir. Ses henüz başlamadıysa (ya da izin yoksa) saat kendi yürür.

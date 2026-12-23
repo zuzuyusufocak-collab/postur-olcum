@@ -156,10 +156,10 @@ label{display:block;font-weight:700;font-size:13.5px;margin:0 0 6px;padding-left
 #idle{color:#b8c3da;text-align:center;padding:28px;max-width:34ch;display:grid;justify-items:center;gap:14px;font-size:15px}
 #idle svg.art{width:120px;opacity:.9}
 #hud{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
-#hud div{background:#0a1030c9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:16px;padding:6px 12px;font-weight:800;font-size:clamp(20px,5.5vw,28px);line-height:1.1;box-shadow:inset 0 0 0 1px #ffffff1f}
+#hud div{background:#0a1030d9;color:#fff;border-radius:16px;padding:6px 12px;font-weight:800;font-size:clamp(20px,5.5vw,28px);line-height:1.1;box-shadow:inset 0 0 0 1px #ffffff1f}
 #hud small{display:block;font-weight:600;font-size:11px;color:#b8c3da;letter-spacing:.04em}
 #hud .k{color:var(--gold2)}
-#status{position:absolute;left:12px;bottom:12px;background:#0a1030c9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:13px;font-weight:600;padding:6px 12px 6px 28px;border-radius:20px}
+#status{position:absolute;left:12px;bottom:12px;background:#0a1030d9;color:#fff;font-size:13px;font-weight:600;padding:6px 12px 6px 28px;border-radius:20px}
 #status::before{content:"";position:absolute;left:12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--gold);animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
 .controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:16px}
@@ -755,7 +755,7 @@ function track(){ // her karede: etiketleri bul, yukarıdan aşağı sırala
 // Omurganın 11 seviyesinin C7–S2 arasındaki yaklaşık konumu (0 = C7, 1 = S2).
 // Torakal bölge bu mesafenin yaklaşık %58'i kabul edildi.
 const FR=[0,2,4,6,8,10,12].map(i=>i/12*.58).concat([.58+.37/5,.58+.37*3/5,.95,1]);
-let mode="auto",pose=null,loading=null,lastPose=0,auto=null;
+let mode="auto",pose=null,loading=null,auto=null;
 async function fetchBar(url){ // modeli indirirken ilerlemeyi göster
   const r=await fetch(url);if(!r.ok)throw new Error("model indirilemedi");
   const tot=+r.headers.get("content-length")||0,rd=r.body.getReader(),parts=[];let got=0;
@@ -763,16 +763,57 @@ async function fetchBar(url){ // modeli indirirken ilerlemeyi göster
     status(`Model indiriliyor: ${(got/1e6).toFixed(1)}${tot?" / "+(tot/1e6).toFixed(1):""} MB`)}
   const out=new Uint8Array(got);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out;
 }
+function isciKur(wasm,model){ // poz-isci.js'i başlat; "kareyi ver, sonucu bekle" şeklinde kullanılan bir fonksiyon döndürür
+  return new Promise((tamam,olmadi)=>{
+    if(!window.Worker||!window.OffscreenCanvas||!window.createImageBitmap)return olmadi(new Error("desteklenmiyor"));
+    const w=new Worker("poz-isci.js"),bekleyen=new Map();let no=0;
+    const vazgec=e=>{clearTimeout(sure);w.terminate();olmadi(e)},sure=setTimeout(()=>vazgec(new Error("zaman aşımı")),30000);
+    w.onerror=e=>{const h=new Error(e.message||"işçi hatası");bekleyen.forEach(b=>b[1](h));bekleyen.clear();vazgec(h)};
+    w.onmessage=({data:d})=>{
+      if(d.tur==="kurulamadi")return vazgec(new Error(d.hata));
+      if(d.tur==="hazir"){clearTimeout(sure);
+        return tamam(kare=>new Promise((a,b)=>{bekleyen.set(++no,[a,b]);w.postMessage({tur:"kare",no,kare},[kare])}))}
+      const b=bekleyen.get(d.no);bekleyen.delete(d.no);if(b)d.tur==="sonuc"?b[0](d):b[1](new Error(d.hata))};
+    w.postMessage({tur:"kur",wasm,model});
+  });
+}
+// Modele gönderilen kare küçültülür (uzun kenar 640): model zaten 256 piksellik görüntüyle çalışır,
+// ama sırt hattı maskesini gelen görüntünün boyunda üretir. 1280 yerine 640, telefona 4 kat az iş demektir.
+const MODEL_KENAR=640;
+let pozMesgul=false,pozNo=0,kucuk=null,isci=false; // isci: model ayrı iş parçacığında mı?
+async function pozOlc(t){ // bir kareyi modele yolla; sonuç gelince ölçümü güncelle. Aynı anda tek kare işlenir, sıra birikmez.
+  pozMesgul=true;const no=pozNo,basla=performance.now();
+  try{
+    const k=Math.min(1,MODEL_KENAR/Math.max(SW,SH));
+    const w=Math.round(SW*k),h=Math.round(SH*k);
+    if(!kucuk)kucuk=window.OffscreenCanvas?new OffscreenCanvas(w,h):document.createElement("canvas");
+    if(kucuk.width!==w||kucuk.height!==h){kucuk.width=w;kucuk.height=h}
+    kucuk.getContext("2d").drawImage(src,0,0,w,h);
+    const s=await pose(kucuk.transferToImageBitmap?kucuk.transferToImageBitmap():kucuk);
+    if(no===pozNo&&!frozen&&mode==="auto"){ // bu arada donduruldu ya da kamera kapandıysa sonucu kullanma
+      const m=s.maske;auto=analyze({landmarks:s.noktalar,segmentationMasks:m?[{width:m.width,height:m.height,getAsFloat32Array:()=>m.veri}]:[]},iz);
+      // 11 omurga noktası + kulak hesaba girer; sırt hattından 30 nokta sadece çizilir
+      gorUygula(auto.r?izle(t,[...auto.pts,auto.ear,...ornekle(auto.contour,30)],N+1):izKayip(t),auto.err);yeniKare=true}
+  }catch(e){console.warn("Kare ölçülemedi:",e.message)}
+  // En sık saniyede ~15 ölçüm. İş parçacığı yoksa (eski yöntem) ekran tamamen kilitlenmesin diye araya nefes payı konur.
+  const gecen=performance.now()-basla;setTimeout(()=>{pozMesgul=false},Math.max(66-gecen,isci?0:gecen/3));
+}
 function loadPose(){
   if(loading)return loading;
   loading=(async()=>{
     status("Yapay zekâ modeli yükleniyor…");
+    const wasm=new URL("./lib/wasm",location.href).href,buf=await fetchBar("./lib/pose_landmarker_lite.task");
+    status("Yapay zekâ modeli hazırlanıyor…");
+    // Önce ayrı iş parçacığı (poz-isci.js) denenir: ekran donmaz. Eski telefonda çalışmazsa eski yöntemle devam edilir.
+    try{pose=await isciKur(wasm,buf);isci=true;status("Kişi aranıyor…");return pose}catch(e){console.warn("İşçi kurulamadı:",e.message)}
     const {FilesetResolver,PoseLandmarker}=await import("./lib/vision_bundle.mjs");
-    const fs=await FilesetResolver.forVisionTasks(new URL("./lib/wasm",location.href).href);
-    const buf=await fetchBar("./lib/pose_landmarker_lite.task");
+    const fs=await FilesetResolver.forVisionTasks(wasm);
     const make=d=>PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf.slice(),delegate:d},
       runningMode:"VIDEO",numPoses:1,outputSegmentationMasks:true});
-    try{pose=await make("GPU")}catch(e){pose=await make("CPU")}
+    let m;try{m=await make("GPU")}catch(e){m=await make("CPU")}
+    pose=async kare=>{try{const s=m.detectForVideo(kare,performance.now()),k=s.segmentationMasks&&s.segmentationMasks[0];
+      const maske=k?{width:k.width,height:k.height,veri:k.getAsFloat32Array().slice()}:null;(s.segmentationMasks||[]).forEach(x=>x.close());
+      return{noktalar:s.landmarks,maske}}finally{kare.close&&kare.close()}};
     status("Kişi aranıyor…");return pose;
   })();
   loading.catch(e=>{loading=null;msg("camMsg","Model yüklenemedi: "+e.message+". İnternet bağlantısını kontrol edip tekrar deneyin.","warn")});
@@ -890,7 +931,11 @@ function durumYaz(hata){ // durum yazısı ve "Dondur" düğmesinin parlaması
   if(!gor){status(hata+egimUyari());return}
   status((hata?hata+" · son ölçüm gösteriliyor":gor.n<8?"Ölçülüyor…":sabit?"Sabit ✓ Dondurabilirsiniz":gor.sd>2*SABIT_SD?"Kıpırdamadan durun":"Sabitleniyor…")+egimUyari());
 }
-function gorUygula(g,hata){gor=g;pts=g?g.pts.slice(0,N):[];ema=g?g.r:null;show(ema);durumYaz(hata)}
+let sonGoster=0;
+function gorUygula(g,hata){const ilk=!gor!==!g;gor=g;pts=g?g.pts.slice(0,N):[];ema=g?g.r:null;
+  // Rakamları ve sonuç kartını saniyede en çok 4 kez yenile: hem okunur hem telefon yorulmaz
+  const t=performance.now();if(ilk||t-sonGoster>250){sonGoster=t;show(ema)}
+  durumYaz(hata)}
 
 /* ===== 3c. Yorum: ölçülen açı iyi mi? ===== */
 // Kifoz ve lordoz: sağlıklı yetişkinlerde yüzey (cilt üstü) ölçümü, 2,5.–97,5. yüzdelik = normal aralık
@@ -935,8 +980,10 @@ profilGoster();
 /* ===== 4. Her karede çizim ===== */
 const f1=x=>x.toFixed(1).replace(".",",");
 function fit(){
-  if(!SW)return;const cw=stage.clientWidth,mh=Math.max(300,innerHeight*.68),s=Math.min(cw/SW,mh/SH),dpr=devicePixelRatio||1;
-  cv.style.width=SW*s+"px";cv.style.height=SH*s+"px";cv.width=Math.round(SW*s*dpr);cv.height=Math.round(SH*s*dpr);
+  if(!SW)return;const cw=stage.clientWidth,mh=Math.max(300,innerHeight*.68),s=Math.min(cw/SW,mh/SH),dpr=Math.min(2,devicePixelRatio||1); // 2 kattan sonrası gözle ayrılmaz, sadece yavaşlatır
+  cv.style.width=SW*s+"px";cv.style.height=SH*s+"px";
+  const w=Math.round(SW*s*dpr),h=Math.round(SH*s*dpr);if(frozen||(cv.width===w&&cv.height===h))return; // boyut vermek resmi siler; dondurulmuş kare silinmesin
+  cv.width=w;cv.height=h;yeniKare=true;
 }
 function overlay(P,r){
   const w=cv.width,h=cv.height,k=w/700+.6,Q=P.map(p=>[p[0]*w,p[1]*h]);
@@ -962,17 +1009,16 @@ function show(r){
     <p class="note">${frozen?"Dondurulmuş ölçüm.":"Canlı; son karelerin ortalaması."}</p>`
     :`<div class="k">Sonuç</div><p class="note" style="font-size:15px">${mode==="auto"?"Kişi kadraja yandan girince açılar burada yazacak.":ref?"11 etiketin hepsi görününce açılar burada yazacak.":"Önce etiket rengini seçin."}</p>`;
 }
-function status(t){$("status").hidden=!t;$("status").textContent=t}
+function status(t){const s=$("status");if(s.textContent===t&&s.hidden===!t)return;s.hidden=!t;s.textContent=t}
+let yeniKare=true; // kameradan yeni kare (ya da yeni ölçüm) geldi mi? Gelmediyse aynı resmi boşuna yeniden çizme
 function tick(t){
   requestAnimationFrame(tick);
-  if(!src)return;
-  if(frozen){return}
+  if(!src||frozen||simdiki!=="olc")return;
+  if(mode==="auto"&&pose&&!pozMesgul)pozOlc(t);
+  if(!yeniKare)return;
+  if(!src.requestVideoFrameCallback||src.paused)yeniKare=true;else yeniKare=false;
   cx.drawImage(src,0,0,cv.width,cv.height);
   if(mode==="auto"){
-    if(pose&&t-lastPose>66){lastPose=t; // saniyede ~15 kez
-      const res=pose.detectForVideo(src,performance.now());auto=analyze(res,iz);(res.segmentationMasks||[]).forEach(x=>x.close());
-      // 11 omurga noktası + kulak hesaba girer; sırt hattından 30 nokta sadece çizilir
-      gorUygula(auto.r?izle(t,[...auto.pts,auto.ear,...ornekle(auto.contour,30)],N+1):izKayip(t),auto.err);}
     if(gor){const w=cv.width,h=cv.height,C=gor.cizim;cx.beginPath();cx.strokeStyle="#ffffffb0";cx.lineWidth=3;
       C.slice(N+1).forEach((p,i)=>i?cx.lineTo(p[0]*w,p[1]*h):cx.moveTo(p[0]*w,p[1]*h));cx.stroke();
       overlay(C.slice(0,N),ema);
@@ -992,26 +1038,47 @@ function tick(t){
 requestAnimationFrame(tick);
 
 /* ===== 5. Kamera, fotoğraf, düğmeler ===== */
-function useSource(s,w,h){src=s;SW=w;SH=h;$("idle").hidden=true;cv.hidden=false;$("pickB").disabled=false;$("freezeB").disabled=false;
-  frozen=null;$("freezeB").textContent="Dondur";$("saveB").disabled=true;izSifirla();fit();
+let akis=null,kameraIste=false,kameraSira=0; // akis: açık kamera; kameraIste: ölçüm ekranına dönünce kamera yeniden açılsın mı
+function kameraKapat(){ // kamerayı gerçekten kapat (ışığı söner, pil ve işlemci harcamaz)
+  kameraSira++;pozNo++;if(!akis)return;akis.getTracks().forEach(x=>x.stop());akis=null;src=null;izSifirla()}
+async function kameraAc(){
+  const sira=++kameraSira;
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
+  const birak=()=>st.getTracks().forEach(x=>x.stop());
+  if(sira!==kameraSira)return birak();                    // beklerken ekrandan çıkıldıysa açık bırakma
+  const v=document.createElement("video");v.playsInline=true;v.muted=true;v.srcObject=st;
+  try{await v.play()}catch(e){birak();if(sira!==kameraSira)return;throw e}
+  if(sira!==kameraSira)return birak();
+  akis=st;kameraIste=true;
+  if(v.requestVideoFrameCallback){const f=()=>{yeniKare=true;if(src===v)v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+  useSource(v,v.videoWidth,v.videoHeight);msg("camMsg","");$("camB").disabled=true;
+}
+const kameraHata=e=>{kameraIste=false;$("camB").disabled=false;
+  msg("camMsg",e.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni verip sayfayı yenileyin.":"Kamera açılamadı: "+e.message,"warn")};
+// Ölçüm ekranından çıkınca ya da uygulama arka plana geçince kamera kapanır; dönünce kendiliğinden açılır.
+// Dondurulmuş ölçüm varsa ona dokunulmaz, kamera "Devam et"e basınca açılır.
+function kameraEkran(){
+  const acik=simdiki==="olc"&&!document.hidden;
+  if(!acik)kameraKapat();
+  else if(kameraIste&&!akis&&!frozen){ema=null;pts=[];show(null);$("freezeB").disabled=true;status("Kamera açılıyor…");kameraAc().catch(kameraHata)}
+}
+document.addEventListener("visibilitychange",kameraEkran);
+function useSource(s,w,h){src=s;pozNo++;yeniKare=true;SW=w;SH=h;$("idle").hidden=true;cv.hidden=false;$("pickB").disabled=false;$("freezeB").disabled=false;
+  frozen=null;$("freezeB").textContent="Dondur";$("saveB").disabled=true;izSifirla();show(null);fit();
   if(mode==="auto")loadPose();else if(!ref)status("Etiket rengini seçin")}
 $("camB").addEventListener("click",async()=>{
   if(!navigator.mediaDevices?.getUserMedia){msg("camMsg","Bu tarayıcı kameraya erişemiyor. Sayfayı Safari veya Chrome'da açın.","warn");return}
-  try{
-    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
-    const v=document.createElement("video");v.playsInline=true;v.muted=true;v.srcObject=st;await v.play();
-    useSource(v,v.videoWidth,v.videoHeight);msg("camMsg","");$("camB").disabled=true;
-  }catch(e){msg("camMsg",e.name==="NotAllowedError"?"Kamera izni verilmedi. Tarayıcı ayarlarından bu siteye kamera izni verip sayfayı yenileyin.":"Kamera açılamadı: "+e.message,"warn")}
+  try{await kameraAc()}catch(e){kameraHata(e)}
 });
 $("photoIn").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
-    c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);useSource(c,c.width,c.height)};im.src=u});
+    c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);kameraKapat();kameraIste=false;$("camB").disabled=false;useSource(c,c.width,c.height)};im.src=u});
 function setPick(on){picking=on;stage.classList.toggle("pick",on);$("pickB").textContent=on?"İptal":"Etiket rengini seç";if(on)status("Bir etikete dokunun")}
 $("pickB").addEventListener("click",()=>setPick(!picking));
 cv.addEventListener("click",e=>{if(!picking)return;const b=cv.getBoundingClientRect(),err=calibrate((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);
   setPick(false);if(err){msg("camMsg",err,"warn");status("Etiket rengini seçin")}else{msg("camMsg","Etiket rengi kaydedildi; izleniyor.","ok");ema=null;izSifirla()}});
 $("freezeB").addEventListener("click",()=>{
-  if(frozen){frozen=null;$("freezeB").textContent="Dondur";$("saveB").disabled=true;show(ema);msg("saveMsg","");return}
+  if(frozen){frozen=null;$("freezeB").textContent="Dondur";$("saveB").disabled=true;yeniKare=true;show(ema);msg("saveMsg","");kameraEkran();return}
   // Dondurulan değer tek bir kare değil, son 1,5 saniyenin ortak sonucudur (noktalar ve açılar birbiriyle uyumlu)
   frozen={pts:pts.slice(),r:pts.length===N&&ema?{...ema}:null};$("freezeB").textContent="Devam et";$("freezeB").classList.remove("hazir");$("saveB").disabled=!frozen.r;show(frozen.r);
   if(!frozen.r)msg("saveMsg",mode==="auto"?"Dondurulan anda sırt hattı ölçülemiyordu; kaydedilemez.":"Dondurulan karede 11 etiketin hepsi görünmüyor; kaydedilemez.","warn");
@@ -1036,7 +1103,7 @@ function git(){
   $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip"||ad==="hareketler";
   notBekleyeniKaydet();                                   // yazılmakta olan egzersiz notu varsa kaydet
   if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="hareketler")hareketGoster();if(ad==="ana")anaTakipGoster();
-  simdiki=ad;
+  simdiki=ad;kameraEkran();
   document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===ad?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   scrollTo(0,0);if(ad==="olc")requestAnimationFrame(fit);
 }
@@ -1402,7 +1469,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.14";
+const APP_SURUM="0.17";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?

@@ -2,12 +2,13 @@
 // Telefon ilk açılışta aşağıdaki dosyaları kendi hafızasına kopyalar,
 // sonraki açılışlarda internete gitmeden bu kopyaları kullanır.
 
-const SURUM = "postur-v20";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
+const SURUM = "postur-v21";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
 const DOSYALAR = [
   "./",
   "./index.html",
   "./ocak-logo.js",
   "./acilis.js",
+  "./poz-isci.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

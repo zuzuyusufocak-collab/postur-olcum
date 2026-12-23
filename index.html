@@ -375,6 +375,11 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
         <a class="pill" href="#m/cva"><span class="pic"><svg width="46" height="46"><use href="#sCva"/></svg></span><span><h3>Baş-boyun açısı</h3><span>Kraniovertebral açı (CVA)</span></span><span class="val" data-son="cva"></span></a>
       </div>
     </div>
+    <div class="sec"><h2>Egzersizler</h2>
+      <div class="pills">
+        <a class="pill" href="#hareketler"><span class="pic"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="#e0ac4c" stroke="#0c1845" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span><h3>Tüm egzersizler</h3><span>Sesli videolar, ölçüm gerekmez</span></span></a>
+      </div>
+    </div>
     <div class="sec"><h2>Arka görünüm</h2>
       <div class="pills">
         <div class="pill soon" aria-disabled="true"><span class="pic"><svg width="46" height="46"><use href="#sSkolyoz"/></svg></span><span><h3>Skolyoz</h3><span>Gövde asimetrisi</span></span><span class="tag" style="margin-inline-start:auto">Yakında</span></div>
@@ -550,6 +555,21 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   </div>
 </section>
 
+<!-- ===== Tüm egzersizler (ölçüm gerekmez) ===== -->
+<section class="screen" id="ekranHareket" hidden>
+  <header class="band"><div class="wrap">
+    <div class="bar">
+      <a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <div class="grow"><h1>Egzersizler</h1><p class="sub">Ölçüm yapmadan izleyebilirsiniz</p></div>
+    </div>
+  </div></header>
+  <div class="wrap">
+    <div id="hrListe"></div>
+    <a href="#olc" class="fbtn planbtn">Size uygun plan için ölçüm yapın</a>
+    <div class="card sec small" id="hrNot"></div>
+  </div>
+</section>
+
 <!-- ===== Egzersiz videosu ===== -->
 <div class="vpen" id="videoPen" role="dialog" aria-modal="true" aria-labelledby="vAd" hidden>
   <div class="bar"><div class="grow"><h2 id="vAd"></h2></div>
@@ -643,6 +663,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="card menu sec" style="padding:4px 0">
       <a href="#profil"><span class="mi"><svg width="18" height="18"><use href="#sKisi"/></svg></span>Profil: kullanıcı adı ve fotoğraf<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#kayit"><span class="mi"><svg width="18" height="18"><use href="#sListe"/></svg></span>Kayıtlarım<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
+      <a href="#hareketler"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Tüm egzersizler<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#takip" id="menuTakip"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 12.5 8.5 17 20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Egzersiz takibi<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#olc"><span class="mi"><svg width="18" height="18"><use href="#sKamera"/></svg></span>Yeni ölçüm<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <button type="button" id="menuNasil"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Nasıl ölçülür?<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
@@ -1000,7 +1021,7 @@ addEventListener("resize",fit);
 
 /* ===== 6. Ekranlar arası geçiş ===== */
 // Adresin sonundaki # kısmına göre ilgili ekranı gösterir (#olc, #kayit, #m/kifoz…); telefonun geri tuşu da böylece çalışır.
-const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip"};
+const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip",hareketler:"ekranHareket"};
 const OLCU={ // ölçüm detay sayfalarının bilgileri
   kifoz:{ad:"Kifoz",baslik:"Torakal kifoz",aciklama:"C7 ve T12 seviyelerindeki sırt teğetleri arasındaki açı. Sırtın üst bölümündeki öne doğru eğriliği gösterir; yuvarlak sırt duruşunda artar."},
   lordoz:{ad:"Lordoz",baslik:"Lomber lordoz",aciklama:"T12 ve S2 seviyelerindeki teğetler arasındaki açı. Bel bölgesindeki içe doğru eğriliği gösterir."},
@@ -1011,9 +1032,9 @@ function git(){
   const h=location.hash.slice(1);let ad=EKRAN[h]?h:"ana";
   if(h.startsWith("m/")&&OLCU[h.slice(2)]){ad="detay";olcu=h.slice(2);detay()}
   for(const k in EKRAN)$(EKRAN[k]).hidden=k!==ad;
-  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip";
+  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip"||ad==="hareketler";
   notBekleyeniKaydet();                                   // yazılmakta olan egzersiz notu varsa kaydet
-  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="ana")anaTakipGoster();
+  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="hareketler")hareketGoster();if(ad==="ana")anaTakipGoster();
   simdiki=ad;
   document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===ad?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   scrollTo(0,0);if(ad==="olc")requestAnimationFrame(fit);
@@ -1132,10 +1153,18 @@ function planListesi(P){ // ölçüme göre egzersiz listesi ve set sayısı
   const normal=!liste.length;if(normal)liste=[EGZ.kifoz[5]];
   return{g,set,normal,liste:liste.map(e=>({ad:e.ad,n:e.n,d:e.d.map(x=>x.replace("%S",set))}))};
 }
+const EGZ_UYARI="tanı ve tedavi yerine geçmez. Ağrı, uyuşma veya baş dönmesi olursa egzersizi bırakın. Osteoporoz, omurga ameliyatı ya da ciddi ağrı varsa programa fizyoterapist kontrolünde başlayın. Kaynaklar: Bansal ve ark. 2014 (Arch Phys Med Rehabil), Sheikhhoseini ve ark. 2018 (J Manipulative Physiol Ther).";
+const egzKart=(e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x}</b>`).join("")}</div>${izleDugme(e.ad)}</div>`;
+// Tüm egzersizler ekranı: ölçüme bakmadan EGZ listesinin hepsini gösterir. Set sayısı ölçüme göre değiştiği için "2–3" yazılır.
+function hareketGoster(){
+  const bolum=(baslik,liste)=>`<div class="sec"><h2>${baslik}</h2><div class="recs">${liste.map(e=>({...e,d:e.d.map(x=>x.replace("%S","2–3"))})).map(egzKart).join("")}</div></div>`;
+  $("hrListe").innerHTML=bolum("Baş ve boyun",EGZ.cva)+bolum("Sırt ve duruş",EGZ.kifoz);
+  $("hrNot").textContent="Bu egzersizler genel bilgi içindir, "+EGZ_UYARI;
+}
 function planGoster(){
   if(!planVeri){const all=readAll(),son=all[all.length-1];if(son)planVeri={kod:son.kod,kayitId:son.id,kifoz:son.kifoz,cva:son.cva,cins:son.cins,yas:son.yas}}
   const P=planVeri;
-  if(!P){$("planAlt").textContent="";$("planOzet").innerHTML="";$("planGiris").textContent="Plan için önce bir ölçüm yapın.";$("planListe").innerHTML="";$("planNot").hidden=true;planDugme();return}
+  if(!P){$("planAlt").textContent="";$("planOzet").innerHTML="";$("planGiris").textContent="Plan için önce bir ölçüm yapın.";$("planListe").innerHTML=`<a href="#hareketler" class="fbtn planbtn">Tüm egzersizlere bak</a>`;$("planNot").hidden=true;planDugme();return}
   const L=planListesi(P),g=L.g;let liste=L.liste;
   const kayitli=P.planId&&planlar().find(p=>p.id===P.planId);   // takipten "Planı gör": başlatılmış planın kendi listesi
   if(kayitli)liste=kayitli.egzersizler.map(e=>({ad:e.ad,n:e.n,d:e.doz}));
@@ -1143,9 +1172,9 @@ function planGoster(){
   $("planOzet").innerHTML=`<span>Kifoz ${f1(P.kifoz)}°</span>${P.cva!=null?`<span>CVA ${f1(P.cva)}°</span>`:""}`;
   if(L.normal)$("planGiris").textContent="Bu ölçümde kifoz ve baş-boyun açısı normal aralıkta; özel bir düzeltici program gerekmiyor. Genel duruş farkındalığı egzersizi yeterli.";
   else $("planGiris").textContent=(g.kifoz?`Kifoz normal aralığın ${f1(g.fark)}° üstünde. `:"")+(g.cva?"Baş-boyun açısı düşük (ileri baş). ":"")+"Aşağıdaki egzersizleri sırayla, ağrısız aralıkta yapın. 8–12 hafta sonra uygulamayla tekrar ölçün.";
-  $("planListe").innerHTML=liste.map((e,i)=>`<div class="card egz"><span class="no">${i+1}</span><h3>${e.ad}</h3><p>${e.n}</p><div class="doz">${e.d.map(x=>`<b>${x}</b>`).join("")}</div>${izleDugme(e.ad)}</div>`).join("");
+  $("planListe").innerHTML=liste.map(egzKart).join("");
   $("planNot").hidden=false;
-  $("planNot").textContent="Bu plan genel bir öneridir, tanı ve tedavi yerine geçmez. Ağrı, uyuşma veya baş dönmesi olursa egzersizi bırakın. Osteoporoz, omurga ameliyatı ya da ciddi ağrı varsa programa fizyoterapist kontrolünde başlayın. Kaynaklar: Bansal ve ark. 2014 (Arch Phys Med Rehabil), Sheikhhoseini ve ark. 2018 (J Manipulative Physiol Ther).";
+  $("planNot").textContent="Bu plan genel bir öneridir, "+EGZ_UYARI;
   degistirOnay=false;planDugme();
 }
 
@@ -1288,7 +1317,7 @@ function takipGoster(){
       $("tkBos").innerHTML=`<div class="sec card"><h3 style="font-size:17px">12 haftalık plan bitti</h3><p class="small" style="margin:6px 0 0">${gunAdi(son.baslangic)} – ${gunAdi(son.bitis)}. Planın ${son.sureGun} gününün ${d.toplam} gününde tüm egzersizler yapıldı. Değişimi görmek için yeni bir ölçüm yapın, ardından yeni planı başlatabilirsiniz.</p><a href="#olc" class="fbtn gold planbtn">Yeni ölçüm yap</a></div>`;
     }else{
       $("tkAlt").textContent="";$("tkOzet").innerHTML="";
-      $("tkBos").innerHTML=`<div class="sec">${bos("Henüz başlatılmış bir plan yok. Bir ölçüm yapın, sonra egzersiz planından “Bu planı başlat”a dokunun.")}<a href="#olc" class="fbtn gold planbtn">Ölç</a></div>`;
+      $("tkBos").innerHTML=`<div class="sec">${bos("Henüz başlatılmış bir plan yok. Bir ölçüm yapın, sonra egzersiz planından “Bu planı başlat”a dokunun.")}<a href="#olc" class="fbtn gold planbtn">Ölç</a><a href="#hareketler" class="fbtn planbtn">Tüm egzersizlere bak</a></div>`;
     }
     return;
   }
@@ -1372,7 +1401,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.12";
+const APP_SURUM="0.13";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?

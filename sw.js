@@ -6,6 +6,7 @@ const SURUM = "postur-v20";         // Dosyalar değişince bu adı değiştiriy
 const DOSYALAR = [
   "./",
   "./index.html",
+  "./ocak-logo.js",
   "./acilis.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",

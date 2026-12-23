@@ -123,6 +123,17 @@ label{display:block;font-weight:700;font-size:13.5px;margin:0 0 6px;padding-left
 .rec .vals b{color:var(--ink)}
 .rec button{min-height:34px;padding:4px 12px;font-size:12.5px;grid-row:1;grid-column:3}
 .rec button.armed{background:#9b2c2c;border-color:#9b2c2c;color:#fff}
+.rec{position:relative}
+.rec .kod a::after{content:"";position:absolute;inset:0;border-radius:24px}   /* kartın tamamı dokunulabilir */
+.rec button{z-index:1}                                                      /* "Sil" bağlantının üstünde kalsın */
+.rec .vals{padding-inline-end:22px}
+.rec .ar{position:absolute;right:16px;bottom:14px;color:#a89f8b;pointer-events:none}
+.rec.secili{box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+/* Kişi kartı */
+.kval{padding:14px 0}.kval+.kval{border-top:1px solid var(--line)}
+.kval .ust{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-weight:700}
+.kval .ust b{font-size:26px;font-weight:800;line-height:1}
+.knot{overflow-wrap:anywhere}
 .none{padding:26px 18px;text-align:center;color:var(--soft);display:grid;justify-items:center;gap:8px;border-radius:24px}
 
 /* ===== Ölçüm detay sayfası ===== */
@@ -651,6 +662,27 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   </div>
 </section>
 
+<!-- ===== Kişi kartı (bir kayda dokununca açılır) ===== -->
+<section class="screen" id="ekranKisi" hidden>
+  <header class="band"><div class="wrap">
+    <div class="bar">
+      <a href="#kayit" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <span class="avatar"><svg width="24" height="24"><use href="#sKisi"/></svg></span>
+      <div class="grow"><h1 class="knot" id="kkKod"></h1><p class="sub" id="kkAlt"></p></div>
+    </div>
+    <div class="ozet" id="kkOzet"></div>
+  </div></header>
+  <div class="wrap">
+    <div class="sec"><h2 id="kkBaslik"></h2><div class="card acik" id="kkDeger" style="padding-block:6px"></div></div>
+    <div class="sec" style="display:grid;gap:10px">
+      <button type="button" class="gold" id="kkOlc">Bu kişiyi yeniden ölç</button>
+      <button type="button" id="kkPlan">Egzersiz planını gör</button>
+    </div>
+    <div class="sec card spark"><div class="small">Kifozun değişimi</div><div id="kkGrafik"></div></div>
+    <div class="sec"><h2>Bu kişinin ölçümleri</h2><div class="recs" id="kkListe"></div></div>
+  </div>
+</section>
+
 <!-- ===== 6. Menü ===== -->
 <section class="screen" id="ekranMenu" hidden>
   <header class="band prof"><div class="wrap">
@@ -917,8 +949,8 @@ function yorum(k,v,c=cins,y=yasG){ // {s: iyi|orta|kotu, t: kısa yazı, lo, hi}
   if(v>hi)return{s:"kotu",t:k==="kifoz"?"Normalin üstünde (artmış kifoz)":"Normalin üstünde (artmış lordoz)",lo,hi,a};
   return{s:"iyi",t:"Normal aralıkta",lo,hi,a};
 }
-function yorumHTML(k,v,olcek){ // renkli etiket + aralık çubuğu
-  const y=yorum(k,v);if(!y)return"";
+function yorumHTML(k,v,olcek,c=cins,y0=yasG){ // renkli etiket + aralık çubuğu
+  const y=yorum(k,v,c,y0);if(!y)return"";
   let g="";
   if(y.lo!=null){const a=Math.min(y.lo,v)-12,b=Math.max(y.hi,v)+12,p=x=>((x-a)/(b-a)*100).toFixed(1);
     g=`<div class="gauge"><span class="n" style="left:${p(y.lo)}%;width:${(p(y.hi)-p(y.lo)).toFixed(1)}%"></span><span class="m" style="left:${p(v)}%"></span></div><div class="aralik">${y.a}</div>`}
@@ -1022,7 +1054,7 @@ addEventListener("resize",fit);
 
 /* ===== 6. Ekranlar arası geçiş ===== */
 // Adresin sonundaki # kısmına göre ilgili ekranı gösterir (#olc, #kayit, #m/kifoz…); telefonun geri tuşu da böylece çalışır.
-const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip",hareketler:"ekranHareket"};
+const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",kisi:"ekranKisi",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip",hareketler:"ekranHareket"};
 const OLCU={ // ölçüm detay sayfalarının bilgileri
   kifoz:{ad:"Kifoz",baslik:"Torakal kifoz",aciklama:"C7 ve T12 seviyelerindeki sırt teğetleri arasındaki açı. Sırtın üst bölümündeki öne doğru eğriliği gösterir; yuvarlak sırt duruşunda artar."},
   lordoz:{ad:"Lordoz",baslik:"Lomber lordoz",aciklama:"T12 ve S2 seviyelerindeki teğetler arasındaki açı. Bel bölgesindeki içe doğru eğriliği gösterir."},
@@ -1030,14 +1062,15 @@ const OLCU={ // ölçüm detay sayfalarının bilgileri
 };
 let olcu="kifoz";
 function git(){
-  const h=location.hash.slice(1);let ad=EKRAN[h]?h:"ana";
+  const h=location.hash.slice(1);let ad=EKRAN[h]&&h!=="kisi"?h:"ana";
+  if(h.startsWith("k/"))ad=kisiGoster(h.slice(2))?"kisi":"kayit";      // #k/<kayıt no>: kişi kartı; kayıt silinmişse listeye dön
   if(h.startsWith("m/")&&OLCU[h.slice(2)]){ad="detay";olcu=h.slice(2);detay()}
   for(const k in EKRAN)$(EKRAN[k]).hidden=k!==ad;
   $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip"||ad==="hareketler";
   notBekleyeniKaydet();                                   // yazılmakta olan egzersiz notu varsa kaydet
   if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="hareketler")hareketGoster();if(ad==="ana")anaTakipGoster();
   simdiki=ad;
-  document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===ad?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===(ad==="kisi"?"kayit":ad)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   scrollTo(0,0);if(ad==="olc")requestAnimationFrame(fit);
 }
 function detay(){ // seçilen ölçümün sayfasını doldur
@@ -1049,10 +1082,13 @@ function detay(){ // seçilen ölçümün sayfasını doldur
   $("dYorum").innerHTML=son?`<div class="small" style="font-weight:700;color:var(--ink)">Son ölçümün yorumu</div>${yorumHTML(olcu,son[olcu])}`:`<div class="small">${olcu==="cva"?`Normal: ${CVA_IYI}° ve üstü; ${CVA_KOTU}–${CVA_IYI}° sınırda; ${CVA_KOTU}° altı ileri baş postürü.`:"Ölçüm yapınca normal aralığa göre yorum burada çıkar."}</div>`;
   cins=kc;yasG=ky;
   const v=all.slice(-8).map(r=>r[olcu]);
-  if(v.length<2){$("dGrafik").innerHTML=`<p class="small" style="margin:8px 0 0">Grafik için en az iki ölçüm gerekir.</p>`;return}
+  $("dGrafik").innerHTML=grafik(v);
+}
+function grafik(v){ // küçük çizgi grafik (ölçüm detayı ve kişi kartı kullanır)
+  if(v.length<2)return`<p class="small" style="margin:8px 0 0">Grafik için en az iki ölçüm gerekir.</p>`;
   const mn=Math.min(...v)-3,mx=Math.max(...v)+3,X=i=>10+i*(280/(v.length-1)),Y=x=>80-(x-mn)/(mx-mn)*66;
   const p=v.map((x,i)=>`${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(" ");
-  $("dGrafik").innerHTML=`<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-label="Son ölçümlerin grafiği"><polyline points="10,86 ${p} ${X(v.length-1)},86" fill="#fbefd6" stroke="none"/><polyline points="${p}" fill="none" stroke="#e0ac4c" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3.5" fill="#0c1845"/>`).join("")}</svg>`;
+  return`<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-label="Son ölçümlerin grafiği"><polyline points="10,86 ${p} ${X(v.length-1)},86" fill="#fbefd6" stroke="none"/><polyline points="${p}" fill="none" stroke="#e0ac4c" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3.5" fill="#0c1845"/>`).join("")}</svg>`;
 }
 addEventListener("hashchange",git);
 // Açılış ekranı, ilk kullanımda karşılama ekranı
@@ -1402,7 +1438,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.14";
+const APP_SURUM="0.16";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
@@ -1435,7 +1471,7 @@ function ayarUygula(A){
   const g=yazi(A.enAzSurum,10);
   $("guncelle").hidden=!(g&&surumKucuk(APP_SURUM,g));
   $("guncelleM").textContent=yazi(A.guncellemeMesaji,300)||"Lütfen uygulamanın yeni sürümünü kurun.";
-  show(frozen?frozen.r:ema);if(location.hash.startsWith("#m/"))detay();
+  show(frozen?frozen.r:ema);if(location.hash.startsWith("#m/"))detay();if(simdiki==="kisi")kisiGoster(location.hash.slice(3));
 }
 $("surumYazi").textContent=APP_SURUM;
 try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){}   // önce telefondaki son kopya
@@ -1574,13 +1610,42 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function stamp(){const d=new Date(),z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function msg(id,t,c){const m=$(id);m.textContent=t;m.className="msg "+(c||"")}
 let armed=null;
-function recCard(r,del){ // bir ölçümün kartı
-  return `<div class="card rec"><div class="big">${Math.round(r.kifoz)}°<small>kifoz</small></div>
-    <div class="kod">${esc(r.kod)} <span class="tag ${r.kaynak==="etiketli"?"etk":"auto"}">${esc(r.kaynak||"")}</span></div>
+function recCard(r,del,secili){ // bir ölçümün kartı; dokununca kişi kartı açılır
+  return `<div class="card rec${secili?" secili":""}"><div class="big">${Math.round(r.kifoz)}°<small>kifoz</small></div>
+    <div class="kod"><a href="#k/${esc(r.id)}"${secili?` aria-current="true"`:""}>${esc(r.kod)}</a> <span class="tag ${r.kaynak==="etiketli"?"etk":"auto"}">${esc(r.kaynak||"")}</span></div>
     ${del?`<button type="button" data-del="${esc(r.id)}" class="${armed===r.id?"armed":""}">${armed===r.id?"Eminim, sil":"Sil"}</button>`:""}
     <div class="meta">${esc(r.tarih)}${r.not?" · "+esc(r.not):""}</div>
-    <div class="vals">${(()=>{const kc=cins,ky=yasG;if(r.cins){cins=r.cins;yasG=r.yas||yasG}const y=yorum("kifoz",r.kifoz);cins=kc;yasG=ky;return y&&y.s?`<span class="acik"><span class="yr ${y.s}" style="margin:0;padding:2px 8px;font-size:11px">${y.t}</span></span>`:""})()}<span>Lordoz <b>${f1(r.lordoz)}°</b></span><span>İndeks <b>${f1(r.indeks)}</b></span>${r.cva!=null?`<span>CVA <b>${f1(r.cva)}°</b></span>`:""}</div></div>`;
+    <div class="vals">${(()=>{const kc=cins,ky=yasG;if(r.cins){cins=r.cins;yasG=r.yas||yasG}const y=yorum("kifoz",r.kifoz);cins=kc;yasG=ky;return y&&y.s?`<span class="acik"><span class="yr ${y.s}" style="margin:0;padding:2px 8px;font-size:11px">${y.t}</span></span>`:""})()}<span>Lordoz <b>${f1(r.lordoz)}°</b></span><span>İndeks <b>${f1(r.indeks)}</b></span>${r.cva!=null?`<span>CVA <b>${f1(r.cva)}°</b></span>`:""}</div><svg class="ar" width="16" height="16" aria-hidden="true"><use href="#sOk"/></svg></div>`;
 }
+/* ===== Kişi kartı ===== */
+// Aynı kişi koduyla kaydedilen bütün ölçümleri tek sayfada toplar. "id": dokunulan ölçüm.
+const kodEs=k=>String(k).trim().toLowerCase();           // "ftr-012" ile "FTR-012" aynı kişi sayılır
+let kisiKayit=null;
+function kisiGoster(id){
+  const all=readAll(),r=all.find(x=>x.id===id);if(!r)return false;
+  kisiKayit=r;
+  const hep=all.filter(x=>kodEs(x.kod)===kodEs(r.kod)),i=hep.indexOf(r),once=hep[i-1],c=r.cins||cins,y=r.yas||yasG;
+  $("kkKod").textContent=r.kod;
+  $("kkAlt").textContent=`${hep.length} ölçüm · ilk ölçüm ${hep[0].tarih.slice(0,10)}`;
+  $("kkOzet").innerHTML=(r.cins?`<span>${r.cins==="K"?"Kadın":"Erkek"}</span><span>${esc(r.yas||"")} yaş</span>`:"")+`<span>${r.kaynak==="etiketli"?"Etiketli ölçüm":"Otomatik ölçüm"}</span>`;
+  $("kkBaslik").textContent=(i===hep.length-1?"Son ölçüm":`${i+1}. ölçüm`)+" · "+r.tarih;
+  $("kkDeger").innerHTML=[["Kifoz","kifoz"],["Lordoz","lordoz"],["Baş-boyun açısı (CVA)","cva"]].filter(([,k])=>r[k]!=null).map(([ad,k])=>{
+    const f=once&&once[k]!=null?r[k]-once[k]:null;         // bir önceki ölçüme göre fark
+    return`<div class="kval"><div class="ust"><span>${ad}</span><b>${f1(r[k])}°</b></div>${yorumHTML(k,r[k],true,c,y)}${f!=null?`<div class="small" style="margin-top:6px">Önceki ölçüme göre ${f>0?"+":f<0?"−":""}${f1(Math.abs(f))}°</div>`:""}</div>`}).join("")
+    +`<div class="kval small">Kifoz indeksi <b style="color:var(--ink)">${f1(r.indeks)}</b>${r.not?`<div class="knot" style="margin-top:6px">Not: ${esc(r.not)}</div>`:""}</div>`;
+  const g=planGerekli(r,r.cins,r.yas);$("kkPlan").hidden=!(g.kifoz||g.cva);
+  $("kkGrafik").innerHTML=grafik(hep.slice(-8).map(x=>x.kifoz));
+  $("kkListe").innerHTML=hep.slice().reverse().map(x=>recCard(x,false,x===r)).join("");
+  return true;
+}
+$("kkListe").addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;   // aynı kişide gezinirken "geri" doğrudan listeye dönsün
+  e.preventDefault();location.replace(a.getAttribute("href"))});
+$("kkPlan").addEventListener("click",()=>{const r=kisiKayit;planVeri={kod:r.kod,kayitId:r.id,kifoz:r.kifoz,cva:r.cva,cins:r.cins,yas:r.yas};location.hash="egzersiz"});
+$("kkOlc").addEventListener("click",()=>{const r=kisiKayit;
+  if(frozen)$("freezeB").click();                          // başka birinin dondurulmuş ölçümü bu koda kaydedilmesin
+  $("kod").value=r.kod;$("not").value="";$("riza").checked=false;
+  if(r.cins){cins=r.cins;yasG=r.yas||yasG;localStorage.setItem("cins",cins);localStorage.setItem("yas",yasG);profilGoster();show(ema)}
+  location.hash="olc"});
 const bos=t=>`<div class="card none"><svg width="40" height="40" style="color:#d9d2c2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>${t}</div>`;
 function render(){
   const all=readAll(),q=$("filt").value.trim().toLowerCase(),rows=all.filter(r=>!q||r.kod.toLowerCase().includes(q)).reverse();

@@ -1,6 +1,7 @@
 // ===== Açılış animasyonu =====
-// Eğri duran bir omurga alttan üste nota nota yanar, sonra akorla birlikte dikleşir.
-// Aşağıdaki zamanlar saniyedir. Sesi üreten araclar/acilis-sesi/ses_uret.py de bu listeyi okur;
+// Öne eğik duran bir insan, dilim dilim alttan üste nota nota belirir, sonra akorla birlikte doğrulur.
+// Vücudun şekli acilis-model.js dosyasındadır (üç boyutlu modelin yatay dilimleri).
+// Aşağıdaki zamanlar saniyedir; "omurlar" yedi notanın, "bas" başın belirdiği andır. Sesi üreten araclar/acilis-sesi/ses_uret.py de bu listeyi okur;
 // omurlar, bas, dik, yazi ya da imza değişirse ses/acilis.mp3 yeniden üretilmelidir.
 // kapan ve son sadece görüntüyü ilgilendirir. Alttaki logoyu ocak-logo.js çizer.
 const ZAMAN = {
@@ -43,20 +44,58 @@ function acilisOynat(tuval, ses, bitince) {
     c.fillRect(x - r, y - r, 2 * r, 2 * r);
   }
 
-  // dik=0 öne eğik duruş, dik=1 düzgün duruş. Omurların ve başın yerini verir.
-  function durus(dik, b) {
-    const p = [];
-    let x = 0, y = 0;
-    for (let i = 0; i <= N; i++) {
-      const s = i / N;
-      const egik = -.22 + 1.25 * s ** 1.6, duz = .10 * Math.sin(2 * Math.PI * s + .3);
-      const aci = egik + (duz - egik) * dik;
-      if (i) { const adim = b * (i === N ? 1.45 : 1); x += Math.sin(aci) * adim; y -= Math.cos(aci) * adim; }
-      p.push({ x, y, aci });
+  // Modeli aç: her halka vücudun bir dilimi, her noktanın üç duruştaki yeri var (eğik, orta, dik)
+  const M = ACILIS_MODEL, ham = atob(M.veri), V = new Int16Array(ham.length / 2);
+  for (let i = 0; i < V.length; i++) V[i] = ham.charCodeAt(2 * i) | ham.charCodeAt(2 * i + 1) << 8;
+  const ALT = V[7] / 100, BOYUN = 5.45, UST = 7.8, BEL = .55, ENSE = 5.35;
+  let sira = 0;
+  const halkalar = M.n.map(n => { let x = 0; for (let i = sira; i < sira + n; i++) x += V[i * 9 + 6] / n / 100; const y = V[sira * 9 + 7] / 100; const h = { bas: sira, n, y, kol: Math.abs(x) > 1.75 }; sira += n; return h; });
+  // Yedi nota için sırtın ortasındaki yedi nokta: S2'den C7'ye. Her seviyede orta çizgideki en arkadaki nokta.
+  const omurga = Array.from({ length: N }, (_, i) => {
+    const y = BEL + i * (ENSE - BEL) / (N - 1); let en = 0, puan = 1e9;
+    for (const h of halkalar) if (Math.abs(h.y - y) < .09) for (let j = h.bas; j < h.bas + h.n; j++) {
+      const p = V[j * 9 + 8] + 4 * Math.abs(V[j * 9 + 6]); if (p < puan) { puan = p; en = j; }
     }
-    const ox = p.reduce((a, q) => a + q.x, 0) / p.length;
-    p.forEach(q => q.x -= ox);
-    return p;
+    return en;
+  });
+  // Üç duruş arasından geçen eğri: dik=0 eğik, .5 orta, 1 dik
+  const karis = (a, o, d, k) => a * (1 - k) * (1 - 2 * k) + o * 4 * k * (1 - k) + d * k * (2 * k - 1);
+  const X = new Float32Array(Math.max(...M.n)), Y = new Float32Array(X.length);
+
+  // Vücudu çizer. an(y): o yükseklikteki dilimin belirdiği an. Dilimler alttan üste çizildiği için üstteki alttakini örter.
+  function vucut(t, dik, cx, taban, o, aci, an, parla) {
+    const sa = Math.sin(aci), ca = Math.cos(aci), se = Math.sin(.24), ce = Math.cos(.24);
+    const yer = (x, y, z) => { const yan = z * sa + x * ca, on = z * ca - x * sa; return [cx + yan * o, taban - (y * ce - on * se) * o]; };
+    const nokta = j => yer(...[0, 1, 2].map(e => karis(V[j * 9 + e], V[j * 9 + 3 + e], V[j * 9 + 6 + e], dik) / 100));
+    c.lineJoin = "round";
+    // Işık sağ üstten gelir: çizgiler solda bal rengi, sağda açık
+    const ton = c.createLinearGradient(cx - o * 2.8, 0, cx + o * 2.6, -o);
+    ton.addColorStop(0, "#c08a26"); ton.addColorStop(.5, "#f0bd48"); ton.addColorStop(1, "#ffe9b4");
+    // Aynı yükseklikteki dilimlerde uzaktaki önce
+    const S = halkalar.map(h => { const j = (h.bas + (h.n >> 1)) * 9; return { h, on: V[j + 8] * ca - V[j + 6] * sa }; })
+      .sort((a, b) => a.h.y - b.h.y || a.on - b.on);
+    for (const { h } of S) {
+      const g = t - an(h);
+      if (g <= 0) continue;
+      const gel = cikis(gec(g, 0, .3)), vur = Math.exp(-g * 3.6), sol = sinirla((h.y - ALT) / 2.6), isilti = Math.min(1, vur + parla(h.y));
+      let ox = 0, oy = 0;
+      for (let i = 0; i < h.n; i++) {
+        const j = (h.bas + i) * 9;
+        const p = yer(karis(V[j], V[j + 3], V[j + 6], dik) / 100, karis(V[j + 1], V[j + 4], V[j + 7], dik) / 100, karis(V[j + 2], V[j + 5], V[j + 8], dik) / 100);
+        X[i] = p[0]; Y[i] = p[1]; ox += p[0]; oy += p[1];
+      }
+      ox /= h.n; oy /= h.n;
+      const b = 1 + .22 * (1 - gel);  // belirirken hafifçe genişten yerine oturur
+      c.beginPath();
+      for (let i = 0; i < h.n; i++) { const x = ox + (X[i] - ox) * b, y = oy + (Y[i] - oy) * b; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.globalAlpha = gel * sol;
+      c.fillStyle = `rgb(${38 + 74 * isilti},${33 + 48 * isilti},${27 + 14 * isilti})`; c.fill();
+      c.lineWidth = Math.max(.9, o * .034) * (1 + isilti * .4);
+      c.strokeStyle = ton; c.stroke();
+      if (isilti > .03) { c.strokeStyle = `rgba(255,248,222,${isilti})`; c.stroke(); }
+    }
+    c.globalAlpha = 1;
+    return nokta;
   }
 
   function yazi(metin, y, boy, agirlik, aralik, renk, gor) {
@@ -75,10 +114,10 @@ function acilisOynat(tuval, ses, bitince) {
   }
 
   function ciz(t) {
-    const Z = ZAMAN, b = Math.min(H * .043, W * .088), cx = W / 2, taban = H * .52;
+    const Z = ZAMAN, o = Math.min(H * .047, W * .108), cx = W / 2, taban = H * .487;
     const acilma = yumusak(gec(t, 0, 1.6)), sonra = t - Z.dik;
     // Akorda yerine oturur, ardından çok hafif bir yaylanma
-    const dik = yumusak(gec(t, Z.dogrul, Z.dik - Z.dogrul)) + (sonra > 0 ? .05 * Math.sin(sonra * 9) * Math.exp(-sonra * 5) : 0);
+    const dik = yumusak(gec(t, Z.dogrul, Z.dik - Z.dogrul)) + (sonra > 0 ? .035 * Math.sin(sonra * 9) * Math.exp(-sonra * 5) : 0);
 
     // Zemin
     c.globalCompositeOperation = "source-over";
@@ -89,52 +128,52 @@ function acilisOynat(tuval, ses, bitince) {
     isik(cx, H * .37, H * .46, "176,128,44", .12 + .20 * acilma);
     if (sonra > 0) isik(cx, H * .37, H * .36, "255,200,90", .30 * cikis(gec(sonra, 0, .12)) * (.35 + .65 * Math.exp(-sonra * 1.6)));
 
-    // Çekül çizgisi: duruş dikleşince ortadan iki yana uzar
-    if (sonra > -.05) {
-      const u = cikis(gec(sonra, -.05, .8)), orta = taban - b * 3.7, boy = b * 6.4 * u;
-      const g = c.createLinearGradient(0, orta - boy, 0, orta + boy), a = .5 * (.45 + .55 * Math.exp(-sonra * 1.5));
-      g.addColorStop(0, "rgba(255,226,170,0)"); g.addColorStop(.5, `rgba(255,226,170,${a})`); g.addColorStop(1, "rgba(255,226,170,0)");
-      c.fillStyle = g; c.fillRect(cx - .6, orta - boy, 1.2, 2 * boy);
-    }
+    // Vücut: her nota gövdenin yedide birini, "bas" anı başı getirir
+    const an = ({ y, kol }) => {
+      if (kol && y < 4.3) return Z.omurlar[5] + .1 + (4.3 - y) * .085;  // kollar omuzdan aşağı iner
+      if (y >= BOYUN) return Z.bas + (y - BOYUN) / (UST - BOYUN) * .22;
+      if (y < BEL) return Z.omurlar[0] - .1 + (BEL - y) * .06;  // bacaklar ilk notada aşağı doğru
+      const s = (y - BEL) / (ENSE - BEL) * (N - 1), i = Math.min(N - 2, Math.floor(s));
+      return Z.omurlar[i] + (Z.omurlar[i + 1] - Z.omurlar[i]) * (s - i) - .12;
+    };
+    // Akorla birlikte alttan üste geçen ışık
+    const parla = y => sonra < 0 ? 0 : .85 * Math.exp(-(((y - ALT) / (UST - ALT) - sonra * 1.9) ** 2) * 26) + .25 * Math.exp(-sonra * 3);
+    const donus = (82 + 46 * yumusak(gec(t, .4, 3.8))) * Math.PI / 180;  // yandan başlar, sırtını gösterecek kadar döner
+    c.globalCompositeOperation = "source-over";
+    const nokta = vucut(t, dik, cx - o * .55 * (1 - dik), taban, o, donus, an, parla);
 
-    // Omurlar ve baş
-    const p = durus(dik, b);
+    // Sırttaki yedi nokta notalarla yanar, akorda aralarından bir çizgi geçer
+    const p = omurga.map(nokta);
+    if (sonra > -.1) {
+      const u = cikis(gec(sonra, -.1, .6)) * (N - 1);
+      c.beginPath(); c.moveTo(...p[0]);
+      for (let k = .1; k <= u; k += .1) {  // noktalardan geçen yumuşak eğri (Catmull-Rom)
+        const j = Math.min(N - 2, Math.floor(k)), f = k - j, q = [p[Math.max(0, j - 1)], p[j], p[j + 1], p[Math.min(N - 1, j + 2)]];
+        c.lineTo(...[0, 1].map(e => .5 * (2 * q[1][e] + (q[2][e] - q[0][e]) * f + (2 * q[0][e] - 5 * q[1][e] + 4 * q[2][e] - q[3][e]) * f * f + (3 * q[1][e] - q[0][e] - 3 * q[2][e] + q[3][e]) * f ** 3)));
+      }
+      c.lineCap = "round"; c.strokeStyle = "rgba(255,214,120,.35)"; c.lineWidth = o * .22; c.stroke();
+      c.strokeStyle = "#fff6dc"; c.lineWidth = o * .07; c.stroke();
+    }
     p.forEach((q, i) => {
-      const an = i < N ? Z.omurlar[i] : Z.bas, g = t - an;
+      const g = t - Z.omurlar[i];
       if (g < 0) return;
-      const x = cx + q.x, y = taban + q.y, vur = Math.exp(-g * 4.5), gel = cikis(gec(g, 0, .28));
-      const akor = sonra > 0 ? Math.exp(-sonra * 3) : 0;
+      const vur = Math.exp(-g * 4), akor = sonra > 0 ? Math.exp(-sonra * 2.5) : 0;
       c.globalCompositeOperation = "lighter";
-      isik(x, y, b * 2.6, "255,190,95", .10 + .55 * vur + .28 * akor);
-      // Notayla yayılan ince halka
-      if (g < .65) {
-        c.strokeStyle = `rgba(255,224,165,${.26 * (1 - g / .65) ** 2})`; c.lineWidth = 1;
-        c.beginPath(); c.ellipse(x, y, b * (.8 + 2.1 * cikis(g / .65)), b * (.3 + .85 * cikis(g / .65)), q.aci, 0, 7); c.stroke();
-      }
+      isik(...q, o * 1.9, "255,200,100", .16 + .7 * vur + .35 * akor);
       c.globalCompositeOperation = "source-over";
-      c.save(); c.translate(x, y); c.rotate(q.aci); c.globalAlpha = sinirla(g / .06);
-      const parla = Math.max(vur, akor * .8);
-      if (i < N) {
-        const en = b * (1.72 - .115 * i) * (.35 + .65 * gel), boy = b * (.62 - .022 * i);
-        const r = c.createLinearGradient(-en / 2, -boy, en / 2, boy);
-        r.addColorStop(0, "#fff1c4"); r.addColorStop(.45, "#f4c54f"); r.addColorStop(1, "#cf9423");
-        c.fillStyle = r; c.beginPath(); c.roundRect(-en / 2, -boy / 2, en, boy, boy / 2); c.fill();
-        c.fillStyle = `rgba(255,252,240,${parla * .85})`; c.fill();
-      } else {
-        const R = b * .62 * (.4 + .6 * gel), r = c.createRadialGradient(-R * .35, -R * .4, 0, 0, 0, R * 1.05);
-        r.addColorStop(0, "#fff8e4"); r.addColorStop(.5, "#f8d272"); r.addColorStop(1, "#cf9423");
-        c.fillStyle = r; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
-        c.fillStyle = `rgba(255,252,240,${parla * .85})`; c.fill();
+      c.fillStyle = "#fff8e8"; c.beginPath(); c.arc(...q, o * .13 * (1 + .9 * vur), 0, 7); c.fill();
+      if (g < .65) {  // notayla yayılan ince halka
+        c.strokeStyle = `rgba(255,232,180,${.5 * (1 - g / .65) ** 2})`; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(...q, o * (.2 + 1.3 * cikis(g / .65)), 0, 7); c.stroke();
       }
-      c.restore();
     });
 
     // Akorla açılan geniş ışık halkası
     if (sonra > 0 && sonra < 1.6) {
       c.globalCompositeOperation = "lighter";
       const u = sonra / 1.6;
-      c.strokeStyle = `rgba(255,222,160,${.42 * (1 - u) ** 2})`; c.lineWidth = 1.5;
-      c.beginPath(); c.arc(cx, taban - b * 3.7, b * (3.5 + 9 * cikis(u)), 0, 7); c.stroke();
+      c.strokeStyle = `rgba(255,222,160,${.38 * (1 - u) ** 2})`; c.lineWidth = 1.5;
+      c.beginPath(); c.arc(cx, H * .36, o * (3.5 + 9 * cikis(u)), 0, 7); c.stroke();
     }
 
     // Yazılar
@@ -143,7 +182,7 @@ function acilisOynat(tuval, ses, bitince) {
     const bb = Math.min(W * .118, 54), y0 = H * .675;
     yazi("Postür", y0, bb, 600, bb * .02, "#fff8e8", gec(t, Z.yazi - .06, .6));
     yazi("ÖLÇÜM", y0 + bb * .82, bb * .30, 600, bb * .17, "#f4c54f", gec(t, Z.yazi + .16, .6));
-    // Ocak Labs logosu: omurga dikleşirken dönmeye başlar, "imza" notasında sola kayıp adını açar
+    // Ocak Labs logosu: kişi doğrulurken dönmeye başlar, "imza" notasında sola kayıp adını açar
     ocakLogoCiz(c, t - (Z.imza - OCAK_LOGO_KAYMA), W / 2, H * .9, Math.min(W * .42, 190));
   }
 

@@ -7,6 +7,7 @@ const DOSYALAR = [
   "./",
   "./index.html",
   "./ocak-logo.js",
+  "./acilis-model.js",
   "./acilis.js",
   "./poz-isci.js",
   "./manifest.webmanifest",

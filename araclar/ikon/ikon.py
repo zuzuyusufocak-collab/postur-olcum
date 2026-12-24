@@ -1,8 +1,8 @@
-# Uygulama ikonu ve Android açılış zemini: kömür zemin, bal rengi ölçüm halkası ve omurga.
+# Uygulama ikonu ve Android açılış zemini: kömür zeminde bal rengi omurga ve açık renk baş.
 # Depo kökünden çalıştırılır: python3 araclar/ikon/ikon.py   (numpy ve pillow gerekir)
 import glob, math
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw
 
 def renk(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 def gecis(duraklar, t):
@@ -10,43 +10,42 @@ def gecis(duraklar, t):
     return np.stack([np.interp(t, k, r[:, i]) for i in range(3)], -1)
 def resim(a): return Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGB")
 
-def zemin(S):
-    y, x = np.mgrid[0:S, 0:S] / S
-    c = gecis([(0, "#6a5b43"), (.5, "#443b2f"), (1, "#2a251f")], (x * .45 + y * .75) / 1.2)
-    g = (np.clip(1 - np.hypot(x - .5, y - .47) / .42, 0, 1) ** 2 * .22)[..., None]
-    return resim(c * (1 - g) + renk("#c08a2c") * g)
+# Figür 1024 birimlik kareye göre yazılıdır. Baş: (x, y, yarıçap). Omurlar: (x, y, genişlik, kalınlık, eğim derecesi).
+BAS = (572, 240, 88)
+OMURLAR = [(537, 396, 212, 70, 11.8), (500, 497, 235, 72, 10.6), (479, 598, 258, 75, 2.8), (486, 699, 281, 78, -7.1), (517, 800, 304, 80, -12.1)]
 
-def maske(S, k):
-    # k: amblemin boyutu (1 = ikonun tamamı)
-    M = Image.new("L", (S, S), 0); d = ImageDraw.Draw(M)
-    m, R, w = S / 2, .335 * S * k, .026 * S * k
-    d.ellipse([m - R, m - R, m + R, m + R], outline=255, width=int(w))
-    for i in range(1, 24):
-        a, ana = i * math.pi / 12, i % 6 == 0
-        r1, r2 = R - w * (2.6 if ana else 1.6), R - w * .9
-        d.line([m + r1 * math.sin(a), m - r1 * math.cos(a), m + r2 * math.sin(a), m - r2 * math.cos(a)], fill=255, width=max(1, int(w * (.7 if ana else .38))))
-    omur = []
-    for i in range(10):
-        t = i / 9
-        omur.append((m + (-.075 + .12 * math.sin(t * math.pi * .95) - .03 * t) * S * k, m + (-.225 + t * .415) * S * k, (.024 + .011 * t) * S * k))
-    d.line([p[:2] for p in omur], fill=255, width=int(.012 * S * k), joint="curve")
-    for x, y, r in omur: d.ellipse([x - r, y - r, x + r, y + r], fill=255)
-    a = math.radians(58)
-    d.line([*omur[0][:2], m + R * .86 * math.sin(a) * .98, m - R * .86 * math.cos(a)], fill=255, width=int(.013 * S * k))
-    return M, omur
+def zemin(S):
+    y = (np.mgrid[0:S, 0:S][0] + .5) / S
+    return resim(gecis([(0, "#4a4034"), (1, "#2b2620")], y))
 
 def amblem(S, k=1.0):
-    """Saydam zeminde halka + omurga."""
-    B = S * 2; M, omur = maske(B, k)
-    isik = M.resize((B // 4, B // 4)).filter(ImageFilter.GaussianBlur(B * .012)).resize((B, B))
-    c = Image.new("RGBA", (B, B), (255, 200, 90, 0)); c.putalpha(isik.point(lambda v: int(v * .5)))
-    y, x = np.mgrid[0:B, 0:B] / B
-    bal = resim(gecis([(0, "#fff0bd"), (.4, "#fbd36a"), (.75, "#f4c54f"), (1, "#e0a128")], (y - .15) / .7 + (x - .5) * .25)).convert("RGBA")
-    bal.putalpha(M); c = Image.alpha_composite(c, bal)
-    p = Image.new("RGBA", (B, B), (0, 0, 0, 0)); d = ImageDraw.Draw(p)
-    for x, y, r in omur:
-        q = r * .32; d.ellipse([x - r * .35 - q, y - r * .35 - q, x - r * .35 + q, y - r * .35 + q], fill=(255, 255, 240, 170))
-    return Image.alpha_composite(c, p).resize((S, S), Image.LANCZOS)
+    """Saydam zeminde baş + omurga. k: figürün boyutu (1 = ikondaki asıl boyu)."""
+    B = S * 4; o = B / 1024 * k; yer = lambda x, y: (B / 2 + (x - 512) * o, B / 2 + (y - 512) * o)
+    M = Image.new("L", (B, B), 0); d = ImageDraw.Draw(M)
+    for x, y, en, kal, egim in OMURLAR:
+        a = math.radians(egim); u, v = math.cos(a) * (en - kal) / 2, math.sin(a) * (en - kal) / 2; r = kal / 2 * o
+        p, q = yer(x - u, y - v), yer(x + u, y + v); n = (-math.sin(a) * r, math.cos(a) * r)
+        d.polygon([(p[0] + n[0], p[1] + n[1]), (q[0] + n[0], q[1] + n[1]), (q[0] - n[0], q[1] - n[1]), (p[0] - n[0], p[1] - n[1])], fill=255)
+        for e in (p, q): d.ellipse([e[0] - r, e[1] - r, e[0] + r, e[1] + r], fill=255)
+    H = Image.new("L", (B, B), 0); x, y = yer(*BAS[:2]); r = BAS[2] * o
+    ImageDraw.Draw(H).ellipse([x - r, y - r, x + r, y + r], fill=255)
+    M, H = (m.resize((S, S), Image.LANCZOS) for m in (M, H))
+    y = ((np.mgrid[0:S, 0:S][0] + .5) / S - .5) / k + .5
+    c = resim(gecis([(.195, "#ffdc85"), (.82, "#edb23a")], y))
+    c.paste(Image.new("RGB", (S, S), "#fff4d6"), mask=H.point(lambda v: 255 if v else 0))
+    c = c.convert("RGBA"); c.putalpha(ImageChops.lighter(M, H)); return c
+
+def bildirim():
+    """Bildirim çubuğundaki tek renk simge: aynı figür, 24 birimlik karede."""
+    o = 20 / 696; X, Y = lambda x: 12 + (x - 509) * o, lambda y: 12 + (y - 497) * o
+    x, y, r = X(BAS[0]), Y(BAS[1]), BAS[2] * o
+    s = ['<?xml version="1.0" encoding="utf-8"?>', "<!-- Bildirim çubuğundaki küçük simge: uygulama ikonundaki figür (Android bunu tek renk, beyaz gösterir). araclar/ikon/ikon.py üretir. -->",
+         '<vector xmlns:android="http://schemas.android.com/apk/res/android"', '    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">',
+         f'    <path android:fillColor="#FFFFFFFF" android:pathData="M{x - r:.2f},{y:.2f}a{r:.2f},{r:.2f} 0,1 0,{2 * r:.2f} 0a{r:.2f},{r:.2f} 0,1 0,{-2 * r:.2f} 0z" />']
+    for x, y, en, kal, egim in OMURLAR:   # kalın, yuvarlak uçlu kısa çizgiler
+        kal *= .92; a = math.radians(egim); u, v = math.cos(a) * (en - kal) / 2, math.sin(a) * (en - kal) / 2
+        s.append(f'    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="{kal * o:.2f}" android:strokeLineCap="round" android:pathData="M{X(x - u):.2f},{Y(y - v):.2f}L{X(x + u):.2f},{Y(y + v):.2f}" />')
+    return "\n".join(s + ["</vector>", ""])
 
 def acilis(w, h):
     y, x = np.mgrid[0:h, 0:w]
@@ -58,7 +57,7 @@ def acilis(w, h):
 if __name__ == "__main__":
     Z, A = zemin(1024), amblem(1024)
     tam = Image.alpha_composite(Z.convert("RGBA"), A).convert("RGB")
-    kucuk = Image.alpha_composite(Z.convert("RGBA"), amblem(1024, .85)).convert("RGB")   # Android'in kırptığı kenarlar için küçük amblem
+    kucuk = Image.alpha_composite(Z.convert("RGBA"), amblem(1024, .92)).convert("RGB")   # kenarları kırpılan ikonlar için biraz küçük figür
     kucultme = lambda m, s: m.resize((s, s), Image.LANCZOS)
     Z.save("assets/icon-background.png"); A.save("assets/icon-foreground.png"); tam.save("assets/icon-only.png")
     kucultme(tam, 192).save("icons/icon-192.png"); kucultme(tam, 512).save("icons/icon-512.png")
@@ -71,3 +70,4 @@ if __name__ == "__main__":
         elif y.endswith("foreground.png"): yeni = kucultme(A, s)
         else: yeni = kucultme(tam, s).convert("RGBA"); yeni.putalpha(eski.convert("RGBA").getchannel("A"))   # köşe biçimi aynı kalsın
         yeni.save(y)
+    open("android/app/src/main/res/drawable/ic_bildirim.xml", "w", encoding="utf-8").write(bildirim())

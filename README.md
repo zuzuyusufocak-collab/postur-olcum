@@ -9,6 +9,7 @@ Görüntü cihazdan çıkmaz; ölçümler kişi koduyla yalnızca tarayıcıda (
 Yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.
 
 `lib/` klasöründeki MediaPipe dosyaları Apache 2.0 lisanslıdır (`lib/LICENSE-mediapipe.txt`).
+`acilis-model.js` içindeki insan figürü MakeHuman modelinden (CC0) üretilmiştir (`araclar/acilis-modeli/dilim.py`).
 `egzersiz/` klasöründeki videoların model ve ses lisansları `egzersiz/LISANS.txt` içindedir.
 
 ## Telefona kurma

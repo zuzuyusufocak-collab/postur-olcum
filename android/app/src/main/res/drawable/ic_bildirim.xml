@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bildirim çubuğundaki küçük simge: ölçüm halkası + omurga (Android bunu tek renk, beyaz gösterir) -->
+<!-- Bildirim çubuğundaki küçük simge: uygulama ikonundaki figür (Android bunu tek renk, beyaz gösterir). araclar/ikon/ikon.py üretir. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="2"
-        android:pathData="M12,2.5a9.5,9.5 0,1 1,-0.01 0z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M11,6h2.4v2.2h-2.4zM10.4,9.2h2.4v2.2h-2.4zM10.2,12.4h2.4v2.2h-2.4zM10.6,15.6h2.4v2.2h-2.4z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11.28,4.61a2.53,2.53 0,1 0,5.06 0a2.53,2.53 0,1 0,-5.06 0z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.85" android:strokeLineCap="round" android:pathData="M10.73,8.66L14.88,9.53" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.90" android:strokeLineCap="round" android:pathData="M9.36,11.55L14.12,12.45" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.98" android:strokeLineCap="round" android:pathData="M8.43,14.77L13.85,15.03" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.06" android:strokeLineCap="round" android:pathData="M8.36,18.18L14.32,17.43" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.11" android:strokeLineCap="round" android:pathData="M8.99,21.40L15.47,20.01" />
 </vector>

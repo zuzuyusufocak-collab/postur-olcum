@@ -83,11 +83,11 @@ function acilisOynat(tuval, ses, bitince) {
     // Zemin
     c.globalCompositeOperation = "source-over";
     const z = c.createLinearGradient(0, 0, 0, H);
-    z.addColorStop(0, "#081033"); z.addColorStop(.45, "#0c1a4e"); z.addColorStop(1, "#040819");
+    z.addColorStop(0, "#2d2822"); z.addColorStop(.45, "#3d352a"); z.addColorStop(1, "#211d19");
     c.fillStyle = z; c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "lighter";
-    isik(cx, H * .37, H * .46, "52,92,214", .16 + .26 * acilma);
-    if (sonra > 0) isik(cx, H * .37, H * .36, "255,196,110", .30 * cikis(gec(sonra, 0, .12)) * (.35 + .65 * Math.exp(-sonra * 1.6)));
+    isik(cx, H * .37, H * .46, "176,128,44", .12 + .20 * acilma);
+    if (sonra > 0) isik(cx, H * .37, H * .36, "255,200,90", .30 * cikis(gec(sonra, 0, .12)) * (.35 + .65 * Math.exp(-sonra * 1.6)));
 
     // Çekül çizgisi: duruş dikleşince ortadan iki yana uzar
     if (sonra > -.05) {
@@ -117,12 +117,12 @@ function acilisOynat(tuval, ses, bitince) {
       if (i < N) {
         const en = b * (1.72 - .115 * i) * (.35 + .65 * gel), boy = b * (.62 - .022 * i);
         const r = c.createLinearGradient(-en / 2, -boy, en / 2, boy);
-        r.addColorStop(0, "#fff3d2"); r.addColorStop(.45, "#f0cd8a"); r.addColorStop(1, "#c08f45");
+        r.addColorStop(0, "#fff1c4"); r.addColorStop(.45, "#f4c54f"); r.addColorStop(1, "#cf9423");
         c.fillStyle = r; c.beginPath(); c.roundRect(-en / 2, -boy / 2, en, boy, boy / 2); c.fill();
         c.fillStyle = `rgba(255,252,240,${parla * .85})`; c.fill();
       } else {
         const R = b * .62 * (.4 + .6 * gel), r = c.createRadialGradient(-R * .35, -R * .4, 0, 0, 0, R * 1.05);
-        r.addColorStop(0, "#fff8e4"); r.addColorStop(.5, "#f2d090"); r.addColorStop(1, "#c08f45");
+        r.addColorStop(0, "#fff8e4"); r.addColorStop(.5, "#f8d272"); r.addColorStop(1, "#cf9423");
         c.fillStyle = r; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
         c.fillStyle = `rgba(255,252,240,${parla * .85})`; c.fill();
       }
@@ -141,8 +141,8 @@ function acilisOynat(tuval, ses, bitince) {
     c.globalCompositeOperation = "source-over";
     c.textBaseline = "alphabetic";
     const bb = Math.min(W * .118, 54), y0 = H * .675;
-    yazi("Postür", y0, bb, 600, bb * .02, "#fdf8ec", gec(t, Z.yazi - .06, .6));
-    yazi("ÖLÇÜM", y0 + bb * .82, bb * .30, 600, bb * .17, "#e9c98d", gec(t, Z.yazi + .16, .6));
+    yazi("Postür", y0, bb, 600, bb * .02, "#fff8e8", gec(t, Z.yazi - .06, .6));
+    yazi("ÖLÇÜM", y0 + bb * .82, bb * .30, 600, bb * .17, "#f4c54f", gec(t, Z.yazi + .16, .6));
     // Ocak Labs logosu: omurga dikleşirken dönmeye başlar, "imza" notasında sola kayıp adını açar
     ocakLogoCiz(c, t - (Z.imza - OCAK_LOGO_KAYMA), W / 2, H * .9, Math.min(W * .42, 190));
   }

@@ -13,7 +13,7 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
-        <!-- Sayfa yüklenene kadar arkada görünen renk: beyaz yerine açılışın gece mavisi -->
+        <!-- Sayfa yüklenene kadar arkada görünen renk: beyaz yerine açılışın kömür rengi -->
         <item name="android:windowBackground">@color/acilisZemini</item>
     </style>
 

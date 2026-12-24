@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- acilis.js ve #splash ile aynı gece mavisi -->
-    <color name="acilisZemini">#050a22</color>
+    <!-- acilis.js ve #splash ile aynı kömür rengi -->
+    <color name="acilisZemini">#2d2822</color>
 </resources>

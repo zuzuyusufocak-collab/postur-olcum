@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
           token: c.token,
           notification: { title: baslik, body: metin },
           data: { ekran },
-          android: { priority: "high", notification: { color: "#e0ac4c", icon: "ic_bildirim", channel_id: "genel" } },
+          android: { priority: "high", notification: { color: "#edb83d", icon: "ic_bildirim", channel_id: "genel" } },
         } }),
       });
       if (s.ok) { gonderilen++; return; }

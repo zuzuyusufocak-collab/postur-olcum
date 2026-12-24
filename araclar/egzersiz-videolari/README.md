@@ -9,3 +9,6 @@
 
 `torakal.mp4` aynı modelle, bu araçların ilk sürümüyle üretildi; `egzersizler.py` içinde yoktur.
 Gerekenler: Python (numpy, supertonic), Node (playwright, three 0.170), ffmpeg. Lisanslar: `egzersiz/LISANS.txt`.
+
+Bu araçlar mavi zeminli video üretir. Uygulamanın kömür ve bal renklerine `renk.py` çevirir:
+`python3 araclar/egzersiz-videolari/renk.py <mavi videoların klasörü> egzersiz`. `hepsi.sh` ile yeni bir video üretilince ona da uygulanmalıdır.

@@ -1,7 +1,7 @@
 // ===== Ocak Labs animasyonlu logosu =====
 // Altın parça bir tur atar, arkasında üç parça daha bırakıp halkayı tamamlar; halka sola kayar, "Ocak Labs" yazılır.
 // Şekil ve zamanlama Ocak Labs logosunun aslıyla aynıdır. Sadece renkler bu uygulamaya uyarlandı.
-const OCAK_LOGO_RENK = { parca: "#f0cd8a", yazi: "#fdf8ec" };  // aslında: sarı #FFD400 ve beyaz
+const OCAK_LOGO_RENK = { parca: "#f4c54f", yazi: "#fff8e8" };  // aslında: sarı #FFD400 ve beyaz
 const OCAK_LOGO_SURE = 2.7;   // animasyonun uzunluğu (saniye)
 const OCAK_LOGO_KAYMA = 1.4;  // halkanın sola kaymaya başladığı an
 

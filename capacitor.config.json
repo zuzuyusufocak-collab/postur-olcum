@@ -3,7 +3,7 @@
   "appName": "Postür Ölçüm",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#050a22",
+    "backgroundColor": "#2d2822",
     "webContentsDebuggingEnabled": false,
     "allowMixedContent": false
   },

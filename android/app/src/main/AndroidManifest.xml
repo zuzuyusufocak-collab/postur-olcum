@@ -32,7 +32,7 @@
 
         <!-- Bildirimler (Firebase): küçük beyaz simge ve varsayılan kanal -->
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_bildirim" />
-        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="genel" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="duyurular" />
     </application>
 
     <!-- Permissions -->

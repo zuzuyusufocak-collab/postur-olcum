@@ -1578,7 +1578,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.19";
+const APP_SURUM="0.20";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
@@ -1730,7 +1730,11 @@ async function bildirimBaslat(kullaniciIstedi){
       PushP.addListener("registrationError",e=>islem("hata","bildirim kaydı: "+String(e&&e.error||"").slice(0,80)));
       PushP.addListener("pushNotificationActionPerformed",a=>{                                          // bildirime dokununca ilgili ekranı aç
         const e=a&&a.notification&&a.notification.data&&a.notification.data.ekran;if(["olc","kayit","takip"].includes(e))location.hash=e});
-      await PushP.createChannel({id:"genel",name:"Duyurular",description:"Ocak Labs duyuruları",importance:4,visibility:1}).catch(()=>{});
+      // Bildirim kanalı ve sesi (res/raw/bildirim.mp3). Android var olan kanalın sesini değiştirmez; ses değişirse yeni bir
+      // kanal kimliği gerekir (AndroidManifest'teki varsayılan kanalla aynı olmalı). Sunucu hâlâ eski "genel" kanalına
+      // gönderir: o kanal silinmişse Android varsayılan kanalı kullanır, böylece eski sürümler de bildirim almaya devam eder.
+      await PushP.createChannel({id:"duyurular",name:"Duyurular",description:"Ocak Labs duyuruları",importance:4,visibility:1,sound:"bildirim.mp3"})
+        .then(()=>PushP.deleteChannel({id:"genel"})).catch(()=>{});
     }
     let p=await PushP.checkPermissions();
     if(p.receive!=="granted"&&p.receive!=="denied"){                                                   // henüz sorulmadıysa

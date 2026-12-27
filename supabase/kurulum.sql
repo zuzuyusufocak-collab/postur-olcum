@@ -3,7 +3,8 @@
 -- Bir kez çalıştırmak yeter. Tekrar çalıştırırsan da zarar vermez.
 
 -- 0) Yönetici kontrolü: panel verisini SADECE senin eklediğin panel kullanıcısı görebilsin.
---    Koşullar: e-posta "@ocaklabs.panel" ile bitiyor VE hesap onaylı (Supabase'de "Add user" + "Auto confirm").
+--    Koşullar: e-posta "@ocaklabs.panel" ile bitiyor VE hesap onaylı (Supabase'de "Add user" + "Auto confirm")
+--    VE girişte iki adımlı doğrulama kodu girilmiş.
 --    Biri anahtarla kendi kendine hesap açsa bile (sign up) bu ikisini birlikte sağlayamaz.
 create or replace function public.yonetici()
 returns boolean
@@ -15,7 +16,10 @@ as $$
   select coalesce((
     select u.email like '%@ocaklabs.panel' and u.email_confirmed_at is not null
       from auth.users u where u.id = auth.uid()
-  ), false);
+  ), false)
+  -- İki adımlı doğrulama: şifreye ek olarak telefondaki doğrulama uygulamasının 6 haneli kodu girilmiş olmalı.
+  -- (Oturumun "aal2" seviyesinde olması bunu gösterir. Panel ilk girişte kurulumu kendisi yaptırır.)
+  and coalesce(auth.jwt() ->> 'aal', '') = 'aal2';
 $$;
 revoke execute on function public.yonetici() from public, anon;
 grant execute on function public.yonetici() to authenticated;
@@ -172,11 +176,16 @@ alter table public.bildirim_cihazlar enable row level security;
 revoke all on public.bildirim_cihazlar from anon, authenticated;
 
 create or replace function public.bildirim_kayit(p_cihaz text, p_token text, p_surum text default '')
-returns void language sql security definer set search_path = public as $$
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  -- Sadece uygulamanın ürettiği biçimler kabul edilir: cihaz kodu UUID, bildirim adresi Firebase karakterleri
+  if p_cihaz !~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' or p_token !~ '^[A-Za-z0-9:_-]+$' then
+    raise exception 'gecersiz' using errcode = '22023';
+  end if;
   insert into public.bildirim_cihazlar (cihaz, token, surum, guncel)
   values (p_cihaz, p_token, coalesce(left(p_surum, 20), ''), now())
   on conflict (cihaz) do update set token = excluded.token, surum = excluded.surum, guncel = now();
-$$;
+end $$;
 create or replace function public.bildirim_sil(p_cihaz text)
 returns void language sql security definer set search_path = public as $$
   delete from public.bildirim_cihazlar where cihaz = p_cihaz;

@@ -762,8 +762,10 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <script src="ocak-logo.js"></script>
 <script src="acilis-model.js"></script>
 <script src="acilis.js"></script>
+<script src="kasa.js"></script>
 <script>
-{
+// Uygulama, şifreli kayıtların kilidi açılınca başlar (kasa.js; kullanıcıya bir şey sorulmaz)
+KASA.hazir.catch(()=>{}).then(()=>{
 /* ===== 1. Sabitler ===== */
 const LM=["C7","T2","T4","T6","T8","T10","T12","L1","L3","L5","S2"],N=11,KEY="posturKayitlari_v1";
 const $=i=>document.getElementById(i);
@@ -1264,7 +1266,7 @@ if(AppP)AppP.addListener("backButton",()=>{if(!geri())AppP.exitApp()});   // And
 
 /* ===== Profil: kullanıcı adı ve fotoğraf ===== */
 let ilkProfil=false,yeniFoto=null;
-const profil=()=>{try{return JSON.parse(localStorage.getItem("profil")||"{}")}catch(e){return{}}};
+const profil=()=>{try{return JSON.parse(KASA.getItem("profil")||"{}")}catch(e){return{}}};
 function avatarHTML(p,boyut){ // fotoğraf varsa fotoğraf, yoksa adın baş harfi, o da yoksa simge
   const esc2=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   if(p.foto&&/^data:image\/(jpeg|png|webp);base64,/.test(p.foto))return`<img src="${p.foto}" alt="">`;
@@ -1293,7 +1295,7 @@ $("fotoSil").addEventListener("click",()=>{yeniFoto=null;$("profilFoto").innerHT
 $("profilKaydet").addEventListener("click",()=>{
   const ad=$("kAdi").value.trim().slice(0,30);
   if(!ad){msg("profilMsg","Bir kullanıcı adı yazın.","warn");return}
-  try{localStorage.setItem("profil",JSON.stringify({ad,foto:yeniFoto}))}catch(e){msg("profilMsg","Kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return}
+  try{KASA.setItem("profil",JSON.stringify({ad,foto:yeniFoto}))}catch(e){msg("profilMsg","Kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return}
   profilGuncelle();const ilk=ilkProfil;ilkProfil=false;if(ilk)location.hash="";else geri();
 });
 $("profilAtla").addEventListener("click",()=>{ilkProfil=false;location.hash=""});
@@ -1407,10 +1409,10 @@ function gunTarih(s){const[y,m,g]=s.split("-").map(Number);return new Date(y,m-1
 function gunFarki(a,b){return Math.round((gunTarih(b)-gunTarih(a))/864e5)}                  // a'dan b'ye kaç gün (yaz saatinden etkilenmez)
 function gunEkle(s,n){const d=gunTarih(s);d.setDate(d.getDate()+n);return gunStr(d)}
 const gunAdi=s=>gunTarih(s).toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"});
-function planlar(){try{const a=JSON.parse(localStorage.getItem(PLAN_KEY)||"[]");return Array.isArray(a)?a.filter(p=>p&&p.id&&Array.isArray(p.egzersizler)&&/^\d{4}-\d\d-\d\d$/.test(p.baslangic)):[]}catch(e){return[]}}
-function gunluk(){try{const o=JSON.parse(localStorage.getItem(GUN_KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
+function planlar(){try{const a=JSON.parse(KASA.getItem(PLAN_KEY)||"[]");return Array.isArray(a)?a.filter(p=>p&&p.id&&Array.isArray(p.egzersizler)&&/^\d{4}-\d\d-\d\d$/.test(p.baslangic)):[]}catch(e){return[]}}
+function gunluk(){try{const o=JSON.parse(KASA.getItem(GUN_KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
 function kaydet(anahtar,veri,msgId){ // yazamazsa (telefonda yer yoksa) uyarı gösterir
-  try{localStorage.setItem(anahtar,JSON.stringify(veri));return true}
+  try{KASA.setItem(anahtar,JSON.stringify(veri));return true}
   catch(e){if(msgId)msg(msgId,"Kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return false}
 }
 function aktifPlan(){ // aktif plan; 84 günü dolduysa otomatik "bitti" yapar
@@ -1578,7 +1580,7 @@ for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi")
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.20";
+const APP_SURUM="0.21";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
@@ -1752,8 +1754,8 @@ $("menuBildirim").addEventListener("click",async()=>{
 });
 
 /* ===== 7. Kayıtlar ===== */
-function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
-function writeAll(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
+function readAll(){try{return JSON.parse(KASA.getItem(KEY)||"[]")}catch(e){return[]}}
+function writeAll(a){try{KASA.setItem(KEY,JSON.stringify(a));return true}catch(e){return false}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function stamp(){const d=new Date(),z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
 function msg(id,t,c){const m=$(id);m.textContent=t;m.className="msg "+(c||"")}
@@ -1846,7 +1848,7 @@ $("csvB").addEventListener("click",()=>{if(!readAll().length){msg("listMsg","İn
 $("copyB").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(table());msg("listMsg","Tablo kopyalandı.","ok")}catch(e){msg("listMsg","Kopyalanamadı.","warn")}});
 render();show(null);git();
 window.__t={analyze,calc,FR,izle,get iz(){return iz},izKayip,izSifirla,medyan,get gor(){return gor},setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},get mode(){return mode},calibrate,get pts(){return pts},get ema(){return ema}};
-}
+});
 </script>
 <script>
 /* ===== Uygulama kurulumu ve internetsiz çalışma ===== */

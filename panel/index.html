@@ -402,7 +402,7 @@ async function girisTamamla(){                                         // şifre
     else{
       for(const x of f)try{await auth("factors/"+x.id,"DELETE")}catch(e){}   // yarım kalmış eski kurulumlar
       const y=await auth("factors","POST",{factor_type:"totp",friendly_name:"Postür paneli"});
-      iaFaktor=y.id;$("iaQr").src=y.totp.qr_code;$("iaGizli").textContent=y.totp.secret;$("iaKur").hidden=false;$("iaKodYazi").hidden=true;
+      iaFaktor=y.id;const qr=String(y.totp.qr_code||"").trim();$("iaQr").src=qr.startsWith("<")?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr):qr;$("iaGizli").textContent=y.totp.secret;$("iaKur").hidden=false;$("iaKodYazi").hidden=true;
     }
     $("iaKod").focus();
   }catch(e){cikis("İki adımlı doğrulama başlatılamadı: "+e.message)}

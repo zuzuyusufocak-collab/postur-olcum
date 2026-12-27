@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(KasaPlugin.class);   // kayıtları şifreleyen anahtar (KasaPlugin.java)
         super.onCreate(savedInstanceState);
         // Üst ve alt sistem çubukları: telefon açık temadayken de beyaz değil, koyu zemin
         EdgeToEdge.enable(this,

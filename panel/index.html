@@ -120,6 +120,29 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
   <div id="girisMesaj"></div>
 </section>
 
+<!-- ===== 1a. İki adımlı doğrulama (şifreden sonra) ===== -->
+<section class="card giris" id="ikiAdim" hidden>
+  <h2>İki adımlı doğrulama</h2>
+  <div id="iaKur" hidden>
+    <p class="aciklama">Panel artık şifreye ek olarak telefonundaki bir doğrulama uygulamasının 6 haneli kodunu da istiyor. Şifren ele geçse bile telefonun olmadan kimse giremez. Bir kez kurman yeter:</p>
+    <ol class="aciklama" style="margin-top:0">
+      <li>Telefonuna <b>Google Authenticator</b> (ya da Microsoft Authenticator) kur.</li>
+      <li>Uygulamada <b>+</b> → <b>QR kodu tara</b> de ve aşağıdaki kodu tara. Tarayamazsan "kurulum anahtarı gir" seçip alttaki yazıyı yaz.</li>
+      <li>Uygulamada görünen 6 haneli kodu aşağıya yaz.</li>
+    </ol>
+    <div style="text-align:center"><img id="iaQr" alt="İki adımlı doğrulama QR kodu" width="200" height="200" style="background:#fff;border-radius:12px;padding:8px"></div>
+    <p class="aciklama" style="text-align:center;word-break:break-all">Kurulum anahtarı: <code id="iaGizli"></code></p>
+  </div>
+  <p class="aciklama" id="iaKodYazi" hidden>Telefonundaki doğrulama uygulamasında <b>Postür paneli</b> için görünen 6 haneli kodu yaz.</p>
+  <form id="iaForm">
+    <label for="iaKod">6 haneli kod</label>
+    <input id="iaKod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+    <div style="margin-top:16px"><button class="ana" id="iaB" type="submit">Doğrula</button> <button class="ikincil" id="iaVazgec" type="button">Vazgeç</button></div>
+  </form>
+  <p class="aciklama" style="margin-top:12px">Telefonunu kaybedersen: Supabase → Authentication → Users → kullanıcın → MFA factors bölümünden eski kaydı sil, sonra burada yeniden kur.</p>
+  <div id="iaMesaj"></div>
+</section>
+
 <!-- ===== 1b. İlk kurulum (Supabase bağlantısı henüz yoksa, bir kez) ===== -->
 <section class="card" id="kurulum" hidden>
   <h2>İlk kurulum</h2>
@@ -221,6 +244,18 @@ code{background:var(--goldSoft);padding:1px 6px;border-radius:6px;font-size:13px
 </section>
 
 <!-- Ayarlar -->
+<section class="card" data-sekme="ayar" hidden>
+  <h2>Panel şifresi</h2>
+  <p class="aciklama">Güçlü şifre: en az 12 karakter; büyük harf, küçük harf ve rakam içersin. Başka bir sitede kullandığın şifreyi kullanma.</p>
+  <details id="sifreDegis">
+    <summary class="bag">Şifreyi değiştir</summary>
+    <label for="sYeni">Yeni şifre</label><input id="sYeni" type="password" autocomplete="new-password">
+    <label for="sYeni2">Yeni şifre (tekrar)</label><input id="sYeni2" type="password" autocomplete="new-password">
+    <div style="margin-top:10px"><button class="ikincil" id="sKaydetB" type="button">Şifreyi değiştir</button></div>
+  </details>
+  <div id="sifreMesaj"></div>
+</section>
+
 <section class="card" data-sekme="ayar" hidden>
   <h2>GitHub bağlantısı</h2>
   <p class="aciklama" id="ghDurum">Ayarları yayınlamak için kullanılan GitHub anahtarı Supabase'de gizli saklanır.</p>
@@ -340,11 +375,61 @@ let SB=null;                                                          // {adres,
 let oturum=JSON.parse(localStorage.getItem("sbOturum")||"null");    // {access_token, refresh_token, bitis, kullanici}
 async function sbGiris(govde,tur,hedef=SB){
   const r=await fetch(`${hedef.adres}/auth/v1/token?grant_type=${tur}`,{method:"POST",headers:{apikey:hedef.anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)});
-  if(!r.ok)return false;const j=await r.json();
+  if(!r.ok)return false;oturumYaz(await r.json());return true;
+}
+function oturumYaz(j){
   oturum={access_token:j.access_token,refresh_token:j.refresh_token,bitis:Date.now()+(j.expires_in||3600)*1000-60000,
     kullanici:(j.user&&j.user.email||"").replace("@"+ALAN,"")||(oturum&&oturum.kullanici)||""};
-  localStorage.setItem("sbOturum",JSON.stringify(oturum));return true;
+  localStorage.setItem("sbOturum",JSON.stringify(oturum));
 }
+/* ===== İki adımlı doğrulama (Supabase MFA, TOTP) ===== */
+// Veritabanı (public.yonetici) sadece "aal2" oturumuna izin verir: şifre + doğrulama uygulamasının kodu.
+const aal=t=>{try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).aal||""}catch(e){return""}};
+let iaFaktor=null;
+async function auth(yol,yontem="GET",govde){                             // Supabase Auth'a oturumla istek
+  if(oturum.bitis<Date.now()&&!(await sbGiris({refresh_token:oturum.refresh_token},"refresh_token")))throw new Error("oturum bitti");
+  const r=await fetch(`${SB.adres}/auth/v1/${yol}`,{method:yontem,headers:{apikey:SB.anahtar,Authorization:"Bearer "+oturum.access_token,"Content-Type":"application/json"},body:govde?JSON.stringify(govde):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.message||j.error_description||("hata "+r.status));return j;
+}
+async function girisTamamla(){                                         // şifre doğru: ikinci adıma geç ya da paneli aç
+  try{
+    if(oturum.bitis<Date.now()&&!(await sbGiris({refresh_token:oturum.refresh_token},"refresh_token"))){cikis("Oturum süresi doldu, tekrar giriş yap.");return}
+    if(aal(oturum.access_token)==="aal2")return panelAc();
+    const u=await auth("user"),f=(u.factors||[]).filter(x=>x.factor_type==="totp");
+    const hazir=f.find(x=>x.status==="verified");
+    $("giris").hidden=true;$("kurulum").hidden=true;$("form").hidden=true;$("ikiAdim").hidden=false;$("iaKod").value="";mesaj("iaMesaj","");
+    if(hazir){iaFaktor=hazir.id;$("iaKur").hidden=true;$("iaKodYazi").hidden=false}
+    else{
+      for(const x of f)try{await auth("factors/"+x.id,"DELETE")}catch(e){}   // yarım kalmış eski kurulumlar
+      const y=await auth("factors","POST",{factor_type:"totp",friendly_name:"Postür paneli"});
+      iaFaktor=y.id;$("iaQr").src=y.totp.qr_code;$("iaGizli").textContent=y.totp.secret;$("iaKur").hidden=false;$("iaKodYazi").hidden=true;
+    }
+    $("iaKod").focus();
+  }catch(e){cikis("İki adımlı doğrulama başlatılamadı: "+e.message)}
+}
+$("iaForm").addEventListener("submit",async e=>{
+  e.preventDefault();const kod=$("iaKod").value.replace(/\s/g,"");
+  if(!/^\d{6}$/.test(kod)){mesaj("iaMesaj","6 haneli kodu yaz.","hata");return}
+  $("iaB").disabled=true;mesaj("iaMesaj","Doğrulanıyor…","bilgi");
+  try{
+    const c=await auth(`factors/${iaFaktor}/challenge`,"POST",{});
+    const j=await auth(`factors/${iaFaktor}/verify`,"POST",{challenge_id:c.id,code:kod});
+    oturumYaz(j);$("ikiAdim").hidden=true;mesaj("iaMesaj","");await panelAc();if(kurulumBekleyen)await kurulumBitir();
+  }catch(err){mesaj("iaMesaj","Kod kabul edilmedi. Telefonun saati doğru mu? Yeni kodu bekleyip tekrar dene.","hata")}
+  $("iaB").disabled=false;
+});
+$("iaVazgec").addEventListener("click",()=>{$("ikiAdim").hidden=true;cikis()});
+// Şifre değiştir: güçlü şifre kuralı burada da denetlenir
+$("sKaydetB").addEventListener("click",async()=>{
+  const a=$("sYeni").value,b=$("sYeni2").value;
+  if(a!==b){mesaj("sifreMesaj","İki şifre aynı değil.","hata");return}
+  if(a.length<12||!/[a-zçğıöşü]/.test(a)||!/[A-ZÇĞİÖŞÜ]/.test(a)||!/\d/.test(a)){mesaj("sifreMesaj","Şifre en az 12 karakter olmalı; büyük harf, küçük harf ve rakam içermeli.","hata");return}
+  if(oturum.kullanici&&a.toLowerCase().includes(oturum.kullanici.toLowerCase())){mesaj("sifreMesaj","Şifre kullanıcı adını içermesin.","hata");return}
+  $("sKaydetB").disabled=true;
+  try{await auth("user","PUT",{password:a});$("sYeni").value=$("sYeni2").value="";$("sifreDegis").open=false;mesaj("sifreMesaj","✓ Şifre değişti. Bir dahaki girişte yeni şifreni kullan.","ok")}
+  catch(e){mesaj("sifreMesaj","Şifre değiştirilemedi: "+e.message,"hata")}
+  $("sKaydetB").disabled=false;
+});
 async function sb(yol,secenek={}){                                    // Supabase'e oturumla istek
   if(!oturum)throw new Error("oturum yok");
   if(oturum.bitis<Date.now()&&!(await sbGiris({refresh_token:oturum.refresh_token},"refresh_token"))){cikis("Oturum süresi doldu, tekrar giriş yap.");throw new Error("oturum bitti")}
@@ -352,7 +437,7 @@ async function sb(yol,secenek={}){                                    // Supabas
   if(r.status===401){cikis("Oturum geçersiz, tekrar giriş yap.");throw new Error("401")}
   return r;
 }
-function cikis(not){oturum=null;localStorage.removeItem("sbOturum");ghAnahtar="";
+function cikis(not){oturum=null;localStorage.removeItem("sbOturum");ghAnahtar="";$("ikiAdim").hidden=true;
   $("form").hidden=true;$("kim").hidden=true;$("giris").hidden=false;if(not)mesaj("girisMesaj",not,"bilgi")}
 
 // Supabase adresini herkese açık ayar dosyasından öğren (gizli değildir; uygulama da aynısını kullanır)
@@ -366,7 +451,7 @@ $("girisForm").addEventListener("submit",async e=>{
   e.preventDefault();const k=$("gKullanici").value,p=$("gSifre").value;
   if(!k.trim()||!p){mesaj("girisMesaj","Kullanıcı adı ve şifreyi yaz.","hata");return}
   $("girB").disabled=true;mesaj("girisMesaj","Giriş yapılıyor…","bilgi");
-  try{if(await sbGiris({email:kullaniciEposta(k),password:p},"password")){$("gSifre").value="";mesaj("girisMesaj","");await panelAc()}
+  try{if(await sbGiris({email:kullaniciEposta(k),password:p},"password")){$("gSifre").value="";mesaj("girisMesaj","");await girisTamamla()}
       else mesaj("girisMesaj","Kullanıcı adı ya da şifre yanlış.","hata")}
   catch(err){mesaj("girisMesaj","Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.","hata")}
   $("girB").disabled=false;
@@ -374,6 +459,17 @@ $("girisForm").addEventListener("submit",async e=>{
 $("cikisB").addEventListener("click",()=>{if(kirli&&!confirmCikis())return;kirli=false;cikis()});
 function confirmCikis(){mesaj("kayitMesaj","Kaydedilmemiş ayar değişikliklerin var. Önce \"Kaydet ve yayınla\"ya bas ya da tekrar \"Çıkış\"a dokun.","hata");kirli=false;return false}
 
+let kurulumBekleyen=null;
+async function kurulumBitir(){                                        // ilk kurulumun veritabanına yazan kısmı (aal2 oturumla)
+  const {g,adres,anahtar}=kurulumBekleyen;kurulumBekleyen=null;
+  const t=await sb("/rest/v1/panel_gizli",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({ad:"github",deger:g})});
+  if(!t.ok){mesaj("istatMesaj","Supabase tabloları bulunamadı. kurulum.sql dosyasını SQL Editor'da çalıştırdın mı? (hata "+t.status+")","hata");return}
+  ghAnahtar=g;
+  if(!(await ayarYukle("istatMesaj")))return;
+  A.istatistik={acik:true,adres,anahtar};                         // uygulamalar ve panel bu adresi buradan öğrenir
+  if(!(await ayarYaz("Panel: Supabase bağlantısı kuruldu","istatMesaj")))return;
+  mesaj("istatMesaj","✓ Kurulum tamam. Telefonlar birkaç dakika içinde veri göndermeye başlar.","ok");
+}
 /* ===== 1b. İlk kurulum ===== */
 $("kurB").addEventListener("click",async()=>{
   const adres=$("kAdres").value.trim().replace(/\/+$/,""),anahtar=$("kAnahtar").value.trim(),k=$("kKullanici").value,p=$("kSifre").value,g=$("kGithub").value.trim();
@@ -386,14 +482,8 @@ $("kurB").addEventListener("click",async()=>{
     const hedef={adres,anahtar};
     if(!(await sbGiris({email:kullaniciEposta(k),password:p},"password",hedef))){mesaj("kurMesaj","Supabase girişi olmadı. Kullanıcıyı ekledin mi (kullaniciadi@"+ALAN+"), şifre doğru mu?","hata");$("kurB").disabled=false;return}
     SB=hedef;localStorage.setItem("sbBaglanti",JSON.stringify(SB));
-    const t=await sb("/rest/v1/panel_gizli",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({ad:"github",deger:g})});
-    if(!t.ok){mesaj("kurMesaj","Supabase tabloları bulunamadı. kurulum.sql dosyasını SQL Editor'da çalıştırdın mı? (hata "+t.status+")","hata");$("kurB").disabled=false;return}
-    ghAnahtar=g;
-    if(!(await ayarYukle("kurMesaj"))){$("kurB").disabled=false;return}
-    A.istatistik={acik:true,adres,anahtar};                         // uygulamalar ve panel bu adresi buradan öğrenir
-    if(!(await ayarYaz("Panel: Supabase bağlantısı kuruldu","kurMesaj"))){$("kurB").disabled=false;return}
-    $("kurulum").hidden=true;await panelAc();
-    mesaj("istatMesaj","✓ Kurulum tamam. Telefonlar birkaç dakika içinde veri göndermeye başlar.","ok");
+    kurulumBekleyen={g,adres,anahtar};                               // iki adımlı doğrulamadan sonra tamamlanır
+    $("kurulum").hidden=true;await girisTamamla();
   }catch(e){mesaj("kurMesaj","Bağlanılamadı: "+e.message,"hata")}
   $("kurB").disabled=false;
 });
@@ -576,7 +666,7 @@ function cihazCiz(S){
   SB=await baglantiBul();
   if(!SB){$("kurulum").hidden=false;return}                    // Supabase henüz bağlanmamış: ilk kurulum
   localStorage.setItem("sbBaglanti",JSON.stringify(SB));
-  if(oturum)await panelAc();else $("giris").hidden=false;
+  if(oturum)await girisTamamla();else $("giris").hidden=false;
 })();
 
 // Dosyada eksik alan varsa başlangıç değeriyle tamamla

@@ -6,6 +6,7 @@ Telefon kamerasıyla yan görünümden torakal kifoz, lomber lordoz ve baş-boyu
 - **Etiketli mod:** cilde yapıştırılan aynı renkteki 11 etiket görüntüde izlenir.
 
 Görüntü cihazdan çıkmaz; ölçümler kişi koduyla yalnızca tarayıcıda (localStorage) saklanır.
+Kayıtlar parolayla şifrelenmiş bir yedek dosyasına alınıp başka telefonda geri yüklenebilir (`yedek.js`).
 Yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.
 
 `lib/` klasöründeki MediaPipe dosyaları Apache 2.0 lisanslıdır (`lib/LICENSE-mediapipe.txt`).

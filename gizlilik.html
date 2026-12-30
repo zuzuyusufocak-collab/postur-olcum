@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<!-- Herkese açık gizlilik sayfası (Play Store bu adresi ister). Metinler uygulamayla aynı yerden, metinler.js'ten gelir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postür Ölçüm · Gizlilik ve sözleşme</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+@font-face{font-family:"Jakarta";font-weight:400 800;src:url(fonts/jakarta-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Jakarta";font-weight:400 800;src:url(fonts/jakarta-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2190-2193}
+:root{color-scheme:light dark;--bg:#fbf5e6;--ink:#2d2822;--soft:#6f6657;--line:#ece2cc;--link:#7a5510}
+@media(prefers-color-scheme:dark){:root{--bg:#292622;--ink:#fff6e0;--soft:#c2b7a4;--line:#574f45;--link:#f7cd62}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Jakarta",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:24px 0 6px}
+p{margin:0 0 10px}ul{margin:0 0 10px;padding-inline-start:22px}li{margin-bottom:5px}
+.alt{color:var(--soft);font-size:14px;margin-top:6px}a{color:var(--link)}
+section{border-top:1px solid var(--line);margin-top:36px;padding-top:28px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>Postür Ölçüm: gizlilik ve sözleşme</h1>
+  <p class="alt" id="alt"></p>
+  <ul id="ic"></ul>
+  <div id="hepsi"></div>
+  <noscript>Metinleri görmek için tarayıcıda JavaScript açık olmalı.</noscript>
+</main>
+<script src="metinler.js"></script>
+<script>
+document.getElementById("alt").textContent=`Sürüm ${METIN.SURUM} · ${METIN.TARIH} · Ocak Labs`;
+for(const id of ["aydinlatma","sozlesme","rizaSayim","rizaBildirim","rizaOlcum"]){
+  const li=document.createElement("li"),a=document.createElement("a"),s=document.createElement("section"),h=document.createElement("h2"),d=document.createElement("div");
+  a.href="#"+id;a.textContent=h.textContent=METIN.metinler[id].ad;li.append(a);document.getElementById("ic").append(li);
+  s.id=id;METIN.yaz(d,id);s.append(h,d);document.getElementById("hepsi").append(s);
+}
+if(location.hash){const h=document.getElementById(location.hash.slice(1));if(h)h.scrollIntoView()}
+</script>
+</body>
+</html>

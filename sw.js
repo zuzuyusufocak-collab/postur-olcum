@@ -2,7 +2,7 @@
 // Telefon ilk açılışta aşağıdaki dosyaları kendi hafızasına kopyalar,
 // sonraki açılışlarda internete gitmeden bu kopyaları kullanır.
 
-const SURUM = "postur-v26";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
+const SURUM = "postur-v27";         // Dosyalar değişince bu adı değiştiriyoruz (v2, v3...)
 const DOSYALAR = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const DOSYALAR = [
   "./acilis-model.js",
   "./acilis.js",
   "./kasa.js",
+  "./metinler.js",
   "./yedek.js",
   "./poz-isci.js",
   "./heic-isci.js",

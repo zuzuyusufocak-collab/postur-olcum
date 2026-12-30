@@ -291,6 +291,11 @@ details.help li{margin-bottom:6px}
 .onaylar>div+div{border-top:1px solid var(--line)}
 .onaylar label{display:flex;gap:14px;align-items:flex-start;margin:0;padding:0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink);cursor:pointer}
 .onaylar input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--sec)}
+.onaylar b{font-size:15px;font-weight:600;line-height:1.45}
+.evh{display:grid;gap:10px;margin-top:12px}
+.evh label{align-items:center;border:1px solid var(--line);border-radius:16px;padding:11px 14px}
+.evh label:has(input:checked){border-color:var(--gold);background:var(--goldSoft)}
+.onaylar [role=radiogroup] .oku{margin-inline-start:0}
 .onaylar .oku{min-height:40px;padding:4px 0;margin-inline-start:40px;border:0;background:none;color:var(--goldInk);font-size:14px;text-decoration:underline}
 .metin{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .metin h3{font-size:16px;margin:22px 0 6px}.metin h3:first-child{margin-top:0}
@@ -414,17 +419,21 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 
 <!-- ===== Onay ekranı: sözleşme ve KVKK (ilk açılışta ve metinler değişince) ===== -->
 <div class="yasal" id="onayEkran" role="dialog" aria-modal="true" aria-labelledby="onayBas" hidden>
-  <header class="band"><div class="wrap"><h1 id="onayBas">Başlamadan önce</h1><p class="sub">Uygulamayı kullanmak için ilk üç kutuyu işaretleyin.</p></div></header>
+  <header class="band"><div class="wrap"><h1 id="onayBas">Başlamadan önce</h1><p class="sub">Üç onayı verin, ardından paylaşım kararınızı seçin.</p></div></header>
   <div class="wrap">
-    <div class="sec"><h2>Zorunlu</h2><div class="card onaylar">
+    <div class="sec"><h2>Zorunlu onaylar</h2><div class="card onaylar">
       <div><label><input type="checkbox" id="oSoz"><span>18 yaşından büyüğüm. Kullanıcı Sözleşmesi'ni okudum ve kabul ediyorum.</span></label><button type="button" class="oku" data-metin="sozlesme">Sözleşmeyi oku</button></div>
       <div><label><input type="checkbox" id="oAyd"><span>KVKK Aydınlatma Metni'ni okudum ve anladım.</span></label><button type="button" class="oku" data-metin="aydinlatma">Aydınlatma metnini oku</button></div>
       <div><label><input type="checkbox" id="oTib"><span>Uygulamanın tıbbi cihaz olmadığını ve tanı koymadığını biliyorum. Ölçeceğim kişinin, 18 yaşından küçükse velisinin iznini alacağım.</span></label></div>
     </div></div>
-    <div class="sec"><h2>İsteğe bağlı</h2><div class="card onaylar">
-      <div><label><input type="checkbox" id="oSayim"><span>Kullanım bilgilerimin işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.</span></label><button type="button" class="oku" data-metin="rizaSayim">Rıza metnini oku</button></div>
-      <div id="oBilAlan" hidden><label><input type="checkbox" id="oBil"><span>Duyuru bildirimi almak için bildirim adresimin işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.</span></label><button type="button" class="oku" data-metin="rizaBildirim">Rıza metnini oku</button></div>
-    </div><p class="small" style="margin:10px 4px 0">İşaretlemeseniz de uygulama aynı şekilde çalışır. Kararınızı Ayarlar'dan değiştirebilirsiniz.</p></div>
+    <div class="sec"><h2>Sizin kararınız</h2><div class="card onaylar">
+      <div role="radiogroup" aria-labelledby="pSoru"><b id="pSoru">Verilerimi, uygulamanın gelişmesi için Ocak Labs ile kendi isteğimle paylaşıyorum; işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.</b>
+        <div class="evh"><label><input type="radio" name="oSayim" value="1"><span>Paylaşıyorum</span></label><label><input type="radio" name="oSayim" value="0"><span>Paylaşmıyorum</span></label></div>
+        <button type="button" class="oku" data-metin="rizaSayim">Rıza metnini oku</button></div>
+      <div id="oBilAlan" role="radiogroup" aria-labelledby="bSoru" hidden><b id="bSoru">Duyuru bildirimi almak için bildirim adresimin işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.</b>
+        <div class="evh"><label><input type="radio" name="oBil" value="1"><span>İzin veriyorum</span></label><label><input type="radio" name="oBil" value="0"><span>İzin vermiyorum</span></label></div>
+        <button type="button" class="oku" data-metin="rizaBildirim">Rıza metnini oku</button></div>
+    </div><p class="small" style="margin:10px 4px 0">Devam etmek için bir seçenek işaretleyin. Hangisini seçerseniz seçin uygulama çalışır; kararınızı Ayarlar'dan değiştirebilirsiniz.</p></div>
     <button type="button" class="gold" id="onayB" style="width:100%;margin-top:22px">Devam et</button>
     <p class="msg" id="onayMsg" role="status"></p>
   </div>
@@ -825,7 +834,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
       <div class="gor"><div class="ad"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></span><span id="gorBas">Görünüm</span></div>
         <div class="seg2" id="gorSec" role="group" aria-labelledby="gorBas"><button type="button" data-tema-sec="oto">Otomatik</button><button type="button" data-tema-sec="acik">Açık</button><button type="button" data-tema-sec="koyu">Koyu</button></div></div>
       <button type="button" id="menuSes" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Açılış sesi<span class="ar" id="sesDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
-      <button type="button" id="menuIstat" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Kullanım bilgileri<span class="ar" id="istatDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
+      <button type="button" id="menuIstat" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Veri paylaşımı<span class="ar" id="istatDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
       <button type="button" id="menuBildirim" aria-pressed="true" hidden><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Bildirimler<span class="ar" id="bildirimDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
     </div>
     <div class="card sec small" id="menuBilgi" style="white-space:pre-line" hidden></div>
@@ -1338,7 +1347,9 @@ if(onayGecerli())onayTamam();else if(location.hash)history.replaceState(null,"",
 function onayAc(){$("oBilAlan").hidden=!PushP;onayE.hidden=false;document.body.style.overflow="hidden"}
 $("onayB").addEventListener("click",()=>{
   if(!["oSoz","oAyd","oTib"].every(i=>$(i).checked)){msg("onayMsg","Devam etmek için zorunlu üç kutuyu da işaretleyin.","warn");return}
-  const z=stamp(),s=$("oSayim").checked,b=!!PushP&&$("oBil").checked;
+  const sec=ad=>(document.querySelector(`input[name=${ad}]:checked`)||{}).value;      // "1" evet, "0" hayır, boş: seçilmedi
+  if(!sec("oSayim")||(PushP&&!sec("oBil"))){msg("onayMsg","Paylaşım kararınızı seçin: evet ya da hayır.","warn");return}
+  const z=stamp(),s=sec("oSayim")==="1",b=!!PushP&&sec("oBil")==="1";
   try{localStorage.setItem("yasalOnay",JSON.stringify({surum:METIN.SURUM,zaman:z,uygulama:APP_SURUM,sayim:s,sayimZaman:z,bildirim:b,bildirimZaman:z}))}
   catch(e){msg("onayMsg","Onay kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return}
   if(!s)localStorage.removeItem("islemKuyrugu");                              // eski sürümden bekleyen kayıt da gönderilmesin
@@ -1355,7 +1366,7 @@ function metinAc(id,kabul=null,listeden=false){
   if(liste){
     $("metinListe").innerHTML=Object.entries(METIN.metinler).map(([k,m])=>`<button type="button" data-metin="${k}">${esc(m.ad)}<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>`).join("");
     const g=$("metinGovde");g.textContent="";
-    for(const t of[`Onay tarihiniz: ${o.zaman||"yok"} (sürüm ${o.surum||"yok"})`,`Kullanım bilgileri izni: ${izinVar("sayim")?"verildi":"verilmedi"}, ${o.sayimZaman||""}`,
+    for(const t of[`Onay tarihiniz: ${o.zaman||"yok"} (sürüm ${o.surum||"yok"})`,`Veri paylaşımı izni: ${izinVar("sayim")?"verildi":"verilmedi"}, ${o.sayimZaman||""}`,
       ...(PushP?[`Bildirim izni: ${izinVar("bildirim")?"verildi":"verilmedi"}, ${o.bildirimZaman||""}`]:[]),`Cihaz kodu: ${localStorage.getItem("cihazKodu")||"henüz oluşturulmadı"}`]){
       const p=document.createElement("p");p.textContent=t;g.append(p)}
   }else METIN.yaz($("metinGovde"),id);

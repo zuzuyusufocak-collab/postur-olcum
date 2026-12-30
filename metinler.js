@@ -79,14 +79,23 @@ Kullanım bilgileri ve ölçüm değerleri 13 ay sonra otomatik silinir. Bildiri
 KVKK'nın 11. maddesine göre; verinizin işlenip işlenmediğini öğrenme, bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı kişileri bilme, eksik veya yanlışsa düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini, bu işlemlerin aktarılan kişilere bildirilmesini isteme, yalnızca otomatik sistemlerle yapılan analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğrarsanız zararın giderilmesini isteme hakkınız vardır.
 Başvurunuzu ${EPOSTA} adresine yapabilirsiniz; en geç 30 gün içinde yanıtlanır. Kayıtlarda isim bulunmadığı için kaydın bulunabilmesi adına cihaz kodunu (Ayarlar → Sözleşme ve gizlilik) ve ölçüm değerleri için ölçümün tarih ve saatini yazın. Yanıttan memnun kalmazsanız Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz.` },
 
-    rizaSayim: { ad: "Açık Rıza: Kullanım bilgileri", metin: `
-Bu izin isteğe bağlıdır. Vermezseniz uygulamanın bütün ölçüm özelliklerini yine kullanabilirsiniz.
-Rastgele cihaz kodumun, telefon modeli, işletim sistemi, dil ve uygulama sürümü bilgilerimin, uygulamada yaptığım işlemlerin türü ve saatinin ve oluşan hataların; kullanımı ölçmek ve hataları düzeltmek amacıyla ${KIM} tarafından işlenmesine ve Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularına, yani yurt dışına aktarılmasına açık rıza veriyorum.
+    rizaSayim: { ad: "Açık Rıza: Veri paylaşımı", metin: `
+Paylaşıp paylaşmamak sizin kararınızdır. "Paylaşmıyorum" derseniz uygulamanın bütün ölçüm özelliklerini yine kullanabilirsiniz.
+Verilerimi, uygulamanın geliştirilmesine katkı sağlamak için Ocak Labs ile kendi isteğimle paylaşıyorum.
+## Neyi kabul ediyorum
+Rastgele cihaz kodumun, telefon modeli, işletim sistemi, dil ve uygulama sürümü bilgilerimin, uygulamada yaptığım işlemlerin türü ve saatinin ve oluşan hataların; kullanımı ölçmek ve hataları düzeltmek amacıyla ${KIM} tarafından işlenmesine ve Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularına, yani yurt dışına aktarılmasına açık rıza veriyorum. Bu bilgilerden kimseyi göstermeyen toplu istatistikler çıkarılabilir.
 Yurt dışına aktarımda, verilerin bulunduğu ülkede Türkiye'deki koruma ve başvuru yollarının aynısı bulunmayabilir.
-İznimi Ayarlar → Kullanım bilgileri satırından istediğim an geri alabilirim. Geri aldığımda yeni bilgi gönderilmez; önceden gönderilenlerin silinmesini ${EPOSTA} adresinden isteyebilirim.` },
+## Neyi beyan ediyorum
+- KVKK Aydınlatma Metni'ni ve bu metni okudum; neyin, neden ve nereye gönderildiğini anladım.
+- Kararımı baskı altında kalmadan verdim.
+- Başkasına ait bir ölçümü, o kişinin (18 yaşından küçükse velisinin) açık rızası olmadan paylaşmayacağım.
+## Neler paylaşılmaz
+Kamera görüntüsü, fotoğraflar, profil adı, kişi kodları, notlar ve egzersiz kayıtlarının içeriği gönderilmez. Ölçüm açıları için ölçülen kişiye her ölçümde ayrıca sorulur; bu izin onun yerine geçmez.
+## Vazgeçme
+İznimi Ayarlar → Veri paylaşımı satırından istediğim an geri alabilirim. Geri aldığımda yeni bilgi gönderilmez; önceden gönderilenlerin silinmesini ${EPOSTA} adresinden isteyebilirim. Vazgeçmem, o ana kadar yapılan işlemleri hukuka aykırı hâle getirmez.` },
 
     rizaBildirim: { ad: "Açık Rıza: Duyuru bildirimleri", metin: `
-Bu izin isteğe bağlıdır. Vermezseniz uygulamanın bütün ölçüm özelliklerini yine kullanabilirsiniz.
+İzin verip vermemek sizin kararınızdır. Vermezseniz uygulamanın bütün ölçüm özelliklerini yine kullanabilirsiniz.
 Telefonumun bildirim adresinin (token) ve rastgele cihaz kodumun; uygulama duyurularını göndermek amacıyla ${KIM} tarafından işlenmesine, Supabase'in Avrupa Birliği'ndeki (İrlanda) sunucularına ve Google Firebase'in ABD dahil yurt dışındaki sunucularına aktarılmasına açık rıza veriyorum.
 Yurt dışına aktarımda, verilerin bulunduğu ülkede Türkiye'deki koruma ve başvuru yollarının aynısı bulunmayabilir.
 İznimi Ayarlar → Bildirimler satırından istediğim an geri alabilirim. Geri aldığımda bildirim adresim silinir.` },

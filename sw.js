@@ -11,6 +11,7 @@ const DOSYALAR = [
   "./acilis.js",
   "./kasa.js",
   "./metinler.js",
+  "./yedek.js",
   "./poz-isci.js",
   "./heic-isci.js",
   "./manifest.webmanifest",

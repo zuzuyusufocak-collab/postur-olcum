@@ -30,7 +30,7 @@ Egzersiz önerileri geneldir, kişiye özel tedavi programı değildir. Ağrıs�
 - Uygulama'yı bir kurumda kullanıyorsa o kurumun kurallarına uymak ve gerekli izinleri almak. Bilimsel araştırmada kullanacaksa etik kurul onayı almak.
 - Uygulama'yı hukuka aykırı amaçla kullanmamak, güvenliğini bozmaya çalışmamak.
 ## 6. Kayıtlar ve yedek
-Ölçümler Kullanıcı'nın telefonunda durur; geliştirici bunlara erişemez ve silinirse geri getiremez. Telefon kaybolursa, sıfırlanırsa veya Uygulama kaldırılırsa kayıtlar kaybolabilir. Önemli kayıtları dışa aktarıp saklamak Kullanıcı'ya aittir.
+Ölçümler Kullanıcı'nın telefonunda durur; geliştirici bunlara erişemez ve silinirse geri getiremez. Telefon kaybolursa, sıfırlanırsa veya Uygulama kaldırılırsa kayıtlar kaybolabilir. Kayıtların yedeğini almak (Kayıtlar → Yedek), yedek dosyasını ve parolasını saklamak Kullanıcı'ya aittir; parola unutulursa yedek açılamaz.
 ## 7. Ücret ve hizmetin değişmesi
 Uygulama ücretsizdir ve deneme aşamasındadır. Özellikler değiştirilebilir, eklenebilir veya kaldırılabilir. Uygulama'nın kesintisiz veya hatasız çalışacağı garanti edilmez.
 ## 8. Sorumluluğun sınırı
@@ -52,7 +52,7 @@ ${KIM}. İletişim: ${EPOSTA}
 - Kamera görüntüsü: ölçüm için anlık işlenir, saklanmaz ve gönderilmez. Seçtiğiniz fotoğraflar da telefonda işlenir.
 - Ölçüm kayıtları: kişi kodu, açılar, nokta konumları, cinsiyet, yaş grubu, notlar.
 - Profil adınız ve fotoğrafınız, egzersiz takibi, ağrı puanları.
-Bunlara geliştirici erişemez. Android uygulamasında bu kayıtlar telefonda şifreli tutulur; tarayıcı sürümünde şifrelenmez. Dışa aktardığınız dosyalar sizin seçtiğiniz yere gider.
+Bunlara geliştirici erişemez. Android uygulamasında bu kayıtlar telefonda şifreli tutulur; tarayıcı sürümünde şifrelenmez. Yedek dosyası parolanızla şifrelenir, CSV dosyası şifrelenmez; ikisi de yalnızca sizin seçtiğiniz yere gider.
 ## 3. Yalnızca siz izin verirseniz gönderilen bilgiler
 Kullanım bilgileri
 - Ne: rastgele üretilmiş cihaz kodu, telefon modeli, işletim sistemi, dil, uygulama sürümü; uygulamanın açılması, ölçüm kaydedilmesi, egzersiz planı başlatılması veya bırakılması, egzersiz gününün tamamlanması, dosya paylaşılması ve hata oluşması gibi işlemler ile saatleri; bu metinlere verdiğiniz onayın sürümü ve zamanı.

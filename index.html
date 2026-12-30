@@ -110,7 +110,7 @@ button:active,.fbtn:active{transform:scale(.97)}
 button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 .fbtn input{position:absolute;width:1px;height:1px;opacity:0}
 button:focus-visible,input:focus-visible,.fbtn:focus-within,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-input[type=text],input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);min-height:50px}
+input[type=text],input[type=password],input[type=search]{width:100%;font:inherit;font-size:16px;padding:12px 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);min-height:50px}
 input::placeholder{color:var(--soft);opacity:1}
 :root[data-tema=koyu] .band input[type=search]{background:var(--bg);box-shadow:none}
 .band input[type=search]{border:0;background:var(--card);margin-top:18px;box-shadow:0 6px 18px #0004}
@@ -343,6 +343,12 @@ button.armed{background:#9b2c2c;border-color:#9b2c2c;color:#fff;box-shadow:none}
 .menu>*+*{border-top:1px solid var(--line)}
 .menu .mi{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--goldSoft);color:var(--goldInk)}
 .menu .ar{margin-inline-start:auto;color:var(--soluk)}
+/* ===== Yedek ===== */
+.yform{display:grid;gap:14px;margin-top:14px}
+.yform label.goster{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.yform .goster input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--sec)}
+.yform .fbtn{text-align:center;overflow-wrap:anywhere}
+.uclu>*{padding-inline:8px;white-space:nowrap;font-size:15px;text-align:center}
 .kur{font-size:13px;color:var(--soft);padding:0 4px}
 .kur button{min-height:36px;padding:6px 14px;font-size:13.5px;margin-top:8px}
 
@@ -731,9 +737,10 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <input id="filt" type="search" placeholder="Kişi koduna göre ara">
   </div></header>
   <div class="wrap">
-    <div class="row" style="margin-top:18px">
+    <div class="row uclu" style="margin-top:18px">
       <button id="csvB" type="button" class="grow">CSV indir</button>
       <button id="copyB" type="button" class="grow">Kopyala</button>
+      <a href="#yedek" class="fbtn grow">Yedek</a>
     </div>
     <p class="msg" id="listMsg"></p>
     <div class="recs" id="list" style="margin-top:16px"></div>
@@ -761,6 +768,41 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   </div>
 </section>
 
+<!-- ===== Şifreli yedek ===== -->
+<section class="screen" id="ekranYedek" hidden>
+  <header class="band"><div class="wrap">
+    <div class="bar">
+      <a href="#" class="iconbtn" data-geri aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></a>
+      <div class="grow"><h1>Yedek</h1><p class="sub" id="yedekSon"></p></div>
+    </div>
+  </div></header>
+  <div class="wrap">
+    <div class="sec card">
+      <h2>Yedek al</h2>
+      <p class="small" style="margin:6px 0 0">Ölçümler, egzersiz takibi ve profil şifreli tek bir dosyaya konur. Dosyayı Drive gibi telefonun dışında bir yere kaydedin.</p>
+      <form class="yform" id="yedekAlForm">
+        <div><label for="yp1">Yedek parolası (en az 8 karakter)</label><input id="yp1" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="yp2">Parolayı tekrar yazın</label><input id="yp2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
+        <label class="goster"><input type="checkbox" data-goster="yp1 yp2">Parolayı göster</label>
+        <p class="small" style="margin:0"><b>Parolayı unutmayın.</b> Uygulama onu saklamaz; unutulursa bu dosya bir daha açılamaz. Uygulamayı açarken sorulmaz, sadece geri yüklerken gerekir.</p>
+        <button type="submit" class="gold" id="yedekAlB">Yedek al</button>
+      </form>
+      <p class="msg" id="yedekAlMsg" role="status"></p>
+    </div>
+    <div class="sec card">
+      <h2>Geri yükle</h2>
+      <p class="small" style="margin:6px 0 0">Yedek dosyanızı seçin. Bu telefondaki kayıtlar silinmez, sadece eksik olanlar eklenir.</p>
+      <form class="yform" id="yedekYukleForm">
+        <label class="fbtn" for="yedekDosya"><span id="yedekDosyaAd">Yedek dosyasını seç</span><input id="yedekDosya" type="file"></label>
+        <div><label for="yp3">Bu yedeğin parolası</label><input id="yp3" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <label class="goster"><input type="checkbox" data-goster="yp3">Parolayı göster</label>
+        <button type="submit" class="gold" id="yedekYukleB">Geri yükle</button>
+      </form>
+      <p class="msg" id="yedekYukleMsg" role="status"></p>
+    </div>
+  </div>
+</section>
+
 <!-- ===== 6. Menü ===== -->
 <section class="screen" id="ekranMenu" hidden>
   <header class="band prof"><div class="wrap">
@@ -773,6 +815,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
     <div class="card menu sec" style="padding:4px 0">
       <a href="#profil"><span class="mi"><svg width="18" height="18"><use href="#sKisi"/></svg></span>Profil: kullanıcı adı ve fotoğraf<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#kayit"><span class="mi"><svg width="18" height="18"><use href="#sListe"/></svg></span>Kayıtlarım<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
+      <a href="#yedek"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Yedekle ve geri yükle<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#hareketler"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Tüm egzersizler<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#takip" id="menuTakip"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 12.5 8.5 17 20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Egzersiz takibi<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <a href="#olc"><span class="mi"><svg width="18" height="18"><use href="#sKamera"/></svg></span>Yeni ölçüm<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
@@ -809,6 +852,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <script src="acilis.js"></script>
 <script src="kasa.js"></script>
 <script src="metinler.js"></script>
+<script src="yedek.js"></script>
 <script>
 // Uygulama, şifreli kayıtların kilidi açılınca başlar (kasa.js; kullanıcıya bir şey sorulmaz)
 KASA.hazir.catch(()=>{}).then(()=>{
@@ -1243,7 +1287,7 @@ addEventListener("resize",fit);
 
 /* ===== 6. Ekranlar arası geçiş ===== */
 // Adresin sonundaki # kısmına göre ilgili ekranı gösterir (#olc, #kayit, #m/kifoz…); telefonun geri tuşu da böylece çalışır.
-const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",kisi:"ekranKisi",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip",hareketler:"ekranHareket"};
+const EKRAN={ana:"ekranAna",detay:"ekranDetay",olc:"ekranOlc",tamam:"ekranTamam",kayit:"ekranKayit",kisi:"ekranKisi",menu:"ekranMenu",profil:"ekranProfil",egzersiz:"ekranEgzersiz",takip:"ekranTakip",hareketler:"ekranHareket",yedek:"ekranYedek"};
 const OLCU={ // ölçüm detay sayfalarının bilgileri
   kifoz:{ad:"Kifoz",baslik:"Torakal kifoz",aciklama:"C7 ve T12 seviyelerindeki sırt teğetleri arasındaki açı. Sırtın üst bölümündeki öne doğru eğriliği gösterir; yuvarlak sırt duruşunda artar."},
   lordoz:{ad:"Lordoz",baslik:"Lomber lordoz",aciklama:"T12 ve S2 seviyelerindeki teğetler arasındaki açı. Bel bölgesindeki içe doğru eğriliği gösterir."},
@@ -1255,9 +1299,9 @@ function git(){
   if(h.startsWith("k/"))ad=kisiGoster(h.slice(2))?"kisi":"kayit";      // #k/<kayıt no>: kişi kartı; kayıt silinmişse listeye dön
   if(h.startsWith("m/")&&OLCU[h.slice(2)]){ad="detay";olcu=h.slice(2);detay()}
   for(const k in EKRAN)$(EKRAN[k]).hidden=k!==ad;
-  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip"||ad==="hareketler";
+  $("tabs").hidden=ad==="detay"||ad==="tamam"||ad==="profil"||ad==="egzersiz"||ad==="takip"||ad==="hareketler"||ad==="yedek";
   notBekleyeniKaydet();                                   // yazılmakta olan egzersiz notu varsa kaydet
-  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="hareketler")hareketGoster();if(ad==="ana")anaTakipGoster();
+  if(ad==="profil")profilAc();if(ad==="egzersiz")planGoster();if(ad==="takip")takipAc();if(ad==="hareketler")hareketGoster();yedekSifirla();if(ad==="ana")anaTakipGoster();
   simdiki=ad;kameraEkran();
   document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab===(ad==="kisi"?"kayit":ad)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   scrollTo(0,0);if(ad==="olc")requestAnimationFrame(fit);
@@ -1934,19 +1978,69 @@ const csvHucre=v=>{let s=String(v??"");
 function table(){const h=["Kod","Tarih","Mod","Kifoz (°)","Lordoz (°)","Kifoz indeksi","Kifoz eğri açısı (°)","Lordoz eğri açısı (°)","Baş-boyun açısı (°)","Not","Noktalar (x y oranı, C7→S2)"];
   const c=csvHucre;
   return[h.join(";"),...readAll().map(r=>[r.kod,r.tarih,r.kaynak||"",f1(r.kifoz),f1(r.lordoz),f1(r.indeks),f1(r.kifozEgri),f1(r.lordozEgri),r.cva!=null?f1(r.cva):"",r.not||"",r.noktalar.map(p=>p.join(" ")).join(" | ")].map(c).join(";"))].join("\r\n")}
-// CSV dosyasını paylaş: telefon uygulamasında paylaşım menüsü (e-posta, Drive, WhatsApp…), tarayıcıda indirme
+// Dosya paylaş: telefon uygulamasında paylaşım menüsü (e-posta, Drive, WhatsApp…), tarayıcıda indirme. Vazgeçilirse false döner
+async function dosyaPaylas(ad,metin,tur,baslik){
+  const P=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
+  if(P&&P.Filesystem&&P.Share){
+    const f=await P.Filesystem.writeFile({path:ad,data:metin,directory:"CACHE",encoding:"utf8"});
+    try{await P.Share.share({title:baslik,files:[f.uri]})}catch(e){if(/cancel/i.test(e&&e.message))return false;throw e}
+    return true}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([metin],{type:tur}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  return true;
+}
 async function csvPaylas(ad,metin,baslik,msgId){
   islem("csv",baslik);
-  const P=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins;
-  if(P&&P.Filesystem&&P.Share){try{
-    const f=await P.Filesystem.writeFile({path:ad,data:"\ufeff"+metin,directory:"CACHE",encoding:"utf8"});  // \ufeff: Excel Türkçe harfleri doğru okusun
-    await P.Share.share({title:baslik,files:[f.uri]});
-  }catch(e){if(!/cancel/i.test(e&&e.message))msg(msgId,"Dosya paylaşılamadı.","warn")}return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+metin],{type:"text/csv"}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  try{await dosyaPaylas(ad,"\ufeff"+metin,"text/csv",baslik)}catch(e){msg(msgId,"Dosya paylaşılamadı.","warn")}  // \ufeff: Excel Türkçe harfleri doğru okusun
 }
 $("csvB").addEventListener("click",()=>{if(!readAll().length){msg("listMsg","İndirilecek kayıt yok.","warn");return}
   csvPaylas(`postur-olcumleri-${stamp().slice(0,10)}.csv`,table(),"Postür ölçümleri","listMsg")});
 $("copyB").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(table());msg("listMsg","Tablo kopyalandı.","ok")}catch(e){msg("listMsg","Kopyalanamadı.","warn")}});
+
+/* ===== Şifreli yedek ekranı (#yedek) ===== */
+// Şifreleme ve birleştirme yedek.js'te. Parola sadece yedek alırken ve geri yüklerken sorulur, hiçbir yere yazılmaz.
+const telefondakiler=()=>({kayitlar:readAll(),planlar:planlar(),gunluk:gunluk(),profil:profil()});
+function yedekSifirla(){ // ekrana girince ve çıkınca parolaları ve seçili dosyayı temizle
+  for(const f of["yedekAlForm","yedekYukleForm"])$(f).reset();
+  for(const i of["yp1","yp2","yp3"])$(i).type="password";
+  $("yedekDosyaAd").textContent="Yedek dosyasını seç";msg("yedekAlMsg","");msg("yedekYukleMsg","");
+  const s=localStorage.getItem("sonYedek");$("yedekSon").textContent=s?`Son yedek: ${s}`:"Henüz yedek alınmadı";
+}
+document.querySelectorAll("[data-goster]").forEach(k=>k.addEventListener("change",()=>k.dataset.goster.split(" ").forEach(i=>$(i).type=k.checked?"text":"password")));
+$("yedekAlForm").addEventListener("submit",async e=>{
+  e.preventDefault();const p=$("yp1").value,v=telefondakiler(),M="yedekAlMsg";
+  if(!v.kayitlar.length&&!v.planlar.length){msg(M,"Yedeklenecek kayıt yok.","warn");return}
+  if(p.length<YEDEK.EN_KISA){msg(M,`Parola en az ${YEDEK.EN_KISA} karakter olsun.`,"warn");return}
+  if(p!==$("yp2").value){msg(M,"İki parola aynı değil.","warn");return}
+  $("yedekAlB").disabled=true;msg(M,"Şifreleniyor…");
+  try{
+    const zaman=stamp(),metin=await YEDEK.kilitle({tarih:zaman,...v},p);
+    if(!await dosyaPaylas(`postur-yedek-${zaman.replace(" ","-").replace(":","")}.json`,metin,"application/json","Postür Ölçüm yedeği")){msg(M,"Yedek kaydedilmedi. Paylaşım menüsünden bir yer seçin.","warn");return}
+    try{localStorage.setItem("sonYedek",zaman)}catch(x){}
+    yedekSifirla();msg(M,`${v.kayitlar.length} ölçüm yedeklendi. Dosyanın seçtiğiniz yerde olduğunu kontrol edin.`,"ok");
+  }catch(x){msg(M,"Yedek alınamadı. Telefonda yer kalmamış olabilir.","warn")}
+  finally{$("yedekAlB").disabled=false}
+});
+$("yedekDosya").addEventListener("change",()=>{const f=$("yedekDosya").files[0];$("yedekDosyaAd").textContent=f?f.name:"Yedek dosyasını seç";msg("yedekYukleMsg","")});
+$("yedekYukleForm").addEventListener("submit",async e=>{
+  e.preventDefault();const f=$("yedekDosya").files[0],p=$("yp3").value,M="yedekYukleMsg";
+  if(!f){msg(M,"Önce yedek dosyasını seçin.","warn");return}
+  if(!p){msg(M,"Yedeğin parolasını yazın.","warn");return}
+  if(f.size>YEDEK.EN_BUYUK){msg(M,"Bu bir postür yedeği değil.","warn");return}
+  $("yedekYukleB").disabled=true;msg(M,"Açılıyor…");
+  try{
+    const y=await YEDEK.ac(await f.text(),p),s=YEDEK.birlestir(telefondakiler(),y,gunStr());
+    if(!yedekYaz(s)){msg(M,"Geri yüklenemedi: telefonda yer yok. Telefondaki kayıtlar değişmedi.","warn");return}
+    render();profilGuncelle();yedekSifirla();
+    const ek=[s.ekKayit&&`${s.ekKayit} ölçüm`,s.ekPlan&&`${s.ekPlan} egzersiz planı`,s.ekGun&&`${s.ekGun} günlük egzersiz işareti`].filter(Boolean);
+    msg(M,(ek.length?ek.join(", ")+" eklendi.":"Yedekteki her şey zaten bu telefonda var.")+(y.atlanan?` ${y.atlanan} bozuk kayıt atlandı.`:""),"ok");
+  }catch(x){msg(M,{parola:"Parola yanlış ya da dosya bozulmuş.",yeni:"Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Önce uygulamayı güncelleyin.",dosya:"Bu bir postür yedeği değil."}[x&&x.kod]||"Dosya okunamadı.","warn")}
+  finally{$("yedekYukleB").disabled=false}
+});
+function yedekYaz(s){ // hepsi yazılır ya da hiçbiri: yer biterse eski hâline döner
+  const yeni={[KEY]:s.kayitlar,[PLAN_KEY]:s.planlar,[GUN_KEY]:s.gunluk,profil:s.profil},eski={};
+  try{for(const k in yeni){eski[k]=KASA.getItem(k);KASA.setItem(k,JSON.stringify(yeni[k]))}return true}
+  catch(e){for(const k in eski)try{eski[k]==null?KASA.removeItem(k):KASA.setItem(k,eski[k])}catch(x){}return false}
+}
 render();show(null);git();
 window.__t={analyze,calc,FR,izle,get iz(){return iz},izKayip,izSifirla,medyan,get gor(){return gor},setDims:(w,h)=>{SW=w;SH=h},get auto(){return auto},get mode(){return mode},calibrate,get pts(){return pts},get ema(){return ema}};
 });

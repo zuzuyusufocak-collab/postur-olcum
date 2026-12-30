@@ -281,6 +281,20 @@ details.help li{margin-bottom:6px}
 .riza{display:flex;gap:12px;align-items:flex-start;margin:0 4px 14px;font-size:13px;color:var(--soft);line-height:1.45;cursor:pointer}
 .riza input{width:22px;height:22px;min-height:0;flex:none;margin:0;accent-color:var(--sec)}
 .riza a{color:var(--goldInk);text-decoration:underline}
+/* ===== Onay ekranı ve sözleşme metinleri ===== */
+.yasal{position:fixed;inset:0;z-index:55;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.yasal.ust{z-index:58}
+.yasal .band{border-radius:0 0 28px 28px}
+.yasal>.wrap{padding-bottom:calc(32px + var(--safeB))}
+.onaylar{display:grid;padding:4px 18px}
+.onaylar>div{padding:15px 0}
+.onaylar>div+div{border-top:1px solid var(--line)}
+.onaylar label{display:flex;gap:14px;align-items:flex-start;margin:0;padding:0;font-size:15px;font-weight:600;line-height:1.45;color:var(--ink);cursor:pointer}
+.onaylar input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--sec)}
+.onaylar .oku{min-height:40px;padding:4px 0;margin-inline-start:40px;border:0;background:none;color:var(--goldInk);font-size:14px;text-decoration:underline}
+.metin{font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.metin h3{font-size:16px;margin:22px 0 6px}.metin h3:first-child{margin-top:0}
+.metin p{margin:0 0 10px}.metin ul{margin:0 0 10px;padding-inline-start:20px}.metin li{margin-bottom:5px}
 button.armed{background:#9b2c2c;border-color:#9b2c2c;color:#fff;box-shadow:none}
 
 /* ===== Egzersiz takibi ===== */
@@ -390,6 +404,37 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
   </div>
   <svg class="art" viewBox="0 0 200 330" aria-hidden="true"><use href="#sInsan"/></svg>
   <div class="imza">Bir <b>Ocak Labs</b> ürünü</div>
+</div>
+
+<!-- ===== Onay ekranı: sözleşme ve KVKK (ilk açılışta ve metinler değişince) ===== -->
+<div class="yasal" id="onayEkran" role="dialog" aria-modal="true" aria-labelledby="onayBas" hidden>
+  <header class="band"><div class="wrap"><h1 id="onayBas">Başlamadan önce</h1><p class="sub">Uygulamayı kullanmak için ilk üç kutuyu işaretleyin.</p></div></header>
+  <div class="wrap">
+    <div class="sec"><h2>Zorunlu</h2><div class="card onaylar">
+      <div><label><input type="checkbox" id="oSoz"><span>18 yaşından büyüğüm. Kullanıcı Sözleşmesi'ni okudum ve kabul ediyorum.</span></label><button type="button" class="oku" data-metin="sozlesme">Sözleşmeyi oku</button></div>
+      <div><label><input type="checkbox" id="oAyd"><span>KVKK Aydınlatma Metni'ni okudum ve anladım.</span></label><button type="button" class="oku" data-metin="aydinlatma">Aydınlatma metnini oku</button></div>
+      <div><label><input type="checkbox" id="oTib"><span>Uygulamanın tıbbi cihaz olmadığını ve tanı koymadığını biliyorum. Ölçeceğim kişinin, 18 yaşından küçükse velisinin iznini alacağım.</span></label></div>
+    </div></div>
+    <div class="sec"><h2>İsteğe bağlı</h2><div class="card onaylar">
+      <div><label><input type="checkbox" id="oSayim"><span>Kullanım bilgilerimin işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.</span></label><button type="button" class="oku" data-metin="rizaSayim">Rıza metnini oku</button></div>
+      <div id="oBilAlan" hidden><label><input type="checkbox" id="oBil"><span>Duyuru bildirimi almak için bildirim adresimin işlenmesine ve yurt dışına aktarılmasına açık rıza veriyorum.</span></label><button type="button" class="oku" data-metin="rizaBildirim">Rıza metnini oku</button></div>
+    </div><p class="small" style="margin:10px 4px 0">İşaretlemeseniz de uygulama aynı şekilde çalışır. Kararınızı Ayarlar'dan değiştirebilirsiniz.</p></div>
+    <button type="button" class="gold" id="onayB" style="width:100%;margin-top:22px">Devam et</button>
+    <p class="msg" id="onayMsg" role="status"></p>
+  </div>
+</div>
+
+<!-- Sözleşme metinlerinin okunduğu pencere -->
+<div class="yasal ust" id="metinPen" role="dialog" aria-modal="true" aria-labelledby="metinBas" hidden>
+  <header class="band"><div class="wrap"><div class="bar">
+    <button type="button" class="iconbtn" id="metinKapat" aria-label="Geri"><svg width="20" height="20"><use href="#sGeri"/></svg></button>
+    <div class="grow"><h1 id="metinBas"></h1><p class="sub" id="metinAlt"></p></div>
+  </div></div></header>
+  <div class="wrap">
+    <div class="card menu sec" id="metinListe" style="padding:4px 0" hidden></div>
+    <div class="card sec metin" id="metinGovde"></div>
+    <button type="button" class="gold" id="metinOnay" style="width:100%;margin-top:18px" hidden>Açık rıza veriyorum</button>
+  </div>
 </div>
 
 <!-- ===== 1. Ana sayfa ===== -->
@@ -517,7 +562,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
         <div class="grow" style="flex-basis:160px"><label for="not">Not</label><input id="not" type="text" placeholder="İsteğe bağlı"></div>
       </div>
       <p class="small" style="margin:8px 4px 14px">İsim yazmayın, sadece kod kullanın.</p>
-      <label class="riza" id="rizaAlan" hidden><input type="checkbox" id="riza"><span>Ölçülen kişi, açı değerlerinin <b>kişi kodu ve isim olmadan</b> Ocak Labs ile paylaşılmasına açık rıza verdi. <a href="#menu" id="rizaBilgi">Ayrıntı</a></span></label>
+      <label class="riza" id="rizaAlan" hidden><input type="checkbox" id="riza"><span>Ölçülen kişi (18 yaşından küçükse velisi) rıza metnini okudu; açı değerlerinin <b>kişi kodu ve isim olmadan</b> işlenmesine ve yurt dışına aktarılmasına açık rıza verdi. <a href="#" id="rizaBilgi">Rıza metnini oku</a></span></label>
       <button class="navy" id="saveB" type="button" style="width:100%" disabled>Dondurulan ölçümü kaydet</button>
       <p class="msg" id="saveMsg"></p>
     </div>
@@ -733,11 +778,11 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
       <a href="#olc"><span class="mi"><svg width="18" height="18"><use href="#sKamera"/></svg></span>Yeni ölçüm<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></a>
       <button type="button" id="menuNasil"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Nasıl ölçülür?<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <button type="button" id="menuKaynak"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Normal aralıklar ve kaynaklar<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
-      <button type="button" id="menuGiz"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Gizlilik<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
+      <button type="button" id="menuGiz"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>Sözleşme ve gizlilik<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>
       <div class="gor"><div class="ad"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></span><span id="gorBas">Görünüm</span></div>
         <div class="seg2" id="gorSec" role="group" aria-labelledby="gorBas"><button type="button" data-tema-sec="oto">Otomatik</button><button type="button" data-tema-sec="acik">Açık</button><button type="button" data-tema-sec="koyu">Koyu</button></div></div>
       <button type="button" id="menuSes" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Açılış sesi<span class="ar" id="sesDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
-      <button type="button" id="menuIstat" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>İsimsiz kullanım sayımı<span class="ar" id="istatDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
+      <button type="button" id="menuIstat" aria-pressed="true"><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Kullanım bilgileri<span class="ar" id="istatDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
       <button type="button" id="menuBildirim" aria-pressed="true" hidden><span class="mi"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Bildirimler<span class="ar" id="bildirimDurum" style="font-size:13px;font-weight:700;color:var(--goldInk)">Açık</span></button>
     </div>
     <div class="card sec small" id="menuBilgi" style="white-space:pre-line" hidden></div>
@@ -763,6 +808,7 @@ nav.tabs a.mid{width:74px;height:74px;margin-top:-26px;border-radius:50%;place-i
 <script src="acilis-model.js"></script>
 <script src="acilis.js"></script>
 <script src="kasa.js"></script>
+<script src="metinler.js"></script>
 <script>
 // Uygulama, şifreli kayıtların kilidi açılınca başlar (kasa.js; kullanıcıya bir şey sorulmaz)
 KASA.hazir.catch(()=>{}).then(()=>{
@@ -1234,10 +1280,57 @@ function grafik(v){ // küçük çizgi grafik (ölçüm detayı ve kişi kartı 
   return`<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-label="Son ölçümlerin grafiği"><polyline points="10,86 ${p} ${X(v.length-1)},86" fill="var(--goldSoft)" stroke="none"/><polyline points="${p}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="3.5" fill="var(--ink)"/>`).join("")}</svg>`;
 }
 addEventListener("hashchange",git);
+/* ===== Sözleşme ve KVKK onayları ===== */
+// Onaylar telefonda "yasalOnay" kaydında durur: hangi sürüm, ne zaman, hangi isteğe bağlı izinler.
+// Onay verilmeden uygulama açılmaz ve internete hiçbir istek gönderilmez. Metin sürümü değişirse yeniden sorulur.
+function onay(){try{return JSON.parse(localStorage.getItem("yasalOnay")||"null")||{}}catch(e){return{}}}
+const onayGecerli=()=>onay().surum===METIN.SURUM;
+const izinVar=ad=>onayGecerli()&&onay()[ad]===true;                          // ad: "sayim" ya da "bildirim"
+function izinYaz(ad,v){const o=onay();o[ad]=v;o[ad+"Zaman"]=stamp();localStorage.setItem("yasalOnay",JSON.stringify(o))}
+let onayTamam;const onayBekle=new Promise(r=>onayTamam=r);                    // internete bağlanan kodlar bunu bekler
+const PushP=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;   // bildirim eklentisi (bkz. 8c)
+const onayE=$("onayEkran"),metinP=$("metinPen");
+if(onayGecerli())onayTamam();else if(location.hash)history.replaceState(null,"",location.pathname+location.search); // onaydan önce kamera açılmasın
+function onayAc(){$("oBilAlan").hidden=!PushP;onayE.hidden=false;document.body.style.overflow="hidden"}
+$("onayB").addEventListener("click",()=>{
+  if(!["oSoz","oAyd","oTib"].every(i=>$(i).checked)){msg("onayMsg","Devam etmek için zorunlu üç kutuyu da işaretleyin.","warn");return}
+  const z=stamp(),s=$("oSayim").checked,b=!!PushP&&$("oBil").checked;
+  try{localStorage.setItem("yasalOnay",JSON.stringify({surum:METIN.SURUM,zaman:z,uygulama:APP_SURUM,sayim:s,sayimZaman:z,bildirim:b,bildirimZaman:z}))}
+  catch(e){msg("onayMsg","Onay kaydedilemedi: telefonda yer kalmamış olabilir.","warn");return}
+  if(!s)localStorage.removeItem("islemKuyrugu");                              // eski sürümden bekleyen kayıt da gönderilmesin
+  onayE.hidden=true;document.body.style.overflow="";sayimDugme();bildirimDugme();rizaGoster();onayTamam();
+  if(!localStorage.getItem("hosgeldinGoruldu"))hos.hidden=false;
+});
+// Metin penceresi. id "liste" ise tüm metinlerin listesi açılır. kabul verilirse altta "Açık rıza veriyorum" düğmesi çıkar.
+let metinListeden=false,metinKabul=null,metinOdak=null;
+function metinAc(id,kabul=null,listeden=false){
+  if(metinP.hidden)metinOdak=document.activeElement;
+  const liste=id==="liste",o=onay();metinKabul=kabul;metinListeden=listeden;
+  $("metinBas").textContent=liste?"Sözleşme ve gizlilik":METIN.metinler[id].ad;$("metinAlt").textContent=`Sürüm ${METIN.SURUM} · ${METIN.TARIH}`;
+  $("metinListe").hidden=!liste;$("metinOnay").hidden=!kabul;
+  if(liste){
+    $("metinListe").innerHTML=Object.entries(METIN.metinler).map(([k,m])=>`<button type="button" data-metin="${k}">${esc(m.ad)}<svg class="ar" width="18" height="18"><use href="#sOk"/></svg></button>`).join("");
+    const g=$("metinGovde");g.textContent="";
+    for(const t of[`Onay tarihiniz: ${o.zaman||"yok"} (sürüm ${o.surum||"yok"})`,`Kullanım bilgileri izni: ${izinVar("sayim")?"verildi":"verilmedi"}, ${o.sayimZaman||""}`,
+      ...(PushP?[`Bildirim izni: ${izinVar("bildirim")?"verildi":"verilmedi"}, ${o.bildirimZaman||""}`]:[]),`Cihaz kodu: ${localStorage.getItem("cihazKodu")||"henüz oluşturulmadı"}`]){
+      const p=document.createElement("p");p.textContent=t;g.append(p)}
+  }else METIN.yaz($("metinGovde"),id);
+  metinP.hidden=false;metinP.scrollTop=0;document.body.style.overflow="hidden";$("metinKapat").focus();
+}
+function metinKapat(){
+  if(metinListeden){metinAc("liste");return}
+  metinP.hidden=true;metinKabul=null;if(onayE.hidden)document.body.style.overflow="";if(metinOdak&&metinOdak.isConnected)metinOdak.focus();
+}
+$("metinKapat").addEventListener("click",metinKapat);
+$("metinOnay").addEventListener("click",()=>{const k=metinKabul;metinKapat();if(k)k()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-metin]");if(b)metinAc(b.dataset.metin,null,metinP.contains(b))});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!metinP.hidden)metinKapat()});
+addEventListener("hashchange",()=>{metinListeden=false;if(!metinP.hidden)metinKapat()});   // tarayıcının geri tuşu
+
 // Açılış ekranı, ilk kullanımda karşılama ekranı
 const spl=$("splash"),hos=$("hosgeldin");
 let acilisSes=null,acilisDur=null;
-function acilisBitti(){if(spl.classList.contains("gone"))return;spl.classList.add("gone");if(acilisSes)sesKis(acilisSes);if(acilisDur)setTimeout(acilisDur,500);if(!localStorage.getItem("hosgeldinGoruldu"))hos.hidden=false}
+function acilisBitti(){if(spl.classList.contains("gone"))return;spl.classList.add("gone");if(acilisSes)sesKis(acilisSes);if(acilisDur)setTimeout(acilisDur,500);if(!onayGecerli())onayAc();else if(!localStorage.getItem("hosgeldinGoruldu"))hos.hidden=false}
 function sesKis(a){const z=setInterval(()=>{a.volume=Math.max(0,a.volume-.1);if(a.volume<=0){a.pause();clearInterval(z)}},40)} // sesi yavaşça kapat
 function acilisSesiAcik(){return localStorage.getItem("acilisSesi")!=="0"}
 spl.addEventListener("click",acilisBitti);
@@ -1255,6 +1348,8 @@ $("basla").addEventListener("click",()=>{ilkProfil=!profil().ad;hosKapat(ilkProf
 let simdiki="ana";
 function geri(){
   if(!$("videoPen").hidden){history.back();return true}        // video açıkken geri = videoyu kapat
+  if(!metinP.hidden){metinKapat();return true}                // sözleşme metni açıkken geri = metni kapat
+  if(!onayE.hidden)return false;                              // onay ekranındayken geri = uygulamadan çık
   if(!hos.hidden){return false}                               // karşılama ekranındayken geri = uygulamadan çık
   if(history.length>1&&simdiki!=="ana"){history.back();return true}
   if(simdiki!=="ana"){location.hash="";return true}          // geçmiş yoksa ana sayfaya
@@ -1572,15 +1667,15 @@ $("nasil").addEventListener("click",()=>{hosKapat("olc");$("helpAuto").open=true
 $("araAna").addEventListener("keydown",e=>{if(e.key==="Enter"){$("filt").value=$("araAna").value;render();location.hash="kayit"}});
 // Menü
 const BILGI={menuNasil:"Kişi yandan dursun, sırtı açık ya da dar tişörtle olsun. Telefonu 2–3 m uzakta, gövde ortası yüksekliğinde ve yere dik tutun. Otomatik mod etiket gerektirmez; etiketli mod (C7–S2 arası 11 renkli etiket) daha kesindir.",
-  menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir.",
-  menuGiz:"Kamera görüntüsü telefondan çıkmaz ve saklanmaz. Sadece kişi kodu, nokta konumları ve açılar bu telefonda tutulur. İsim yerine kod kullanın. Sonuçlar yüzey açılarıdır, radyografik Cobb açısının yerine geçmez.\n\nİSİMSİZ KULLANIM SAYIMI: Uygulamanın kaç cihazda kullanıldığını görmek için günde en fazla bir kez şu bilgiler gönderilir: bu telefona özel rastgele bir kod (isim, telefon numarası veya reklam kimliği değildir), uygulama sürümü, telefon modeli, işletim sistemi sürümü ve dil. Ölçümler, kişi kodları ve kamera görüntüsü asla gönderilmez. Ayrıca hangi işlemlerin yapıldığı (uygulama açıldı, ölçüm kaydedildi, egzersiz planı başlatıldı/bırakıldı, egzersiz günü tamamlandı, CSV paylaşıldı, hata) saatiyle birlikte gönderilir. Menüdeki \"İsimsiz kullanım sayımı\" satırına dokunarak hepsini kapatabilirsiniz.\n\nÖLÇÜM DEĞERLERİ (AÇIK RIZA): Kayıt ekranındaki kutu işaretlenirse o ölçümün açı değerleri (kifoz, lordoz, baş-boyun açısı, kifoz indeksi), cinsiyet ve yaş grubu da gönderilir. Kişi kodu, isim, not ve kamera görüntüsü gönderilmez. Bu bilgi sağlık verisi sayılır; kutu yalnızca ölçülen kişi açıkça onay verdiyse işaretlenmelidir. Amaç: uygulamanın ölçüm doğruluğunu ve kullanımını değerlendirmek. Veri sorumlusu: Ocak Labs. Veriler Supabase (AB, İrlanda) sunucularında saklanır, 13 ay sonra silinir. Kişi, rızasını geri çekmek ve verilerinin silinmesini istemek için uygulama sahibine başvurabilir; kayıt kişi koduyla eşleşmediği için silme talebinde ölçüm tarihi ve saati belirtilmelidir.\n\nBİLDİRİMLER: Bildirimler açıksa telefon, Google Firebase'den aldığı bir bildirim adresini (token) rastgele cihaz koduyla birlikte gönderir. Bu adres yalnızca duyuru göndermek için kullanılır, kişiyi göstermez. Menüdeki \"Bildirimler\" satırından kapatınca adres silinir.\n\nEGZERSİZ TAKİBİ: Egzersiz takibi (işaretler, ağrı puanı, notlar) sadece bu telefonda tutulur ve hiçbir yere gönderilmez."};
+  menuKaynak:"KİFOZ ve LORDOZ: sağlıklı yetişkinlerde yüzey ölçümü, 2,5–97,5. yüzdelik aralığı normal kabul edildi. Erkek 21–30 yaş: kifoz 27,6–67,4°, lordoz 10,1–46,5°; kadın 21–30 yaş: kifoz 29,2–75,2°, lordoz 21,3–71,6° (diğer yaş grupları uygulamada). Kaynak: Ohlendorf D. ve ark., Standard values of the upper body posture in healthy adults with special regard to age, sex and BMI. Scientific Reports 2023;13:873.\n\nBAŞ-BOYUN AÇISI (CVA): 53° ve üstü normal, 45–53° sınırda, 45° altı belirgin ileri baş postürü. Literatürde tek bir sınır yoktur; Titcomb D.A. ve ark., International Journal of Exercise Science 2024;17(1):73–85'deki derleme esas alındı.\n\nKİFOZ İNDEKSİ: ileri yaştaki bireylerde 13 üstü hiperkifoz kabul edilir (esnek cetvel yöntemi; Katzman W.B. ve ark., JOSPT 2010;40(6):352–360).\n\nÖNEMLİ: Bu değerler cilt üstünden yapılan ölçümler içindir; röntgendeki Cobb açısıyla karşılaştırılamaz. Bu uygulamanın kamera yöntemi kaynaklardaki cihazlarla birebir aynı değildir, aralıklar yol göstericidir. Uygulama tanı koymaz, sadece tarama ve takip içindir."};
+$("menuGiz").addEventListener("click",()=>metinAc("liste"));
 for(const id in BILGI)$(id).addEventListener("click",()=>{const b=$("menuBilgi");b.hidden=b.dataset.k===id&&!b.hidden;b.dataset.k=id;b.textContent=BILGI[id]+(id==="menuKaynak"&&kaynakNotu?"\n\nGÜNCELLEME: "+kaynakNotu:"")});
 
 /* ===== 7. Uzaktan ayarlar (yönetim paneli) ===== */
 // Yusuf'un panelde değiştirdiği ayarlar GitHub'daki "ayarlar.json" dosyasında durur.
 // Uygulama her açılışta bu dosyayı okur ve telefonda saklar; internet yoksa son okunan kopyayı kullanır.
 // Ölçümler hiçbir yere gönderilmez: bu bağlantı sadece ayar dosyasını İNDİRİR.
-const APP_SURUM="0.21";
+const APP_SURUM="0.23";
 const AYAR_ADRESI="https://raw.githubusercontent.com/zuzuyusufocak-collab/postur-olcum/main/ayarlar.json";
 let kaynakNotu="";
 const sayi=(x,a,b)=>typeof x==="number"&&isFinite(x)&&x>=a&&x<=b;          // güvenli sayı mı?
@@ -1618,6 +1713,7 @@ function ayarUygula(A){
 $("surumYazi").textContent=APP_SURUM;
 try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){}   // önce telefondaki son kopya
 (async()=>{                                                                          // sonra internetteki güncel hâli
+  await onayBekle;                                                                     // sözleşme onaylanmadan internete bağlanma
   try{
     const c=new AbortController();setTimeout(()=>c.abort(),6000);
     const r=await fetch(AYAR_ADRESI+"?t="+Date.now(),{cache:"no-store",signal:c.signal});
@@ -1626,19 +1722,24 @@ try{ayarUygula(JSON.parse(localStorage.getItem("uzakAyar")||"null"))}catch(e){} 
   }catch(e){} // internet yoksa sessizce geç
 })().then(()=>{
   sayimGonder();rizaGoster();
-  if(!sessionStorage.getItem("acilisBildirildi")){sessionStorage.setItem("acilisBildirildi","1");islem("acilis")}  // uygulama her açılışta bir kez
+  acilisBildir();
+  if(!bildirimAcik()&&localStorage.getItem("bildirimToken"))bildirimSil();               // izin yok ama adres sunucuda kalmış: sil
   islemGonder();                                                                       // sırada bekleyen varsa gönder
   bildirimBaslat(false);                                                               // bildirim izni ve kaydı (bkz. 8c)
 });                                                         // ardından günlük sayım (bkz. 8)
 
 /* ===== 8. İsimsiz kullanım sayımı ===== */
+// SADECE kullanıcı onay ekranında ya da Ayarlar'da açık rıza verdiyse çalışır.
 // Günde en fazla bir kez: rastgele cihaz kodu + sürüm + model + işletim sistemi + dil.
 // Ölçümler, kişi kodları, kamera görüntüsü GÖNDERİLMEZ. Kullanıcı menüden kapatabilir.
 // Sunucu adresi ve anahtarı panelden gelir (ayarlar.json → istatistik); yoksa hiçbir şey gönderilmez.
-const sayimAcik=()=>localStorage.getItem("sayimKapali")!=="1";
+const sayimAcik=()=>izinVar("sayim");
 function sayimDugme(){const a=sayimAcik();$("menuIstat").setAttribute("aria-pressed",a);$("istatDurum").textContent=a?"Açık":"Kapalı"}
-$("menuIstat").addEventListener("click",()=>{localStorage.setItem("sayimKapali",sayimAcik()?"1":"0");sayimDugme();rizaGoster();
-  if(!sayimAcik())localStorage.removeItem("islemKuyrugu")});   // kapatınca bekleyen kayıtlar da silinir
+function acilisBildir(){ // uygulama her açılışta bir kez (izin varsa); hangi sözleşme sürümünün ne zaman onaylandığı da yazılır
+  if(!islemAcik()||sessionStorage.getItem("acilisBildirildi"))return;
+  sessionStorage.setItem("acilisBildirildi","1");islem("acilis",`onay ${onay().surum} · ${onay().zaman}`)}
+const sayimDegis=v=>{izinYaz("sayim",v);sayimDugme();rizaGoster();if(v)acilisBildir();else localStorage.removeItem("islemKuyrugu")};   // kapatınca bekleyen kayıtlar da silinir
+$("menuIstat").addEventListener("click",()=>{if(sayimAcik())sayimDegis(false);else metinAc("rizaSayim",()=>sayimDegis(true))});   // açarken önce rıza metni gösterilir
 // Açılış sesi açık/kapalı (telefonda saklanır)
 // Görünüm: Otomatik telefonun ayarına uyar, Açık ve Koyu sabit kalır
 function temaDugme(){document.querySelectorAll("[data-tema-sec]").forEach(d=>d.setAttribute("aria-pressed",d.dataset.temaSec===temaSecimi()))}
@@ -1712,19 +1813,18 @@ addEventListener("online",()=>islemGonder());
 /* ===== 8c. Bildirimler (Firebase) ===== */
 // Panelden gönderilen duyurular telefonun bildirim çubuğuna gelir (uygulama kapalıyken de).
 // Telefon Firebase'den bir "bildirim adresi" (token) alır ve Supabase'e cihaz koduyla kaydeder.
-// Token kişiyi göstermez, sadece bu telefona bildirim ulaştırır. Kullanıcı menüden kapatabilir.
+// Token kişiyi göstermez, sadece bu telefona bildirim ulaştırır. Açık rıza gerekir, menüden geri alınabilir.
 // Panelden açılmadıkça (ayarlar.json → bildirim.acik) hiçbir şey yapılmaz ve izin sorulmaz.
-const PushP=window.Capacitor&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
-const bildirimAcik=()=>localStorage.getItem("bildirimKapali")!=="1";
+const bildirimAcik=()=>izinVar("bildirim");
 function bildirimAyari(){try{const A=JSON.parse(localStorage.getItem("uzakAyar")||"null");return !!(A&&A.bildirim&&A.bildirim.acik===true)}catch(e){return false}}
 function bildirimDugme(){$("menuBildirim").hidden=!(PushP&&bildirimAyari());const a=bildirimAcik();
   $("menuBildirim").setAttribute("aria-pressed",a);$("bildirimDurum").textContent=a?"Açık":"Kapalı"}
 async function bildirimRpc(ad,govde){const I=sayacAyari();if(!I)return;
-  try{await fetch(I.adres+"/rest/v1/rpc/"+ad,{method:"POST",headers:{apikey:I.anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)})}catch(e){}}
+  try{return(await fetch(I.adres+"/rest/v1/rpc/"+ad,{method:"POST",headers:{apikey:I.anahtar,"Content-Type":"application/json"},body:JSON.stringify(govde)})).ok}catch(e){}}
 let bildirimHazir=false;
 async function bildirimBaslat(kullaniciIstedi){
   bildirimDugme();
-  if(!PushP||!bildirimAyari()||!bildirimAcik()||!sayacAyari())return;
+  if(!PushP||!bildirimAyari()||!bildirimAcik()||!sayacAyari())return;   // açık rıza yoksa hiçbir şey yapma
   try{
     if(!bildirimHazir){bildirimHazir=true;
       PushP.addListener("registration",t=>{localStorage.setItem("bildirimToken","1");                     // token'ın kendisini saklamaya gerek yok
@@ -1747,10 +1847,12 @@ async function bildirimBaslat(kullaniciIstedi){
     await PushP.register();                                                                             // Firebase'den token iste → "registration"
   }catch(e){}
 }
-$("menuBildirim").addEventListener("click",async()=>{
-  if(bildirimAcik()){localStorage.setItem("bildirimKapali","1");bildirimDugme();                    // kapat: kaydı sil
-    try{await PushP.unregister()}catch(e){}bildirimRpc("bildirim_sil",{p_cihaz:cihazKodu()});localStorage.removeItem("bildirimToken")}
-  else{localStorage.removeItem("bildirimKapali");bildirimDugme();bildirimBaslat(true)}
+async function bildirimSil(){                                                                         // adresi Firebase'den ve sunucudan sil
+  try{await PushP.unregister()}catch(e){}
+  if(await bildirimRpc("bildirim_sil",{p_cihaz:cihazKodu()}))localStorage.removeItem("bildirimToken")}   // silinemezse (internet yok) sonraki açılışta yeniden denenir
+$("menuBildirim").addEventListener("click",()=>{
+  if(bildirimAcik()){izinYaz("bildirim",false);bildirimDugme();bildirimSil()}
+  else metinAc("rizaBildirim",()=>{izinYaz("bildirim",true);bildirimDugme();bildirimBaslat(true)});   // açarken önce rıza metni
 });
 
 /* ===== 7. Kayıtlar ===== */
@@ -1809,8 +1911,7 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if
   if(armed!==id){armed=id;render();return}armed=null;writeAll(readAll().filter(r=>r.id!==id));render()});
 $("filt").addEventListener("input",render);
 function rizaGoster(){$("rizaAlan").hidden=!islemAcik()}   // sayaç kapalıysa rıza kutusu da gizli
-$("rizaBilgi").addEventListener("click",e=>{e.preventDefault();   // ölçüm ekranından çıkmadan kısa bilgi
-  msg("saveMsg","Gönderilenler: kifoz, lordoz, baş-boyun açısı, kifoz indeksi, cinsiyet ve yaş grubu. Kişi kodu, isim, not ve görüntü gönderilmez. Ayrıntı: Menü → Gizlilik.","")});
+$("rizaBilgi").addEventListener("click",e=>{e.preventDefault();metinAc("rizaOlcum")});   // ölçülen kişiye okutulacak metin
 $("saveB").addEventListener("click",()=>{
   const kod=$("kod").value.trim(),r=frozen&&frozen.r;if(!r)return;
   if(!kod){msg("saveMsg","Önce kişi kodunu yazın.","warn");return}

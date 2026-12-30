@@ -13,6 +13,11 @@ HEIC fotoğrafları açan `lib/heif/` (libheif, libheif-js 1.23.7, değiştirilm
 `acilis-model.js` içindeki insan figürü MakeHuman modelinden (CC0) üretilmiştir (`araclar/acilis-modeli/dilim.py`).
 `egzersiz/` klasöründeki videoların model ve ses lisansları `egzersiz/LISANS.txt` içindedir.
 
+## Sözleşme ve KVKK metinleri
+
+Bütün metinler `metinler.js` içindedir; uygulamadaki onay ekranı ve herkese açık `gizlilik.html` aynı metni kullanır.
+Metnin anlamı değişirse `SURUM` artırılır, herkese onay yeniden sorulur. Yeni bir veri gönderilecekse önce bu metinler güncellenir.
+
 ## Telefona kurma
 
 - **Android (Chrome):** sayfadaki "Telefona kur" düğmesine ya da menüdeki "Ana ekrana ekle"ye dokunun.
